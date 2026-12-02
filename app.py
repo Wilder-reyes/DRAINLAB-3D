@@ -89,3 +89,6 @@ register_history(app,load)
 
 from screening_api import register as register_screening
 register_screening(app,load)
+
+from routing_api import register as register_routing
+register_routing(app,load)
