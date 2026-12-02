@@ -42,3 +42,7 @@ Consulta `docs/DATA_CONTRACT.md` para el formato. Crea un manifiesto `events.jso
 El balance de agua es de un único volumen de control con lluvia y capacidades constantes; no simula flujo 2D, remanso, red SWMM, interacciones de múltiples cuencas ni evacuación real. Los tipos de sumidero tienen aberturas y costos relativos supuestos para comparar configuraciones; no son rendimientos certificados por tipo. Las ubicaciones candidatas son depresiones del DSM, no puntos exactos de instalación. La evaluación de alternativas no está conectada a una cuenca delineada automáticamente: área tributaria y descarga deben proporcionarse como hipótesis. No hay datos suficientes para predecir bloqueos reales. No se implementó mapa base satelital, acoplamiento SWMM, calibración, inferencia a futuro validada, actualización meteorológica automática ni costos de obra reales. El pronóstico se consulta manualmente y requiere conexión. No se ha desplegado públicamente.
 
 Ver `docs/REVIEW.md` para evidencia y bloqueos.
+
+## Laboratorio territorial con topografía real
+
+Tras importar un DSM, visita http://127.0.0.1:8000/territorio. Selecciona una depresión del raster y compara las configuraciones de sumideros bajo una capacidad receptora explícitamente hipotética. Exporta la geometría en GeoJSON o el escenario en JSON. El balance calcula almacenamiento y rebose, no flujo 2D. Consulta `docs/TERRITORY_REPORT.md` para los resultados reales del procesamiento de Piura y límites científicos. No se incluye el original ni se publican automáticamente datos/modelos en GitHub.

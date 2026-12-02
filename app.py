@@ -77,3 +77,9 @@ def weather():
         if not rows or any(row['precipitation_mm'] is None for row in rows):raise ValueError('Pronóstico incompleto')
         return {'kind':'forecast','source':'Open-Meteo','retrieved_at':datetime.now(timezone.utc).isoformat(),'rows':rows,'note':'Precipitación acumulada durante la hora precedente; no observación en vivo.'}
     except (requests.RequestException,ValueError,KeyError) as e:raise HTTPException(503,'Fuente meteorológica no disponible; modo experimental sigue operativo') from e
+
+# Actual DSM-linked sector screening; preserves the existing experimental laboratory.
+from territory import register
+register(app,load)
+@app.get('/territorio',include_in_schema=False)
+def territory_page():return FileResponse(ROOT/'static'/'territory.html')
