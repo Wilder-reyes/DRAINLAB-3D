@@ -86,3 +86,6 @@ def territory_page():return FileResponse(ROOT/'static'/'territory.html')
 
 from history_api import register as register_history
 register_history(app,load)
+
+from screening_api import register as register_screening
+register_screening(app,load)
