@@ -83,3 +83,6 @@ from territory import register
 register(app,load)
 @app.get('/territorio',include_in_schema=False)
 def territory_page():return FileResponse(ROOT/'static'/'territory.html')
+
+from history_api import register as register_history
+register_history(app,load)

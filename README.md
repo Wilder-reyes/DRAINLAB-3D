@@ -46,3 +46,7 @@ Ver `docs/REVIEW.md` para evidencia y bloqueos.
 ## Laboratorio territorial con topografía real
 
 Tras importar un DSM, visita http://127.0.0.1:8000/territorio. Selecciona una depresión del raster y compara las configuraciones de sumideros bajo una capacidad receptora explícitamente hipotética. Exporta la geometría en GeoJSON o el escenario en JSON. El balance calcula almacenamiento y rebose, no flujo 2D. Consulta `docs/TERRITORY_REPORT.md` para los resultados reales del procesamiento de Piura y límites científicos. No se incluye el original ni se publican automáticamente datos/modelos en GitHub.
+
+## Evidencia histórica (2017–2023)
+
+`/historia` muestra las inundaciones cartografiadas, las áreas no observadas/excluidas y las series de lluvia diaria. Para reproducir los resultados consulta `docs/HISTORICAL_REPORT.md`. Los resultados de transferencia de los tres modelos son insuficientes; el sistema no los utiliza como predicción pluvial. Los datos originales y productos derivados se mantienen fuera de Git.
