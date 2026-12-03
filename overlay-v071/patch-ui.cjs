@@ -1,0 +1,28 @@
+const fs=require('node:fs');
+const f='src/components/views/VistaAgente.tsx';let s=fs.readFileSync(f,'utf8');
+function rep(a,b){if(!s.includes(a))throw Error('v0.71 missing anchor: '+a.slice(0,130));s=s.replace(a,()=>b);}
+rep('[dockOpen,setDockOpen]=useState(false)','[dockOpen,setDockOpen]=useState(true)');
+rep('<details className="mt-2" aria-label="Capas del mapa"><summary className="cursor-pointer text-xs font-semibold">Capas y visibilidad</summary>','<details open className="mt-2 agent-layer-controls" aria-label="Capas del mapa"><summary className="cursor-pointer text-xs font-semibold">Capas y visibilidad</summary>');
+rep('dockOpen?"Ocultar capas":"Capas y leyenda"','dockOpen?"Ocultar capas":"Mostrar capas"');
+rep('Haz clic en el mapa para delimitar automáticamente una zona, o elige una provincia o distrito.','Selecciona un lugar o dibuja su perímetro. Para una evaluación territorial, elige una provincia o distrito.');
+s=s.replace(' No necesitas conocer parámetros meteorológicos.','');
+rep('<h3>Diagnóstico y recomendación</h3>','<h3>Diagnóstico del escenario</h3><div className="agent-scenario-meta"><span>{result.field.scope==="admin"?"Evaluación territorial":"Evaluación local"}</span><span>{result.field.cell_m} m / celda</span><span>{result.field.times_h.at(-1)} h</span></div>{result.field.scope==="admin"&&<div className="agent-caution" role="note"><b>Resolución territorial</b><p>Una celda de {number(result.field.cell_m,0)} m no representa calles ni predios. Selecciona una zona local para estudiar inundaciones urbanas.</p></div>}');
+rep('{primaryDecision(result.field)}','{!result.field.metrics.some(m=>m.maximum_m>=.3)?"No se detectaron profundidades de 30 cm o más en esta simulación. Esto no descarta inundaciones reales o acumulaciones inferiores al umbral.":primaryDecision(result.field)}');
+rep('<p>Estado inicial: sin lluvia antecedente disponible; inicio seco supuesto.</p>','<div className="agent-caution"><b>Condición inicial asumida</b><p>Sin lluvia antecedente disponible: inicio seco supuesto. Puede subestimar la acumulación.</p></div>');
+rep('Balance numérico: ','Conservación de masa: ');
+rep('?"Aprobado":"Revisar"','?"Consistente":"Revisar"');
+rep('<p className="mt-2 font-semibold">Benchmark independiente numérico · CNN-GRU</p>','<p className="mt-2 text-xs text-muted">El balance verifica consistencia numérica, no exactitud empírica.</p><div className="agent-ai-state"><b>IA en este escenario</b><p>{agreement?"Comparación numérica disponible en ventana compatible.": "No aplicada o sin comparación compatible en esta malla."}</p><p>Exactitud frente a inundación observada: {result.field.backtest?.status==="compared"?"consultar validación retrospectiva":"no evaluada"}</p></div><details className="agent-benchmark"><summary>Benchmark general CNN-GRU · evidencia independiente numérica</summary>');
+const start=s.indexOf('<details className="agent-benchmark">');
+const end=s.indexOf('<p className="mt-1">Exactitud del pronóstico real de esta zona: aún no medida.</p>',start);
+if(end<0)throw Error('benchmark end missing');
+s=s.slice(0,end)+'</details>'+s.slice(end);
+rep('<p className="mt-1">Exactitud del pronóstico real de esta zona: aún no medida.</p>','');
+rep('No hay comparación neuronal compatible para calcular métricas de este caso.','No se calculan métricas neuronales de este caso.');
+rep('<p className="text-xs text-muted">Evalúa un sector local para cruzar el inventario de infraestructura.</p>','<p className="text-xs text-muted">No evaluada a esta escala. Selecciona un sector local para cruzar infraestructura y profundidades.</p>');
+rep('<h3>Infraestructura potencialmente expuesta</h3>','<h3>Infraestructura expuesta</h3>');
+rep('Resultados del análisis</span><small>Evaluación preliminar','Resultados del escenario</span><small>Evaluación preliminar');
+rep('<div className="agent-map-stage">','<div className="agent-map-stage">');
+fs.writeFileSync(f,s.replaceAll('v0.70-candidate','v0.71-candidate'));
+for(const p of ['src/components/layout/AppShell.tsx','src/components/layout/Shell.tsx'])fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('v0.70-candidate','v0.71-candidate'));
+fs.appendFileSync('src/theme/tokens.css',fs.readFileSync('v071-ui.css','utf8'));
+console.log('PASS v0.71 visible map controls and separated scenario/model evidence');
