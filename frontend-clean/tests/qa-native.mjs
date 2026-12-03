@@ -21,3 +21,10 @@ const depth=new Float32Array([1,2,3,4]);assert.deepEqual([...maskDepth(depth,m.m
 assert.throws(()=>scopeMask({...field,roi:{...roi,cells:3}}));assert.throws(()=>scopeMask({...field,roi:{...roi,mask_u8:Buffer.from([1,2,0,1]).toString('base64')}}));
 assert.equal(finalSummary(field).peakDepth,.2);assert.equal(finalSummary(field,'alt').peakDepth,.15);assert.match(decision(field),/No se detectaron/);
 console.log('PASS native coordinate, closed-road polygon, invalid geometry, mask and scoped metrics contracts (synthetic fixtures)');
+
+const {depthLabel,volumeLabel}=await import('../src/lib/result-format.ts');
+assert.equal(depthLabel(.003),'3 mm');assert.equal(depthLabel(.007),'7 mm');assert.equal(volumeLabel(3.6),'3.6 m³');
+const {priorityClass,peakMillimeters}=await import('../src/lib/priority-layer.ts');
+const buf=Buffer.alloc(8);[7,403,120,0].forEach((v,i)=>buf.writeUInt16LE(v,2*i));
+const peak=peakMillimeters([buf.toString('base64')],4);assert.deepEqual([...peak].map((v,i)=>m.mask[i]?priorityClass(v):0),[0,0,0,0]);
+console.log('PASS small-depth formatting and no priorities outside selected mask');

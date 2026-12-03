@@ -1,5 +1,5 @@
 import type {Field,RoiGeometry} from './agent-client';
-import {mercator} from './map-inspection';
+import {mercator} from './map-inspection.ts';
 export function drawPolygon(ctx:CanvasRenderingContext2D,g:RoiGeometry,project:(p:number[])=>[number,number]){
  const polygons=g.type==='Polygon'?[g.coordinates]:g.coordinates;
  ctx.beginPath();

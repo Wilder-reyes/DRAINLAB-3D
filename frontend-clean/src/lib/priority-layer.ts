@@ -1,5 +1,5 @@
 import type {Field} from './agent-client';
-import {clippedRaster} from './raster-clip';
+import {clippedRaster} from './raster-clip.ts';
 export const WATER_SCALE=[
  {min:0,label:'Sin lámina visible',rango:'< 0,05 m',hex:'#DCECF4',rgb:[220,236,244]},
  {min:.05,label:'Somera',rango:'0,05–0,15 m',hex:'#81D4F5',rgb:[129,212,245]},
