@@ -38,11 +38,11 @@ def calculate(s):
     if s.scope=='urban':
         return urban(UrbanRequest(lon=s.lon,lat=s.lat,hours=s.hours,width_m=3000,mode='forecast' if s.mode=='forecast' else 'imerg',day=s.day,compare=True))
     return forecast(Prediction(lon=s.lon,lat=s.lat,hours=s.hours,scope='local',mode='forecast' if s.mode=='forecast' else 'reanalysis',day=s.day,compare=True))
-def cleanup():
+def cleanup(evict=False):
     now=time.monotonic()
     for k,v in list(JOBS.items()):
         if v['state']!='running' and now-v['updated']>TTL:del JOBS[k]
-    while len(JOBS)>=3:
+    while evict and len(JOBS)>=3:
         ids=[k for k,v in JOBS.items() if v['state']!='running']
         if not ids:break
         del JOBS[min(ids,key=lambda k:JOBS[k]['updated'])]
@@ -71,7 +71,7 @@ def submit(s:JobInput):
     j=secrets.token_urlsafe(24)
     try:
         with LOCK:
-            cleanup();JOBS[j]={'state':'running','updated':time.monotonic(),'created':time.monotonic()}
+            cleanup(True);JOBS[j]={'state':'running','updated':time.monotonic(),'created':time.monotonic()}
         Thread(target=work,args=(j,s),daemon=True,name='drainlab-job').start()
     except Exception:
         with LOCK:JOBS.pop(j,None)
