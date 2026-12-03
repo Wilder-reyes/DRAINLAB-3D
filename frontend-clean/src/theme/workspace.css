@@ -116,3 +116,5 @@
 @media(prefers-reduced-motion:reduce){.agent-workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .agent-confusion{width:100%;border-collapse:collapse;font-size:11px;text-align:center}.agent-confusion caption{text-align:left;font-weight:650;margin-bottom:5px}.agent-confusion td,.agent-confusion th{border:1px solid #dce5ef;padding:7px}.agent-confusion th{background:#edf3fa}.agent-confusion td.match{background:#e7f2ed;color:#16533b}
+
+.territorial-selector{display:grid;gap:8px}.territorial-selector label{display:grid;gap:4px;font-size:12px;font-weight:600;color:#344b65}.territorial-breadcrumb{display:grid;gap:3px;padding:10px;background:#f4effc;border:1px solid #d9c4ef;border-radius:8px;font-size:12px;color:#4c187d}.territorial-breadcrumb small{font-size:11px;color:#655581}

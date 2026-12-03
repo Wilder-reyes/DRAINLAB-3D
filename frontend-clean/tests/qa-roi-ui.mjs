@@ -32,7 +32,7 @@ try{
  p.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/api/v10/jobs'))submitted=req.postDataJSON();});
  p.on('response',async res=>{if(res.url().match(/\/api\/v10\/jobs\/[^/]+\/result$/)&&res.ok())actual=await res.json();});
  await p.addInitScript(()=>{window.__rasterQA=[];const original=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(...args){if(window.__watchRaster&&this.width===800&&this.height===800){const ctx=this.getContext('2d');if(ctx){const bytes=ctx.getImageData(0,0,this.width,this.height).data;let nontransparent=0;for(let i=3;i<bytes.length;i+=4)if(bytes[i])nontransparent++;window.__rasterQA.push(nontransparent);}}return original.apply(this,args);};});
- await p.goto(url,{waitUntil:'domcontentloaded'});
+ await p.goto(url,{waitUntil:'domcontentloaded'});await p.getByRole('button',{name:'Sector local',exact:true}).click();
  await p.getByLabel('Tamaño del área',{exact:true}).selectOption('1500');
  await p.getByRole('button',{name:'Histórico',exact:true}).click();
  await p.locator('input[type=date]').fill('2023-04-03');
@@ -59,5 +59,5 @@ try{
  assert.deepEqual(counts,{inside:0,outside:79});
  await p.screenshot({path:'dist/qa-roi-fixed.jpg',type:'jpeg',quality:80});
  const evidence={status:'passed',boundaryCalls,coordinate:submitted,roi_cells:actual.roi.cells,peak_mm:7,final_mm:3,priority:counts,transparent_rasters:raster,design:actual.comparison.design,alternatives:actual.comparison.alternatives.map(a=>a.id),pageErrors:errors};
- await p.reload({waitUntil:'domcontentloaded'});await p.getByLabel('Tamaño del área',{exact:true}).selectOption('1500');await p.getByLabel('Latitud',{exact:true}).fill('-5.1971');await p.getByLabel('Longitud',{exact:true}).fill('-80.64791');await p.getByRole('button',{name:'Delimitar área',exact:true}).click();await p.locator('.agent-roi-status').getByText('Manzana registrada · prueba 1',{exact:true}).waitFor();assert.equal(boundaryCalls,0);evidence.reloaded=true;assert.equal(errors.length,0,errors.join(';'));fs.writeFileSync('dist/qa-roi-ui.json',JSON.stringify(evidence,null,2));console.log('PASS actual ROI UI '+JSON.stringify(evidence));
+ await p.reload({waitUntil:'domcontentloaded'});await p.getByRole('button',{name:'Sector local',exact:true}).click();await p.getByLabel('Tamaño del área',{exact:true}).selectOption('1500');await p.getByLabel('Latitud',{exact:true}).fill('-5.1971');await p.getByLabel('Longitud',{exact:true}).fill('-80.64791');await p.getByRole('button',{name:'Delimitar área',exact:true}).click();await p.locator('.agent-roi-status').getByText('Manzana registrada · prueba 1',{exact:true}).waitFor();assert.equal(boundaryCalls,0);evidence.reloaded=true;assert.equal(errors.length,0,errors.join(';'));fs.writeFileSync('dist/qa-roi-ui.json',JSON.stringify(evidence,null,2));console.log('PASS actual ROI UI '+JSON.stringify(evidence));
 }finally{await browser.close();proxy.close();}
