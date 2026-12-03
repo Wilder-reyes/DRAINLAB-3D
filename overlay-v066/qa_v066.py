@@ -35,3 +35,26 @@ try:
 finally:
  with LOCK:JOBS.clear()
 print('PASS extended historical calculation, bounded retention, OSM intersection fixture, PDF and identical-job cache',json.dumps({'base':r['metrics'][-1],'design':r['comparison']['design'],'alternatives':[{'id':x['id'],'final':x['metrics'][-1],'balance':x['balance']} for x in alts],'pdf_bytes':len(pdf)}),flush=True)
+
+# Regression: a wet feature outside the actual ROI must not count as mapped or exposed.
+from roi import attach_roi
+from evidence_api import roi_mask,study_boundary
+from shapely.geometry import Polygon
+tr,n,dx,origin=plan_grid(-80.64123,-5.17858,1500)
+from rasterio.warp import transform
+# Small polygon in the NW quarter, then independent inside/outside centers.
+coords=[tr*(1,1),tr*(20,1),tr*(20,20),tr*(1,20),tr*(1,1)]
+xx,yy=transform('EPSG:32717','EPSG:4326',[x for x,y in coords],[y for x,y in coords])
+g={'type':'Polygon','coordinates':[list(map(list,zip(xx,yy)))]}
+rr=attach_roi(dict(r),g,tr,dx)
+mask=roi_mask(rr);assert mask.shape==(50,50) and int(mask.sum())==rr['roi']['cells']
+# Use a controlled fully wet raster, keeping the real georeferencing; this tests only masking.
+rr['frames']=[base64.b64encode(np.full((50,50),100,dtype='<u2').tobytes()).decode()]
+def node_at(col,row,id,amenity):
+ x,y=tr*(col+.5,row+.5)
+ lon,lat=transform('EPSG:32717','EPSG:4326',[x],[y])
+ return {'type':'node','id':id,'lon':lon[0],'lat':lat[0],'tags':{'amenity':amenity}}
+c,_=count_exposure(rr,[node_at(5,5,101,'school'),node_at(40,40,102,'hospital')])
+assert c['educacion']=={'mapped':1,'exposed':1} and c['salud']=={'mapped':0,'exposed':0}
+assert wet_geometry(rr).difference(study_boundary(rr)).area<1e-20
+print('PASS v0.80 infrastructure inside actual ROI only',flush=True)
