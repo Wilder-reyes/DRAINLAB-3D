@@ -81,13 +81,23 @@ for label,url,where in checks:
         if where is None:
             p.update({"geometry":",".join(map(str,dept.bounds)),"geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects"})
         n=get(url+"/query",p)["count"]
-        manifest["sources"].append({"source":label,"source_url":url,"count":n,"count_scope":"UBIGEO Piura" if where else "envelope candidates, may extend outside Piura","status":"metadata_and_count_only","geometry_type":m.get("geometryType"),"copyright":m.get("copyrightText",""),"fields":[f["name"] for f in m.get("fields",[])],"reason":"Reuse terms not confirmed; raw third-party polygons not republished."})
+        exact=None
+        if where is None:
+            depfield=next((f for f in m.get("fields",[]) if f["name"].upper()=="ID_DPTO"),None)
+            if depfield:
+                v="\u002720\u0027" if depfield["type"]=="esriFieldTypeString" else "20"
+                exact=get(url+"/query",{"f":"json","returnCountOnly":"true","where":depfield["name"]+"="+v})["count"]
+        manifest["sources"].append({"source":label,"source_url":url,"count":n,"exact_department_count":exact,"count_scope":"UBIGEO Piura" if where else "envelope candidates, may extend outside Piura","status":"metadata_and_count_only","geometry_type":m.get("geometryType"),"copyright":m.get("copyrightText",""),"fields":[f["name"] for f in m.get("fields",[])],"reason":"Reuse terms not confirmed; raw third-party polygons not republished."})
         print("SOURCE",label,n,flush=True)
     except Exception as e:
         manifest["sources"].append({"source":label,"source_url":url,"status":"unavailable","reason":str(e)[:300]});print("SOURCE unavailable",label,str(e)[:150],flush=True)
 # Separate ODbL database, exact archive, verify publisher checksum.
 try:
-    checksum=S.get(PBF+".md5",timeout=25);checksum.raise_for_status();expected=checksum.text.split()[0].lower()
+    for candidate in [PBF,"https://download.geofabrik.de/south-america/peru-latest.osm.pbf","https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf"]:
+        checksum=S.get(candidate+".md5",timeout=25)
+        if checksum.ok and len(checksum.text.split()[0])==32:
+            PBF=candidate;break
+    checksum.raise_for_status();expected=checksum.text.split()[0].lower()
     if len(expected)!=32:raise ValueError("invalid MD5")
     p=Path("/tmp/drainlab-peru-261124.osm.pbf");md5=hashlib.md5();sha=hashlib.sha256();n=0
     with S.get(PBF,stream=True,timeout=(10,60)) as response:
@@ -98,12 +108,15 @@ try:
                 if n>400_000_000:raise ValueError("archive exceeds safety cap")
                 md5.update(chunk);sha.update(chunk);fd.write(chunk)
     if md5.hexdigest()!=expected:raise ValueError("MD5 mismatch")
-    print("OSM archive verified",n,sha.hexdigest(),flush=True)
+    with osmium.io.Reader(str(p)) as reader:
+        snapshot=reader.header().get("osmosis_replication_timestamp") or None
+    print("OSM archive verified",n,sha.hexdigest(),snapshot,flush=True)
     class Areas(osmium.SimpleHandler):
         def __init__(self):
             super().__init__();self.factory=osmium.geom.WKBFactory();self.records={};self.invalid=0;self.cross=0
         def area(self,a):
             t=dict(a.tags);place=t.get("place","");land=t.get("landuse","");boundary=t.get("boundary","")
+            if boundary=="administrative" and t.get("admin_level") in {"2","3"}:return
             if place not in {"city","town","village","hamlet","suburb","neighbourhood","quarter","locality","isolated_dwelling"} and land not in {"residential","allotments"} and boundary not in {"administrative","political"}:return
             try:
                 g=wkb.loads(bytes.fromhex(self.factory.create_multipolygon(a)))
@@ -115,7 +128,7 @@ try:
                 district=district_codes[hits[0]] if len(hits)==1 else None
                 if not dept.covers(g):self.cross+=1
                 k=("way" if a.from_way() else "relation")+"/"+str(a.orig_id())
-                self.records[k]={"type":"Feature","id":k,"geometry":mapping(g),"properties":{"name":t.get("name:es") or t.get("name"),"place":place or None,"landuse":land or None,"boundary":boundary or None,"admin_level":t.get("admin_level"),"district_reference":district,"anchor":[pt.x,pt.y],"crosses_department":not dept.covers(g),"source":"© OpenStreetMap contributors","source_snapshot":"2026-11-24","license":"ODbL-1.0"}}
+                self.records[k]={"type":"Feature","id":k,"geometry":mapping(g),"properties":{"name":t.get("name:es") or t.get("name"),"place":place or None,"landuse":land or None,"boundary":boundary or None,"admin_level":t.get("admin_level"),"district_reference":district,"anchor":[pt.x,pt.y],"crosses_department":not dept.covers(g),"source":"© OpenStreetMap contributors","source_snapshot":snapshot,"license":"ODbL-1.0"}}
             except Exception:self.invalid+=1
     handler=Areas();handler.apply_file(str(p),locations=True,idx="flex_mem")
     records=list(handler.records.values());groups={}
@@ -123,7 +136,7 @@ try:
     license_url="https://www.openstreetmap.org/copyright"
     for key,features in sorted(groups.items()):
         manifest["files"].append(dump(f"osm/{key}.geojson",collection(features,"© OpenStreetMap contributors",license="ODbL-1.0",license_url=license_url,archive=PBF)))
-    manifest["sources"].append({"source":"OSM / Geofabrik","status":"acquired","archive":PBF,"archive_bytes":n,"archive_md5":expected,"archive_sha256":sha.hexdigest(),"count":len(records),"named":sum(bool(f["properties"]["name"]) for f in records),"invalid_or_unreadable_candidates":handler.invalid,"cross_department":handler.cross,"license":"ODbL-1.0","license_url":license_url,"selection":"Closed polygon features with settlement place, residential/allotments landuse, or administrative/political boundary; intersect department. Not all OSM feature categories."})
+    manifest["sources"].append({"source":"OSM / Geofabrik","status":"acquired","archive":PBF,"source_snapshot":snapshot,"archive_bytes":n,"archive_md5":expected,"archive_sha256":sha.hexdigest(),"count":len(records),"named":sum(bool(f["properties"]["name"]) for f in records),"invalid_or_unreadable_candidates":handler.invalid,"cross_department":handler.cross,"license":"ODbL-1.0","license_url":license_url,"selection":"Closed polygon features with settlement place, residential/allotments landuse, or administrative/political boundary; intersect department. Not all OSM feature categories."})
     print("OSM_POLYGONS",len(records),"NAMED",sum(bool(f["properties"]["name"]) for f in records),flush=True)
     p.unlink(missing_ok=True)
 except Exception as e:
