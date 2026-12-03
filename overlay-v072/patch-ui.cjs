@@ -1,0 +1,30 @@
+const fs=require('node:fs');
+const f='src/components/views/VistaAgente.tsx';let s=fs.readFileSync(f,'utf8');
+function rep(a,b){if(!s.includes(a))throw Error('v0.72 missing anchor: '+a.slice(0,130));s=s.replace(a,()=>b);}
+rep("import {ESCALA,claseProfundidad} from '@/theme/risk';","import {WATER_SCALE as ESCALA,waterClass as claseProfundidad,PRIORITY_SCALE,peakPriorityImage} from '@/lib/priority-layer';");
+rep('export default function VistaAgente(){','export default function VistaAgente(){\n const [waterVisible,setWaterVisible]=useState(true),[priorityVisible,setPriorityVisible]=useState(false);');
+rep('const metric=field?.metrics[frame];','const metric=field?.metrics[frame];\n const priorityImage=useMemo(()=>field&&priorityVisible?peakPriorityImage(field):null,[field,priorityVisible]);');
+rep('if(!mapReady||!relief||!water3d||','if(!mapReady||!relief||!waterVisible||!water3d||');
+rep('[base,mapReady,relief,water3d,style]','[base,mapReady,relief,water3d,waterVisible,style]');
+rep('[field,frame,mapReady,relief,water3d,style]','[field,frame,mapReady,relief,water3d,waterVisible,style]');
+rep('useEffect(()=>{if(!playing||!field)return;const timer=setInterval(()=>setFrame(f=>f>=field.frames.length-1?0:f+1),700);return()=>clearInterval(timer);},[playing,field]);','useEffect(()=>{if(!playing||!field)return;if(frame>=field.frames.length-1){setPlaying(false);setRainVisible(false);setSatVisible(false);return;}const timer=setTimeout(()=>setFrame(f=>Math.min(f+1,field.frames.length-1)),700);return()=>clearTimeout(timer);},[playing,field,frame]);\n function togglePlayback(){if(!field)return;if(playing){setPlaying(false);return;}if(frame>=field.frames.length-1)setFrame(0);setPlaying(true);}');
+rep('setResult(r);setFrame(r.field.frames.length-1);','setResult(r);setFrame(r.field.frames.length-1);setRainVisible(false);setSatVisible(false);setWaterVisible(true);');
+s=s.replaceAll('onClick={()=>setPlaying(p=>!p)}','onClick={togglePlayback}');
+rep('{image&&field&&','{waterVisible&&image&&field&&');
+rep("im.data.set([r,g,b,195],i*4)","im.data.set([r,g,b,170],i*4)");
+rep('"raster-opacity":.85,"raster-resampling":"nearest","raster-fade-duration":0','"raster-opacity":.24,"raster-resampling":"nearest","raster-fade-duration":0');
+rep('"raster-opacity":.65,"raster-resampling":"nearest"','"raster-opacity":.22,"raster-resampling":"nearest"');
+rep('"fill-opacity":.20+(rainPhase%6)*.025','"fill-opacity":.06+(rainPhase%6)*.009');
+rep('{waterVisible&&image&&field&&','{priorityVisible&&priorityImage&&field&&<Source id="agent-priority" type="image" url={priorityImage} coordinates={field.corners}><Layer id="agent-priority-layer" type="raster" beforeId="agent-street-labels" paint={{"raster-opacity":.85,"raster-resampling":"nearest","raster-fade-duration":0}}/></Source>}{waterVisible&&image&&field&&');
+// When priority is enabled, use its colored raster over the blue 2D raster; 3D water remains independently available.
+rep('{waterVisible&&image&&field&&','{waterVisible&&!priorityVisible&&image&&field&&');
+rep('<div className="agent-map-stage">','<div className="agent-result-layers" aria-label="Capas de simulación"><label><input type="checkbox" checked={rainVisible} onChange={e=>setRainVisible(e.target.checked)}/>Lluvia animada</label><label><input type="checkbox" checked={waterVisible} onChange={e=>setWaterVisible(e.target.checked)}/>Agua acumulada</label><label><input type="checkbox" checked={priorityVisible} disabled={!field} onChange={e=>setPriorityVisible(e.target.checked)}/>Zonas prioritarias</label>{field&&!playing&&frame===field.frames.length-1&&!rainVisible&&!satVisible&&<span className="agent-result-hint" role="status">Resultado final · lluvia oculta</span>}{priorityVisible&&waterVisible&&<span className="agent-result-hint">Prioridad reemplaza el sombreado 2D; agua 3D disponible.</span>}</div><div className="agent-map-stage">');
+rep('Precipitación animada</label>','Lluvia animada (simulada)</label>');
+rep('Capa de profundidad</label>','Sombreado de profundidad 2D</label>');
+rep('Superficie 3D</label>','Superficie de agua 3D</label>');
+rep('{field&&<div className="agent-compact-legend"','{field&&priorityVisible&&<div className="agent-compact-legend agent-priority-legend" aria-label="Escala de prioridad"><b>Prioridad por profundidad máxima · horizonte completo</b>{PRIORITY_SCALE.map(x=><span key={x.label}><i style={{background:x.hex}}/>{x.label} · {x.range}</span>)}<small>Clasificación preliminar por profundidad, no alerta oficial ni evaluación de exposición o velocidad.</small></div>}{field&&waterVisible&&!priorityVisible&&<div className="agent-compact-legend"');
+rep('className="agent-legend-scale"','className="agent-legend-scale"');
+fs.writeFileSync(f,s.replaceAll('v0.71-candidate','v0.72-candidate'));
+for(const p of ['src/components/layout/AppShell.tsx','src/components/layout/Shell.tsx'])fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('v0.71-candidate','v0.72-candidate'));
+fs.appendFileSync('src/theme/tokens.css',fs.readFileSync('v072-ui.css','utf8'));
+console.log('PASS v0.72 independent rain, water, priority and finite playback anchors');
