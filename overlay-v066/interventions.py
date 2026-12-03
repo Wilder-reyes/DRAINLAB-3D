@@ -48,7 +48,7 @@ def compare(z,dx,grid,capture,baseline_frames,baseline_metrics,design=False,roi_
         roi_mask=np.asarray(roi_mask,dtype=bool)
         if roi_mask.shape!=z.shape or not roi_mask.any():raise ValueError('Máscara de intervención incompatible')
         eligible=roi_mask.copy();eligible[[0,-1],:]=False;eligible[:,[0,-1]]=False;eligible&=peak>=300
-        if eligible.any():r,c=map(int,np.unravel_index(np.argmax(np.where(eligible,peak,-1)),z.shape))
+        if eligible.any():r,c=map(int,np.unravel_index(np.argmax(np.where(eligible,peak.astype(np.int32),-1)),z.shape))
     options=[]
     specs=[('runoff','Reducción de escorrentía',.85,None,0.,'Reducción hipotética de 15 % de la lluvia efectiva en todo el dominio a partir del inicio del escenario. No representa una obra dimensionada.'),('pump','Bombeo localizado',1.,(r,c),500.,'Bomba hipotética de 500 m³/h, disponible todo el horizonte. El agua extraída sale del dominio; no se ha validado el punto de descarga ni el suministro energético.')]
     if eligible is not None and not eligible.any():specs=specs[:1]
