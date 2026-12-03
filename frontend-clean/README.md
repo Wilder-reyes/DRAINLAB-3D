@@ -12,3 +12,7 @@ Código consolidado de v0.73, con revisión v0.80. Instalar con `npm ci`; ejecut
 
 ## Limitaciones
 La disponibilidad y precisión cartográfica dependen de las fuentes externas. La delimitación por ejes viales es aproximada; el distrito se usa como respaldo identificado, no como barrio inventado. La revisión de interfaz no constituye una nueva validación hidrológica ni de IA.
+
+## Catálogo persistente (v0.87)
+
+La copia original de 69 archivos GeoJSON se conserva en `../catalog-snapshot/piura`, con 74 límites administrativos y 2.369 polígonos OSM. `npm run catalog` verifica SHA-256 y tamaños de todos los archivos y construye el índice; `npm run build` lo ejecuta automáticamente. No requiere consulta a Overpass, INDECI ni descarga nacional de Geofabrik para compilar. El cambio de snapshot es una operación explícita y revisable. No confundir un polígono candidato con una simulación aprobada: el servidor prevalida centros de celda y dominio antes de ejecutar. Las capas COFOPRI no se redistribuyen sin licencia confirmada; no incluye catastro completo.

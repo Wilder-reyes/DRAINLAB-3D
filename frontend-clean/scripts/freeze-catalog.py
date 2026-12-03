@@ -2,7 +2,6 @@
 """Copy the immutable acquired snapshot, verify each file, and build a compact selection index."""
 import json,hashlib,sys,math
 from pathlib import Path
-from urllib.request import urlopen,Request
 ROOT=Path(sys.argv[2])
 OUT=Path(sys.argv[1])
 OUT.mkdir(parents=True,exist_ok=True)
@@ -10,6 +9,7 @@ def fetch(path):
     return (ROOT/path).read_bytes()
 raw=fetch("manifest.json")
 manifest=json.loads(raw)
+assert hashlib.sha256(raw).hexdigest()=="caf4601873104446f6b1e3c90b888934ada471224a960a783b935ab973700d74","Snapshot no autorizado; actualizar contrato de versión explícitamente"
 osm=next(s for s in manifest["sources"] if s["source"]=="OSM / Geofabrik")
 assert osm["status"]=="acquired" and osm["count"]>0 and len(osm["archive_sha256"])==64
 index=[];ids=set()
