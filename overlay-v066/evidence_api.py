@@ -48,9 +48,10 @@ def category(tags):
     return None
 def count_exposure(r,elements):
     wet=wet_geometry(r);counts={k:{'mapped':0,'exposed':0} for k in ('edificaciones','vias','salud','educacion')};named=[];seen=set()
+    boundary=Polygon([tuple(project(*p)) for p in r['corners']])
     for e in elements:
         k=category(e.get('tags',{}));ident=(e.get('type'),e.get('id'))
-        if not k or ident in seen:continue
+        if not k or ident in seen or e.get('type') not in ('node','way'):continue
         seen.add(ident)
         try:
             if e['type']=='node':g=Point(*project(e['lon'],e['lat']))
@@ -61,7 +62,6 @@ def count_exposure(r,elements):
                 if not g.is_valid:g=make_valid(g)
             if g.is_empty:continue
             # Only count features intersecting the study window; OSM way geometries may extend beyond it.
-            boundary=Polygon([tuple(project(*p)) for p in r['corners']])
             if not boundary.intersects(g):continue
             counts[k]['mapped']+=1
             if not wet.is_empty and wet.intersects(g):
@@ -81,7 +81,7 @@ def osm_inventory(bounds,bucket):
         LAST_OSM=time.monotonic();bb=f'{s},{w},{n},{e}'
         q=f'[out:json][timeout:18][maxsize:16777216];(way["building"]({bb});way["highway"]({bb});nwr["amenity"~"^(hospital|clinic|doctors|health_centre|school|college|university|kindergarten)$"]({bb}););out geom 25001;'
         try:
-            res=requests.get('https://overpass-api.de/api/interpreter',params={'data':q},headers={'User-Agent':'DRAINLAB3D/0.66 (https://drainlab-3d-preview.vercel.app)'},timeout=(5,24))
+            res=requests.get('https://overpass.private.coffee/api/interpreter',params={'data':q},headers={'User-Agent':'DRAINLAB3D/0.66 (https://drainlab-3d-preview.vercel.app)'},timeout=(5,24))
             res.raise_for_status()
             if len(res.content)>20000000:raise ValueError('Respuesta excesiva')
             d=res.json()
@@ -97,7 +97,7 @@ def exposure(j:str):
     if r.get('scope')=='admin' or r.get('area_km2',999)>20.25:raise HTTPException(422,'Seleccione un sector local de hasta 20,25 km² para inventariar infraestructura.')
     c=np.asarray(r['corners']);bounds=(round(float(c[:,0].min()),5),round(float(c[:,1].min()),5),round(float(c[:,0].max()),5),round(float(c[:,1].max()),5))
     els,stamp=osm_inventory(bounds,int(time.time()//3600));counts,named=count_exposure(r,els)
-    ans={'status':'mapped_inventory','counts':counts,'named':named,'source':'© OpenStreetMap contributors / Overpass API','as_of':stamp,'threshold_m':.05,'warning':'Intersección con la máxima extensión horaria calculada ≥5 cm. Vías contadas por segmento OSM; edificios por geometría de vía, centros por elemento mapeado. Relaciones complejas y objetos no cartografiados pueden faltar; no es censo ni daño confirmado.'}
+    ans={'status':'mapped_inventory','counts':counts,'named':named,'source':'© OpenStreetMap contributors / Overpass API (Private.coffee)','as_of':stamp,'threshold_m':.05,'warning':'Intersección con la máxima extensión horaria calculada ≥5 cm. Vías contadas por segmento OSM; edificios por geometría de vía, centros por elemento mapeado. Relaciones complejas y objetos no cartografiados pueden faltar; no es censo ni daño confirmado.'}
     if len(EXPOSURE)>=6:EXPOSURE.pop(next(iter(EXPOSURE)))
     EXPOSURE[j]=ans;return ans
 GIBS='https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi'
