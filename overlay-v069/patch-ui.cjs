@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s);
 function rep(s,a,b){if(!s.includes(a))throw Error('v0.69 missing anchor: '+a.slice(0,140));return s.replace(a,()=>b);}
 const f='src/components/views/VistaAgente.tsx';
 let s=read(f);
-s=rep(s,'export default function VistaAgente(){','export default function VistaAgente(){\n const [dockOpen,setDockOpen]=useState(false);\n const configRef=useRef<HTMLElement>(null),resultsRef=useRef<HTMLElement>(null);');
+s=rep(s,'export default function VistaAgente(){','export default function VistaAgente(){\n const [dockOpen,setDockOpen]=useState(false);\n const configRef=useRef<HTMLElement>(null),resultsRef=useRef<HTMLDivElement>(null);');
 s=rep(s,'<div className="agent-live surface shrink-0 p-3"','<div className="agent-live surface shrink-0 p-3"');
 s=rep(s,'<p className="mt-1 text-xs text-muted">{latest?.data?.kind==="station_observation_only"','<details className="agent-weather-sources"><summary>Fuentes y hora de actualización</summary><p className="mt-1 text-xs text-muted">{latest?.data?.kind==="station_observation_only"');
 s=rep(s,'{metricText(observed.current.wind_kmh,"km/h")}</p>}</>','{metricText(observed.current.wind_kmh,"km/h")}</p>}</details></>');
