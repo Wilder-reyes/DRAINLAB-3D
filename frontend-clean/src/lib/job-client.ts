@@ -38,5 +38,14 @@ export async function analyzeJob(input:Input,signal:AbortSignal,update:(index:nu
 export function askAgent(jobId:string,message:string,signal:AbortSignal){return request<ChatAnswer>('/api/v10/agent/chat',signal,{job_id:jobId,message},25000);}
 export function getAgentStatus(signal:AbortSignal){return request<AgentStatus>('/api/v10/agent/status',signal);}
 
-export type Selection={kind:'automatic_area'|'administrative_area';name:string;geometry:GeoJSON.Polygon|GeoJSON.MultiPolygon;corners:Field['corners'];shape:[number,number];cell_m:number;area_km2:number|null;warning:string;source:string;district?:{code:string;name:string;province?:string}};
+export type Selection={kind:'automatic_area'|'administrative_area';name:string;geometry:GeoJSON.Polygon|GeoJSON.MultiPolygon;corners:Field['corners'];shape:[number,number];cell_m:number;area_km2:number|null;warning:string;source:string;district?:{code:string;name:string;province?:string};roi_cells?:number;roi_area_km2?:number;roi_raster_km2?:number;catalog_status?:string};
 export function resolveArea(point:Input['point'],code:string,signal:AbortSignal,width=3000){const path=code?'/api/v11/selection/admin?ubigeo='+encodeURIComponent(code):'/api/v11/selection?lon='+point?.lon+'&lat='+point?.lat+'&width_m='+width;return request<Selection>(path,signal,undefined,35000).then(s=>{if(!s.geometry||!['Polygon','MultiPolygon'].includes(s.geometry.type)||!s.corners?.every(p=>p.every(Number.isFinite))||!s.shape?.every(Number.isInteger)||!Number.isFinite(s.cell_m))throw Error('Delimitación no válida');return s;});}
+
+export function resolveCatalogArea(point:NonNullable<Input['point']>,width:number,geometry:NonNullable<Input['roi_geometry']>,signal:AbortSignal){
+ const body={...point,width_m:width,roi_geometry:geometry};
+ if(new TextEncoder().encode(JSON.stringify(body)).length>30000)return Promise.reject(Error('Perímetro demasiado complejo para el contrato actual; no se recortará automáticamente.'));
+ return request<Selection>('/api/v11/selection/catalog',signal,body,35000).then(s=>{
+   if(s.catalog_status!=='rasterizable'||!Number.isInteger(s.roi_cells)||(s.roi_cells??0)<=0||!s.corners?.every(p=>p.every(Number.isFinite))||!s.shape?.every(Number.isInteger)||!Number.isFinite(s.cell_m))throw Error('Prevalidación cartográfica inválida');
+   return s;
+ });
+}

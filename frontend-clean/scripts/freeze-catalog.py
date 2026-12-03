@@ -34,6 +34,7 @@ for item in manifest["files"]:
         reason=None
         if p.get("crosses_department") or not p.get("district_reference") or any(not(-81.4<=x<=-79.15 and -6.45<=y<=-4) for x,y in pts):reason="Fuera del ámbito local verificable"
         elif len(pts)>4000:reason="Supera 4000 vértices del contrato actual"
+        elif len(json.dumps(g,separators=(",",":")).encode())>29000:reason="Supera el tamaño máximo de solicitud del motor"
         elif w is None:reason="Supera la extensión local de 4,5 km"
         elif p.get("boundary") and not p.get("place") and not p.get("landuse"):reason="Límite administrativo; usar selector territorial"
         index.append(dict(id=key,name=p["name"] or ("Área residencial" if p.get("landuse")=="residential" else "Área cartografiada")+" · "+key, named=bool(p["name"]),district=p.get("district_reference"),file=path,anchor=p["anchor"],width=w,reason=reason,place=p.get("place"),landuse=p.get("landuse"),snapshot=p.get("source_snapshot")))
