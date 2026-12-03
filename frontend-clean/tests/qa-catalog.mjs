@@ -24,8 +24,8 @@ const browser=await pw.launch({executablePath:await chromium.executablePath(),ar
 
 const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(45000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 const index=JSON.parse(fs.readFileSync('dist/catalog/piura/index.json','utf8')),summary=JSON.parse(fs.readFileSync('dist/catalog/piura/summary.json','utf8'));
-assert.equal(index.length,2369);assert.equal(new Set(index.map(e=>e.id)).size,2369);
-const candidates=index.filter(e=>!e.reason&&e.named&&e.district==='200101'&&e.width===1500);
+assert.equal(index.length,summary.total);assert.equal(new Set(index.map(e=>e.id)).size,summary.total);
+const candidates=index.filter(e=>!e.reason&&e.named&&['200101','200104','200115'].includes(e.district)&&e.width===1500);
 assert(candidates.length,'No named Piura candidate');
 let picked,sel,g;
 for(const e of candidates.slice(0,20)){

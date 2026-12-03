@@ -93,7 +93,7 @@ for label,url,where in checks:
         manifest["sources"].append({"source":label,"source_url":url,"status":"unavailable","reason":str(e)[:300]});print("SOURCE unavailable",label,str(e)[:150],flush=True)
 # Separate ODbL database, exact archive, verify publisher checksum.
 try:
-    for candidate in [PBF,"https://download.geofabrik.de/south-america/peru-latest.osm.pbf","https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf"]:
+    for candidate in ["https://download.geofabrik.de/south-america/peru-latest.osm.pbf","https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf",PBF]:
         checksum=S.get(candidate+".md5",timeout=25)
         if checksum.ok and len(checksum.text.split()[0])==32:
             PBF=candidate;break
