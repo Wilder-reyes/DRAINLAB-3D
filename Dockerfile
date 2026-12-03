@@ -6,17 +6,19 @@ COPY release-parts/ /tmp/release-parts/
 RUN cat /tmp/release-parts/part-* > /tmp/release.zip && echo '231ba2944b3aa0ccac2446be883be0ac1c35001318bc52eab5d703e23ed7f756  /tmp/release.zip' | sha256sum -c - && python -m zipfile -e /tmp/release.zip /tmp/release && cp -a /tmp/release/backend/. /app/ && python -m zipfile -e /tmp/release/runtime_data.zip /app && rm -rf /tmp/release /tmp/release.zip /tmp/release-parts
 COPY overlay-v052/regional_api.py /app/regional_api.py
 RUN printf '\nfrom regional_api import router as regional_router\napp.include_router(regional_router)\n' >> /app/serve.py && sed -i "s/version='0.5.0'/version='0.5.2'/" /app/serve.py
-COPY overlay-v054/metro_api.py /app/metro_api.py
+COPY overlay-v057/metro_api.py /app/metro_api.py
 COPY overlay-v054/request_guard.py /app/request_guard.py
 COPY overlay-v054/qa_release.py /app/qa_release.py
 RUN printf '\nfrom metro_api import router as metro_router\napp.include_router(metro_router)\nfrom request_guard import RequestGuard\napp.add_middleware(RequestGuard)\n' >> /app/serve.py && sed -i "s/version='0.5.2'/version='0.5.4'/" /app/serve.py
-COPY overlay-v056/forecast_api.py /app/forecast_api.py
+COPY overlay-v057/forecast_api.py /app/forecast_api.py
 COPY overlay-v056/smap_archive.py /app/smap_archive.py
-COPY overlay-v056/territory_api.py /app/territory_api.py
+COPY overlay-v057/territory_api.py /app/territory_api.py
 COPY overlay-v056/qa_territory.py /app/qa_territory.py
+COPY overlay-v057/urban_api.py /app/urban_api.py
+COPY overlay-v057/qa_urban.py /app/qa_urban.py
 ENV DRAINLAB_MET_NO_ENABLED=1
 COPY overlay-v055/qa_forecast.py /app/qa_forecast.py
 COPY overlay-v055/imerg_*.json /app/data/imerg_hourly/
-RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.5.6.1'/" /app/serve.py
-RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py
+RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\nfrom urban_api import router as urban_router\napp.include_router(urban_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.5.7'/" /app/serve.py
+RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
