@@ -13,7 +13,7 @@ export type Current = {time_utc?:string;temperature_c?:number|null;humidity_pct?
 export type Rainfall={shape:[number,number];indices_u8:string;hourly_mm:number[][];encoding:string;note:string};
 export type Backtest={status:string;reason?:string;n?:number;tp?:number;fp?:number;fn?:number;tn?:number;precision?:number|null;recall?:number|null;f1?:number|null;iou?:number|null;accuracy?:number|null;observed_at_utc?:string;predicted_at_utc?:string;time_offset_min?:number;source?:string;warning?:string;threshold_m?:number};
 export type RoiGeometry=GeoJSON.Polygon|GeoJSON.MultiPolygon;
-export type RoiResult={geometry:RoiGeometry;vector_area_km2:number;raster_area_km2:number;cells:number;cell_m:number;metrics:Metrics[];alternatives:Record<string,Metrics[]>;warning:string};
+export type RoiResult={geometry:RoiGeometry;vector_area_km2:number;raster_area_km2:number;cells:number;cell_m:number;mask_encoding?:string;mask_u8?:string;metrics:Metrics[];alternatives:Record<string,Metrics[]>;warning:string};
 export type Field = {roi?:RoiResult;backtest?:Backtest;rainfall?:Rainfall;area_km2?:number;shape:[number,number];corners:[[number,number],[number,number],[number,number],[number,number]];cell_m:number;frames:string[];times_h:number[];metrics:Metrics[];weather?:Weather;warning:string;source:string;kind:string;scope?:string;ai?:AI;comparison?:Comparison|null;terrain_mesh?:Mesh;start_utc?:string|null;mass_relative_error?:number;encoding:string};
 export type Weather = {model_run_utc?:string;issue_utc?:string;archive_status?:string;availability_assumption?:string;forcing_sha256?:string;warning?:string;hourly_rain_mm?:number[];kind?:string;provider?:string;start_utc?:string;end_utc?:string;locations?:{forecast_or_history_rain_mm?:number;antecedent_rain_mm?:number|null;initial_soil_m3_m3?:number|null;current?:Current|null}[];station_observation?:Record<string,unknown>;antecedent_hours?:number};
 export type Step = {name:string;state:'waiting'|'running'|'done'|'warning'|'error';detail?:string};
@@ -49,7 +49,20 @@ export function validateField(x:Field):Field{
  if(!Array.isArray(x.frames)||!x.frames.length||x.frames.length>100||x.frames.length!==x.times_h?.length||x.frames.length!==x.metrics?.length||!x.times_h.every((v,i)=>Number.isFinite(v)&&(i===0||v>x.times_h[i-1])))throw Error('Serie temporal no válida');
  for(let i=0;i<x.frames.length;i++){decodeFrame(x.frames[i],x.shape[0]*x.shape[1]);const m=x.metrics[i];if(!m||!['wet_km2','critical_km2','maximum_m','volume_m3'].every(k=>Number.isFinite(m[k as keyof Metrics])&&m[k as keyof Metrics]>=0))throw Error('Métricas no válidas');}
  if(typeof x.warning!=='string'||typeof x.source!=='string')throw Error('Sin procedencia del cálculo');
- if(x.comparison){const c=x.comparison;if(c.status!=='screening_only'||![2,3].includes(c.alternatives.length)||new Set(c.alternatives.map(a=>a.id)).size!==c.alternatives.length||!c.alternatives.some(a=>a.id==='runoff')||!c.alternatives.some(a=>a.id==='pump'))throw Error('Comparación inválida');for(const a of c.alternatives){if(!['runoff','pump','retention'].includes(a.id)||typeof a.assumption!=='string'||a.frames[0]!==x.frames[0]||a.frames.length!==x.frames.length||a.metrics.length!==x.metrics.length||!Number.isFinite(a.balance.relative_mass_error)||a.balance.relative_mass_error<0||a.balance.relative_mass_error>1e-6)throw Error('Intervención no verificable');validateField({...x,frames:a.frames,metrics:a.metrics,comparison:null});}}
+ if(x.roi){
+  const r=x.roi,n=x.shape[0]*x.shape[1];
+  if(!r.geometry||!['Polygon','MultiPolygon'].includes(r.geometry.type)||!Number.isInteger(r.cells)||r.cells<1||r.cells>n||!Number.isFinite(r.vector_area_km2)||r.vector_area_km2<=0||!Number.isFinite(r.raster_area_km2)||Math.abs(r.raster_area_km2-r.cells*x.cell_m*x.cell_m/1e6)>1e-8||r.cell_m!==x.cell_m)throw Error('Perímetro no verificable');
+  const valid=(m:Metrics[])=>Array.isArray(m)&&m.length===x.frames.length&&m.every(v=>v&&(['wet_km2','critical_km2','maximum_m','volume_m3'] as const).every(k=>Number.isFinite(v[k])&&v[k]>=0)&&v.critical_km2<=v.wet_km2+1e-9&&v.wet_km2<=r.raster_area_km2+1e-9);
+  if(!valid(r.metrics)||!r.alternatives||(x.comparison?.alternatives??[]).some(a=>!valid(r.alternatives[a.id])))throw Error('Métricas del perímetro incompatibles');
+  if(r.mask_u8!==undefined){
+   const b=atob(r.mask_u8);let count=0;
+   if(r.mask_encoding!=='uint8_row_major'||b.length!==n)throw Error('Máscara de perímetro inválida');
+   for(let i=0;i<b.length;i++){const v=b.charCodeAt(i);if(v>1)throw Error('Valor de máscara inválido');count+=v;}
+   if(count!==r.cells)throw Error('Número de celdas del perímetro inconsistente');
+  }
+ }
+
+ if(x.comparison){const c=x.comparison;if(c.status!=='screening_only'||![2,3].includes(c.alternatives.length)||new Set(c.alternatives.map(a=>a.id)).size!==c.alternatives.length||!c.alternatives.some(a=>a.id==='runoff')||!c.alternatives.some(a=>a.id==='pump'))throw Error('Comparación inválida');for(const a of c.alternatives){if(!['runoff','pump','retention'].includes(a.id)||typeof a.assumption!=='string'||a.frames[0]!==x.frames[0]||a.frames.length!==x.frames.length||a.metrics.length!==x.metrics.length||!Number.isFinite(a.balance.relative_mass_error)||a.balance.relative_mass_error<0||a.balance.relative_mass_error>1e-6)throw Error('Intervención no verificable');validateField({...x,roi:undefined,frames:a.frames,metrics:a.metrics,comparison:null});}}
  return x;
 }
 export function recommendations(field:Field){

@@ -1,3 +1,5 @@
-import VistaAgente from "@/components/views/VistaAgente";
-import {Logo} from "./Shell";
-export function AppShell(){return <div className="flex h-full min-w-0 flex-col"><header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-white px-5"><Logo/><div className="text-right"><p className="text-sm font-semibold text-fg">Ingeniería preventiva</p><p className="text-xs text-muted">Piura · análisis preliminar · v0.73-candidate</p></div></header><main className="min-h-0 flex-1"><VistaAgente/></main></div>}
+import VistaAgente from '@/components/views/VistaAgente';
+import {Droplets,ShieldCheck} from 'lucide-react';
+export function AppShell(){
+ return <div className="clean-shell"><header className="clean-header"><div className="clean-brand"><div className="brand-icon"><Droplets size={23} strokeWidth={1.8}/></div><div><div className="brand-name">DRAINLAB <span>3D</span></div><div className="brand-subtitle">Ingeniería preventiva · v0.80</div></div></div><div className="clean-header-center"><b>Evaluación territorial y urbana</b><span>Piura, Perú</span></div><div className="clean-header-status"><ShieldCheck size={17}/><span>Evaluación preliminar</span></div></header><main className="clean-main"><VistaAgente/></main></div>;
+}

@@ -32,7 +32,7 @@ export async function analyzeJob(input:Input,signal:AbortSignal,update:(index:nu
  update(2,field.ai?.status==='experimental_shadow'?'done':'warning',field.ai?.status==='experimental_shadow'?'CNN-GRU: comparación experimental independiente.':field.ai?.reason??'Sin inferencia compatible.');
  update(3,field.comparison?'done':'warning',field.comparison?field.comparison.alternatives.length+' alternativas recalculadas, balances verificados.':'Para comparar intervenciones, selecciona un área automática.');
  update(4,'done','Resultados comprobados; diagnóstico disponible.');
- return {field,input,jobId:job.job_id,endpoint:path+'/result',created:new Date().toISOString(),scopeLabel:input.ubigeo?target.label:'Área automática de '+((input.width_m??3000)/1000)**2+' km²',weather:field.weather??null,observation:null};
+ return {field,input,jobId:job.job_id,endpoint:path+'/result',created:new Date().toISOString(),scopeLabel:input.ubigeo?target.label:field.roi?'Perímetro seleccionado · '+field.roi.vector_area_km2.toFixed(3)+' km² (vectorial)':'Dominio hidráulico local',weather:field.weather??null,observation:null};
 }
 export function askAgent(jobId:string,message:string,signal:AbortSignal){return request<ChatAnswer>('/api/v10/agent/chat',signal,{job_id:jobId,message},25000);}
 export function getAgentStatus(signal:AbortSignal){return request<AgentStatus>('/api/v10/agent/status',signal);}
