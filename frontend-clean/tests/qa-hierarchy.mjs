@@ -42,7 +42,7 @@ try{
  await p.screenshot({path:'dist/qa-hierarchy.jpg',type:'jpeg',quality:82});
  const r=await fetch(origin+'/api/v11/selection/admin?ubigeo='+candidate.value,{signal:AbortSignal.timeout(40000)});assert(r.ok);const sel=await r.json();assert.equal(sel.ubigeo,candidate.value);assert(['Polygon','MultiPolygon'].includes(sel.geometry.type));
  await p.getByLabel('Provincia',{exact:true}).selectOption('');assert.equal(await p.getByLabel('Distrito',{exact:true}).isDisabled(),true);
- await p.getByRole('button',{name:'Sector local',exact:true}).click();assert(await p.getByLabel('Latitud',{exact:true}).isVisible());
+ await p.getByRole('button',{name:'Sector local',exact:true}).click();await p.getByText('Herramientas avanzadas · búsqueda externa y coordenadas',{exact:true}).click();assert(await p.getByLabel('Latitud',{exact:true}).isVisible());
  await p.getByRole('button',{name:'Territorio',exact:true}).click();assert.equal(await p.getByLabel('Latitud',{exact:true}).count(),0);
  assert.equal(errors.length,0,errors.join(';'));
  const evidence={status:'passed',provinces,districts,selected:{ubigeo:candidate.value,name:sel.name,shape:sel.shape,cell_m:sel.cell_m,source:sel.source},pageErrors:errors};

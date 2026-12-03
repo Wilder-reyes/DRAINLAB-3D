@@ -39,7 +39,7 @@ for(const e of candidates.slice(0,20)){
  if(points.every(([x,y])=>inside(x,y))){picked=e;sel=v;g=f.geometry;break;}
 }
 assert(picked,'No usable new catalog geometry');
-let boundaryCalls=0;await p.route('**/api/v11/selection/boundary?*',r=>{boundaryCalls++;return r.abort();});
+let boundaryCalls=0,submitted=null,actual=null,resultJob=null; p.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/api/v10/jobs'))submitted=req.postDataJSON();});p.on('response',async res=>{const match=res.url().match(/\/api\/v10\/jobs\/([^/]+)\/result$/);if(res.ok()&&match){actual=await res.json();resultJob=match[1];}});await p.route('**/api/v11/selection/boundary?*',r=>{boundaryCalls++;return r.abort();});
 await p.route('**/api/v8/admin?*',r=>r.abort());
 try{
  await p.goto(url,{waitUntil:'domcontentloaded'});
@@ -51,6 +51,18 @@ try{
  assert(await p.getByRole('button',{name:'Analizar zona',exact:true}).isEnabled());assert.equal(boundaryCalls,0);
  assert(await p.locator('.agent-roi-status').innerText().then(x=>x.includes(picked.id)));
  await p.screenshot({path:'dist/qa-catalog-selection.jpg',type:'jpeg',quality:82});
- const evidence={status:'passed',summary,selected:{id:picked.id,name:picked.name,district:picked.district,width:picked.width,cell_m:sel.cell_m,geometry:g},boundaryCalls,pageErrors:errors};
+ await p.getByRole('button',{name:'Histórico',exact:true}).click();await p.locator('input[type=date]').fill('2023-04-03');
+ await p.getByRole('button',{name:'Analizar zona',exact:true}).click();
+ await p.getByLabel('Resultados del perímetro',{exact:true}).waitFor({timeout:180000});
+ assert(actual&&submitted);assert.deepEqual(submitted.roi_geometry,g);assert.equal(submitted.roi_design,true);assert.deepEqual(actual.roi.geometry,g);assert.equal(actual.comparison.design_scope,'selected_polygon');assert.equal(boundaryCalls,0);
+ const mask=Buffer.from(actual.roi.mask_u8,'base64'),n=actual.shape[0]*actual.shape[1];assert.equal(mask.length,n);assert(mask.every(v=>v===0||v===1));assert.equal(mask.reduce((a,b)=>a+b,0),actual.roi.cells);assert(actual.roi.cells>0&&actual.roi.cells<n);
+ const decoded=actual.frames.map(f=>Buffer.from(f,'base64'));
+ for(let t=0;t<decoded.length;t++){let max=0,wet=0,critical=0,volume=0;for(let i=0;i<n;i++)if(mask[i]){const v=decoded[t].readUInt16LE(i*2);max=Math.max(max,v);wet+=v>=50;critical+=v>=300;volume+=v*actual.cell_m**2/1000;}const m=actual.roi.metrics[t];assert(Math.abs(max/1000-m.maximum_m)<.000001);assert(Math.abs(wet*actual.cell_m**2/1e6-m.wet_km2)<1e-9);assert(Math.abs(critical*actual.cell_m**2/1e6-m.critical_km2)<1e-9);assert(Math.abs(volume-m.volume_m3)<1e-6);}
+ const design=actual.comparison.design;if(design){const [r,c]=design.critical_cell;assert.equal(mask[r*actual.shape[1]+c],1);}
+ assert(await p.getByLabel('Parámetros ejecutados').innerText().then(x=>x.includes(picked.id)));await p.screenshot({path:'dist/qa-catalog-result.jpg',type:'jpeg',quality:82});
+ const pdf=await fetch(origin+'/api/v13/jobs/'+resultJob+'/pdf',{signal:AbortSignal.timeout(45000)});assert(pdf.ok);const pdfBytes=Buffer.from(await pdf.arrayBuffer());assert.equal(pdfBytes.subarray(0,5).toString(),'%PDF-');fs.writeFileSync('dist/qa-catalog-result.pdf',pdfBytes);
+ const hydraulic={shape:actual.shape,cell_m:actual.cell_m,roi_cells:actual.roi.cells,metrics:actual.roi.metrics,source:actual.weather?.provider,design_scope:actual.comparison.design_scope,mass_relative_error:actual.mass_relative_error,pdf_bytes:pdfBytes.length};
+ console.log('PASS CATALOG HYDRAULIC '+JSON.stringify(hydraulic));
+ const evidence={status:'passed',summary,selected:{id:picked.id,name:picked.name,district:picked.district,width:picked.width,cell_m:sel.cell_m,geometry:g},boundaryCalls,hydraulic,pageErrors:errors};
  assert.equal(errors.length,0,errors.join(';'));fs.writeFileSync('dist/qa-catalog-selection.json',JSON.stringify(evidence,null,2));console.log('PASS CATALOG SELECTION '+JSON.stringify({...evidence,selected:{...evidence.selected,geometry:undefined}}));
 }finally{await browser.close();proxy.close();}
