@@ -2,7 +2,7 @@ import base64,numpy as np
 from rasterio.transform import from_origin
 from rasterio.warp import transform
 from roi import attach_roi,validated_geometry
-from shapely.geometry import mapping,Polygon
+from shapely.geometry import mapping,Polygon,shape
 tr=from_origin(540000,9420000,30,30)
 # Irregular triangle selects only a subset; independent expected raster centers.
 xy=[tr*(0,0),tr*(4,0),tr*(0,4),tr*(0,0)]
@@ -19,3 +19,17 @@ assert r['roi']['raster_area_km2']==r['roi']['cells']*900/1e6
 try:validated_geometry({'type':'Polygon','coordinates':[[[-80.6,-5.1],[-80.5,-5.2],[-80.6,-5.2],[-80.5,-5.1],[-80.6,-5.1]]]});raise AssertionError('self intersection accepted')
 except ValueError:pass
 print('PASS polygon validation, area, raster mask and intervention metrics')
+
+from roi import boundary_from_elements
+def road(id,points,**tags):
+    return {'type':'way','id':id,'tags':{'highway':'residential',**tags},'geometry':[{'lon':p[0],'lat':p[1]} for p in points]}
+a=(-80.64,-5.18);b=(-80.638,-5.1801);c=(-80.6383,-5.182);d=(-80.641,-5.1815);click=(-80.6395,-5.181)
+roads=[road(1,[a,b]),road(2,[b,c]),road(3,[c,d]),road(4,[d,a])]
+block=boundary_from_elements(roads,*click)
+assert block and block['method']=='closed_road_block'
+assert shape(block['geometry']).equals(Polygon([a,b,c,d]))
+assert boundary_from_elements(roads[:-1],*click) is None
+assert boundary_from_elements(roads[:3]+[road(4,[d,a],bridge='yes')],*click) is None
+mapped={'type':'way','id':5,'tags':{'place':'neighbourhood','name':'Fixture'},'geometry':[{'lon':p[0],'lat':p[1]} for p in [a,b,c,d,a]]}
+assert boundary_from_elements(roads+[mapped],*click)['method']=='mapped_polygon'
+print('PASS actual mapped polygon priority, irregular closed street block, open roads and grade separation')

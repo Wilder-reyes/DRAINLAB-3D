@@ -56,6 +56,58 @@ def attach_roi(r,g,tr,dx):
     return r
 
 _LOCK=Lock();_LAST=0.
+def element_coords(e):
+    return [[v['lon'],v['lat']] for v in e.get('geometry',[])]
+def boundary_from_elements(elements,lon,lat,stamp=None):
+    point=Point(lon,lat);found=[];streets=[]
+    from shapely.geometry import LineString
+    for e in elements:
+        tags=e.get('tags',{})
+        if e.get('type')=='way':
+            xy=element_coords(e)
+            if len(xy)<2:continue
+            if tags.get('highway') and tags.get('bridge','no')=='no' and tags.get('tunnel','no')=='no' and tags.get('layer','0')=='0':
+                if len(xy)<=4000:streets.append(LineString(xy))
+            if not (tags.get('name') and (tags.get('place') in ('suburb','quarter','neighbourhood') or tags.get('landuse')=='residential')):continue
+            if len(xy)<4 or xy[0]!=xy[-1] or len(xy)>4000:continue
+            try:g=validated_geometry({'type':'Polygon','coordinates':[xy]})
+            except ValueError:continue
+        elif e.get('type')=='relation' and tags.get('name'):
+            if tags.get('type') not in ('boundary','multipolygon'):continue
+            if not(tags.get('place') in ('suburb','quarter','neighbourhood') or tags.get('landuse')=='residential'):continue
+            outer=[];inner=[]
+            for m in e.get('members',[]):
+                xy=element_coords(m)
+                if m.get('type')=='way' and len(xy)>=2:
+                    if m.get('role')=='outer':outer.append(LineString(xy))
+                    elif m.get('role')=='inner':inner.append(LineString(xy))
+            if not outer:continue
+            polys=list(polygonize(unary_union(outer)))
+            if not polys:continue
+            g=unary_union(polys)
+            if inner:
+                holes=list(polygonize(unary_union(inner)))
+                if holes:g=g.difference(unary_union(holes))
+            if g.geom_type not in ('Polygon','MultiPolygon') or not g.is_valid:continue
+            try:g=validated_geometry({'type':g.geom_type,'coordinates':__import__('json').loads(__import__('json').dumps(mapping(g)['coordinates']))})
+            except ValueError:continue
+        else:continue
+        if g.covers(point):found.append((g.area,g,e))
+    if found:
+        _,g,e=min(found,key=lambda a:a[0])
+        return {'geometry':mapping(g),'name':str(e.get('tags',{}).get('name','Zona cartografiada'))[:100],'source':'© OpenStreetMap contributors / Overpass; límite referencial, no catastral','osm_id':e.get('id'),'as_of':stamp,'method':'mapped_polygon'}
+    # A closed block is formed solely by mapped roads; never close edges with a bounding box.
+    if streets:
+        try:
+            blocks=[g for g in polygonize(unary_union(streets)) if g.is_valid and g.contains(point)]
+            if blocks:
+                g=min(blocks,key=lambda a:a.area)
+                if 100<=projected(g).area<=1000000:
+                    coords=__import__('json').loads(__import__('json').dumps(mapping(g)['coordinates']))
+                    validated_geometry({'type':'Polygon','coordinates':coords})
+                    return {'geometry':mapping(g),'name':'Manzana delimitada por vías','source':'© OpenStreetMap contributors / Overpass; polígono derivado de vías cerradas, no límite catastral','as_of':stamp,'method':'closed_road_block'}
+        except (ValueError,TypeError):pass
+    return None
 @lru_cache(maxsize=24)
 def mapped_boundary(lon,lat,bucket):
     global _LAST
@@ -63,29 +115,20 @@ def mapped_boundary(lon,lat,bucket):
     try:
         if time.monotonic()-_LAST<3:return None
         _LAST=time.monotonic()
-        q=f'[out:json][timeout:8][maxsize:4194304];is_in({lat},{lon})->.a;(way(pivot.a)["place"~"^(suburb|quarter|neighbourhood)$"]["name"];way(pivot.a)["landuse"="residential"]["name"];);out geom 30;'
+        bb=f'{lat-.006},{lon-.006},{lat+.006},{lon+.006}'
+        q=f'[out:json][timeout:12][maxsize:8388608];is_in({lat},{lon})->.a;(way(pivot.a)["place"~"^(suburb|quarter|neighbourhood)$"]["name"];way(pivot.a)["landuse"="residential"]["name"];rel(pivot.a)["place"~"^(suburb|quarter|neighbourhood)$"]["name"];rel(pivot.a)["landuse"="residential"]["name"];way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street)$"]({bb}););out geom 3000;'
         try:
-            res=requests.get('https://overpass.private.coffee/api/interpreter',params={'data':q},headers={'User-Agent':'DRAINLAB3D/0.67.1 (https://drainlab-3d-preview.vercel.app)'},timeout=(3,10),allow_redirects=False)
-            if not res.ok or len(res.content)>2000000:return None
+            res=requests.get('https://overpass.private.coffee/api/interpreter',params={'data':q},headers={'User-Agent':'DRAINLAB3D/0.70 (https://drainlab-3d-preview.vercel.app)'},timeout=(3,15),allow_redirects=False)
+            if not res.ok or len(res.content)>4000000:return None
             doc=res.json()
-            if doc.get('remark'):return None
-            point=Point(lon,lat);found=[]
-            for e in doc.get('elements',[]):
-                if e.get('type')!='way':continue
-                xy=[[v['lon'],v['lat']] for v in e.get('geometry',[])]
-                if len(xy)<4 or xy[0]!=xy[-1] or len(xy)>4000:continue
-                try:g=validated_geometry({'type':'Polygon','coordinates':[xy]})
-                except ValueError:continue
-                if g.covers(point):found.append((g.area,g,e))
-            if not found:return None
-            _,g,e=min(found,key=lambda a:a[0])
-            return {'geometry':mapping(g),'name':str(e.get('tags',{}).get('name','Zona cartografiada'))[:100],'source':'© OpenStreetMap contributors / Overpass; límite referencial, no catastral','osm_id':e.get('id'),'as_of':doc.get('osm3s',{}).get('timestamp_osm_base')}
+            if doc.get('remark') or len(doc.get('elements',[]))>=3000:return None
+            return boundary_from_elements(doc.get('elements',[]),lon,lat,doc.get('osm3s',{}).get('timestamp_osm_base'))
         except (requests.RequestException,ValueError,KeyError,TypeError):return None
     finally:_LOCK.release()
 
 def boundary_in_domain(lon,lat,corners):
     b=mapped_boundary(round(lon,5),round(lat,5),int(time.time()//3600))
-    if not b:return {'status':'unavailable','reason':'No se encontró un perímetro local cartografiado verificable. Dibuje el área o use un límite administrativo.'}
-    g=shape(b['geometry']);domain=Polygon(corners);clip=g.intersection(domain)
-    if clip.is_empty or clip.geom_type not in ('Polygon','MultiPolygon'):return {'status':'unavailable','reason':'Límite fuera del dominio de cálculo'}
-    return dict(b,status='available',geometry=mapping(clip),clipped=not domain.covers(g),vector_area_km2=projected(clip).area/1e6)
+    if not b:return {'status':'unavailable','reason':'No se encontró un perímetro cerrado cartografiado. Dibuje la zona o seleccione un distrito.'}
+    g=shape(b['geometry']);domain=Polygon(corners)
+    if not domain.covers(g):return {'status':'unavailable','clipped':True,'reason':'El límite geográfico completo supera el margen interno. Amplíe el margen o dibuje una zona menor.'}
+    return dict(b,status='available',clipped=False,vector_area_km2=projected(g).area/1e6)
