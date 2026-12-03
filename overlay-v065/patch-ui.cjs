@@ -177,3 +177,10 @@ v65=replace(v65,'<h3>¿Qué intervención conviene estudiar?</h3>','<h3>Comparac
 v65=v65.replaceAll("v0.64","v0.65");
 write(file,v65);write(shell,read(shell).replaceAll("v0.64","v0.65"));write(legacyShell,read(legacyShell).replaceAll("v0.64","v0.65"));
 console.log('PASS search, rain overlay, measured model evidence, direct decisions, remove chat');
+
+let final65=read(file);
+final65=final65.replace(/^import \{Badge\} from ['"][^'"]+['"];\s*$/m,'');
+if(/\bBadge\b/.test(final65))throw Error("Badge cleanup incomplete");
+final65=replace(final65,"if(searchAbort.current===ctl)setSearchError(e instanceof Error?e.message:'Búsqueda no disponible');","if(searchAbort.current===ctl){const found:typeof matches=[];const normalize=(x:string)=>x.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const q=normalize(search.trim());const add=(name:string,lon:number,lat:number,source:string)=>{if(normalize(name).includes(q)&&Number.isFinite(lon)&&Number.isFinite(lat)&&lon>=-81.4&&lon<=-79.15&&lat>=-6.45&&lat<=-4&&!found.some(a=>a.name===name&&Math.abs((a.lon??0)-lon)<.002&&Math.abs((a.lat??0)-lat)<.002))found.push({name,lon,lat,source});};try{const m=map.current?.getMap();for(const layer of ['place','transportation_name'])for(const f of m?.querySourceFeatures('omt',{sourceLayer:layer})??[]){const name=String(f.properties?.['name:es']??f.properties?.name??'');const g=f.geometry;const c=g.type==='Point'?g.coordinates:g.type==='LineString'?g.coordinates[Math.floor(g.coordinates.length/2)]:null;if(c)add(name,c[0],c[1],'OpenStreetMap · teselas cargadas');}}catch{}add('Urbanización Ignacio Merino · Piura',-80.64123,-5.17858,'OpenStreetMap · nodo 13261928806');add('Barrio Ignacio Merino · Piura',-80.64791,-5.19710,'OpenStreetMap · nodo 10282909010');setMatches(found.slice(0,12));setSearchError(found.length?'Servicio externo no disponible. Coincidencias de cartografía cargada o referencias verificadas.':'No hay coincidencias en la cartografía cargada. Acércate a la zona o selecciona un distrito.');}");
+write(file,final65);
+console.log('PASS unused imports removed and geographic fallback');
