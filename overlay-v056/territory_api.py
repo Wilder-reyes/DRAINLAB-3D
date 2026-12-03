@@ -125,20 +125,23 @@ def area_terrain(code):
 class AreaRequest(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     ubigeo:str=Field(pattern=r'^\d{2}(\d{2}){0,2}$')
-    mode:Literal['manual','forecast']='forecast'
+    mode:Literal['manual','forecast','reanalysis']='forecast'
+    day:date|None=None
     hours:Literal[6,12,24]=6
     intensity_mmh:float=Field(default=20,ge=0,le=160)
     @model_validator(mode='after')
     def limit(self):
+        if self.mode=='reanalysis' and (self.day is None or self.day>=date.today()-timedelta(days=5) or self.day<date(1940,1,2)):raise ValueError('Seleccione fecha histórica con al menos seis días de latencia')
+        if self.mode!='reanalysis' and self.day is not None:raise ValueError('Fecha solo para reanálisis')
         if self.mode=='manual' and self.intensity_mmh*self.hours>500:raise ValueError('Máximo 500 mm de lluvia impuesta')
         return self
 @router.post('/area/scenario')
 def area(s:AreaRequest):
     if not gate.acquire(blocking=False):raise HTTPException(429,'Motor territorial ocupado')
     try:
-        z,tr,crs,mask,pts,m=area_terrain(s.ubigeo);dx=m['cell_m'];start=next_hour()
-        if s.mode=='forecast':
-            raw,soil,w=weather(pts,start,s.hours,'forecast');prior=int(w.get('antecedent_hours',24))
+        z,tr,crs,mask,pts,m=area_terrain(s.ubigeo);dx=m['cell_m'];start=local_start(s.day) if s.mode=='reanalysis' else next_hour()
+        if s.mode!='manual':
+            raw,soil,w=weather(pts,start,s.hours,s.mode);prior=int(w.get('antecedent_hours',24))
         else:
             raw=np.full((s.hours,len(pts)),s.intensity_mmh);soil=[None]*len(pts);prior=0;w={'kind':'manual','provider':'Lluvia impuesta','locations':[{'requested_lon':a,'requested_lat':b,'forecast_or_history_rain_mm':s.hours*s.intensity_mmh} for a,b in pts]}
         grid=point_grid(z,tr,crs,pts)
@@ -149,6 +152,6 @@ def area(s:AreaRequest):
         for frame in frames:
             h=np.frombuffer(base64.b64decode(frame),dtype='<u2').reshape(z.shape).astype(float)/1000
             h[~mask]=0;clipped.append(encode(h));metrics.append(stats(h,dx))
-        return dict(m,kind='forecast' if s.mode=='forecast' else 'scenario',scope='admin',frames=clipped,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,start_utc=iso(start) if s.mode=='forecast' else None,end_utc=iso(start+timedelta(hours=s.hours)) if s.mode=='forecast' else None,ai={'status':'not_applicable','reason':'CNN-GRU 30 m no validada en mallas administrativas adaptativas'},warning='Cribado pluvial experimental. Malla adaptativa, no resolución predial. El cálculo usa un rectángulo con margen y muestra solo celdas de la circunscripción; balance corresponde al rectángulo. Sin río acoplado ni drenaje medido. '+('Antecedentes disponibles: '+str(prior)+' h.' if s.mode=='forecast' else 'Inicio seco, lluvia impuesta.'),encoding='uint16_le_mm')
+        return dict(m,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction' if s.mode=='reanalysis' else 'scenario',scope='admin',frames=clipped,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,start_utc=iso(start) if s.mode!='manual' else None,end_utc=iso(start+timedelta(hours=s.hours)) if s.mode!='manual' else None,ai={'status':'not_applicable','reason':'CNN-GRU 30 m no validada en mallas administrativas adaptativas'},warning='Cribado pluvial experimental. Malla adaptativa, no resolución predial. El cálculo usa un rectángulo con margen y muestra solo celdas de la circunscripción; balance corresponde al rectángulo. Sin río acoplado ni drenaje medido. '+('Antecedentes disponibles: '+str(prior)+' h.' if s.mode!='manual' else 'Inicio seco, lluvia impuesta.'),encoding='uint16_le_mm')
     except (ValueError,RuntimeError) as e:raise HTTPException(422,str(e)) from e
     finally:gate.release()
