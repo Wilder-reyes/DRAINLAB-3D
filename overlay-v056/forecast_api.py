@@ -226,6 +226,11 @@ def current_weather(lon:float=Query(-80.632,ge=-82,le=-68),lat:float=Query(-5.19
     except HTTPException as e:
         if e.status_code!=503:raise
         meta=observed_weather(p,e.detail)
+    if meta.get('kind')!='station_observation_only':
+        try:
+            records,retrieved=metar_cached(int(time.time()//900))
+            meta=dict(meta,station_observation=parse_metar(records,p,retrieved))
+        except HTTPException:pass
     return dict(meta,start_utc=iso(start),end_utc=iso(start+timedelta(hours=hours)),timezone='America/Lima')
 class Prediction(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
