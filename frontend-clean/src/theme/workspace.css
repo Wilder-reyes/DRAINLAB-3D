@@ -129,3 +129,6 @@
 .catalog-result small{color:#52647a;font-size:10px}
 .catalog-result[aria-pressed=true]{border-color:#9d66d8;background:#f3ebfd;color:#4c187d}
 .urban-catalog a{text-decoration:underline;color:#1557b0}
+
+/* Presentation-only atmosphere: compositor animation, no raster rebuilding or React timer. */
+.agent-rain-atmosphere{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;mix-blend-mode:screen;contain:paint}.agent-rain-atmosphere::before,.agent-rain-atmosphere::after{content:'';position:absolute;inset:-120px;background-image:repeating-linear-gradient(106deg,transparent 0 43px,rgba(213,237,255,.65) 44px,transparent 45px 96px);background-size:105px 135px;mask-image:repeating-linear-gradient(0deg,transparent 0 57px,#000 58px 73px,transparent 74px 117px);animation:agent-rain-fall .65s linear infinite;will-change:transform}.agent-rain-atmosphere::after{background-size:143px 173px;animation-duration:.94s;opacity:.6;transform:scale(1.2)}@keyframes agent-rain-fall{from{translate:0 -135px}to{translate:-38px 0}}@media(prefers-reduced-motion:reduce){.agent-rain-atmosphere::before,.agent-rain-atmosphere::after{animation:none;opacity:.2}}

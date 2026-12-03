@@ -7,12 +7,12 @@ export function estiloSatelital(): StyleSpecification {
     ? {
         tiles: [`https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=${MAPTILER_KEY}`],
         attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
-        maxzoom: 20,
+        maxzoom: 18,
       }
     : {
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution: "Imágenes © Esri, Maxar, Earthstar Geographics",
-        maxzoom: 19,
+        maxzoom: 18,
       };
   return {
     version: 8,
@@ -31,7 +31,7 @@ export function estiloSatelital(): StyleSpecification {
         minzoom: 13,
         layout: { visibility: "none" },
         paint: {
-          "fill-extrusion-color": "#e7e4dd",
+          "fill-extrusion-color": ["interpolate",["linear"],["coalesce",["to-number",["get","render_height"]],6],3,"#d9d4c7",10,"#e8e5dc",35,"#c6d2d9",80,"#a7bbc7"],
           "fill-extrusion-height": ["max",2,["min",250,["case",[">",["to-number",["get","render_height"],0],0],["to-number",["get","render_height"],6],[">",["to-number",["get","height"],0],0],["to-number",["get","height"],6],[">",["to-number",["get","building:levels"],0],0],["*",3,["to-number",["get","building:levels"],2]],6]]],
           "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
           "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": true,
