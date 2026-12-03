@@ -39,7 +39,7 @@ def layer(n):return {2:2,4:1,6:0}[n]
 def boundaries(n,parent='',detail=False):
     if n not in LAYERS:raise HTTPException(422,'Nivel inválido')
     check(parent,True)
-    if (n==2 and parent) or (n>2 and len(parent)!=n-2):raise HTTPException(422,'Jerarquía inválida')
+    if (n==2 and parent) or (n==4 and len(parent)!=2) or (n==6 and len(parent) not in (2,4)):raise HTTPException(422,'Jerarquía inválida')
     k,name=LAYERS[n]
     where='1=1' if not parent else f"{LAYERS[len(parent)][0]}='{parent}'"
     # Province and district service fields contain parent UBIGEO; use prefix on own code for consistency.
@@ -122,6 +122,47 @@ def area_terrain(code):
     pts=tuple(dict.fromkeys((round(a,4),round(b,4)) for a,b in zip(px,py)))
     meta={'shape':[rows,cols],'cell_m':dx,'area_km2':float(mask.sum()*dx*dx/1e6),'corners':list(map(list,zip(x,y))),'source':'Mapzen/AWS terrain tiles, Terrarium, native tile z'+str(z),'name':name,'ubigeo':code,'dem_tile_zoom':z,'dem_tile_count':len(points),'min_elevation_m':float(dest[mask].min()),'max_elevation_m':float(dest[mask].max())}
     return dest.astype(float),tr,crs,mask,pts,meta
+@router.get('/area/inspect')
+def inspect(ubigeo:str=Query(...,pattern=r'^\d{2}(\d{2}){0,2}
+    model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
+    ubigeo:str=Field(pattern=r'^\d{2}(\d{2}){0,2}$')
+    mode:Literal['manual','forecast','reanalysis']='forecast'
+    day:date|None=None
+    hours:Literal[6,12,24]=6
+    intensity_mmh:float=Field(default=20,ge=0,le=160)
+    @model_validator(mode='after')
+    def limit(self):
+        if self.mode=='reanalysis' and (self.day is None or self.day>=date.today()-timedelta(days=5) or self.day<date(1940,1,2)):raise ValueError('Seleccione fecha histórica con al menos seis días de latencia')
+        if self.mode!='reanalysis' and self.day is not None:raise ValueError('Fecha solo para reanálisis')
+        if self.mode=='manual' and self.intensity_mmh*self.hours>500:raise ValueError('Máximo 500 mm de lluvia impuesta')
+        return self
+@router.post('/area/scenario')
+def area(s:AreaRequest):
+    if not gate.acquire(blocking=False):raise HTTPException(429,'Motor territorial ocupado')
+    try:
+        z,tr,crs,mask,pts,m=area_terrain(s.ubigeo);dx=m['cell_m'];start=local_start(s.day) if s.mode=='reanalysis' else next_hour()
+        if s.mode!='manual':
+            raw,soil,w=weather(pts,start,s.hours,s.mode);prior=int(w.get('antecedent_hours',24))
+        else:
+            raw=np.full((s.hours,len(pts)),s.intensity_mmh);soil=[None]*len(pts);prior=0;w={'kind':'manual','provider':'Lluvia impuesta','locations':[{'requested_lon':a,'requested_lat':b,'forecast_or_history_rain_mm':s.hours*s.intensity_mmh} for a,b in pts]}
+        grid=point_grid(z,tr,crs,pts)
+        # Solve buffered rectangle to avoid imposing impermeable administrative walls.
+        frames,_,mass,effective,f=physical(z,dx,raw,soil,grid,s.hours,prior=prior)
+        import base64
+        clipped=[];metrics=[]
+        for frame in frames:
+            h=np.frombuffer(base64.b64decode(frame),dtype='<u2').reshape(z.shape).astype(float)/1000
+            h[~mask]=0;clipped.append(encode(h));metrics.append(stats(h,dx))
+        return dict(m,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction' if s.mode=='reanalysis' else 'scenario',scope='admin',frames=clipped,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,start_utc=iso(start) if s.mode!='manual' else None,end_utc=iso(start+timedelta(hours=s.hours)) if s.mode!='manual' else None,ai={'status':'not_applicable','reason':'CNN-GRU 30 m no validada en mallas administrativas adaptativas'},warning='Cribado pluvial experimental. Malla adaptativa, no resolución predial. El cálculo usa un rectángulo con margen y muestra solo celdas de la circunscripción; balance corresponde al rectángulo. Sin río acoplado ni drenaje medido. '+('Antecedentes disponibles: '+str(prior)+' h.' if s.mode!='manual' else 'Inicio seco, lluvia impuesta.'),encoding='uint16_le_mm')
+    except (ValueError,RuntimeError) as e:raise HTTPException(422,str(e)) from e
+    finally:gate.release()
+)):
+    if not gate.acquire(blocking=False):raise HTTPException(429,'Motor territorial ocupado')
+    try:
+        z,tr,crs,mask,pts,meta=area_terrain(ubigeo)
+        return dict(meta,meteorological_points=pts,masked_cells=int(mask.sum()),domain_cells=int(z.size),crs=crs,geographic_source=BASE)
+    except (ValueError,RuntimeError) as e:raise HTTPException(422,str(e)) from e
+    finally:gate.release()
 class AreaRequest(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     ubigeo:str=Field(pattern=r'^\d{2}(\d{2}){0,2}$')
