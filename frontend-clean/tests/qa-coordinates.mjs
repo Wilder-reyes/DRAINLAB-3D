@@ -22,6 +22,15 @@ const browser=await pw.launch({executablePath:await chromium.executablePath(),ar
 
 const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(50000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 try{
+ const sizes=[];
+ for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:390,height:844}]){
+  await p.setViewportSize(viewport);await p.goto(url,{waitUntil:'domcontentloaded'});await p.locator('.agent-map-stage').waitFor({state:'visible'});
+  const info=await p.evaluate(()=>({viewport:innerWidth,page:document.documentElement.scrollWidth,map:document.querySelector('.agent-map-stage').getBoundingClientRect().height}));
+  assert(info.page<=info.viewport+2,'Horizontal overflow '+JSON.stringify(info));assert(info.map>=280,'Map too small '+JSON.stringify(info));sizes.push(info);
+  await p.getByRole('button',{name:'Ver meteorología',exact:true}).click();await p.getByRole('button',{name:'Ocultar datos',exact:true}).click();
+ }
+ await p.setViewportSize({width:1440,height:900});
+ console.log('PASS responsive '+JSON.stringify(sizes));
  const source=fs.readFileSync('src/components/views/VistaAgente.tsx','utf8');
  assert(!source.includes('agent-compute-envelope'));assert(!source.includes('Usar dominio completo'));
  assert(source.includes('agent-geographic-stroke'));assert(source.includes('agent-coordinate-anchor'));
@@ -49,6 +58,23 @@ try{
  fs.writeFileSync('dist/qa-coordinate-map.png',img);
  await p.screenshot({path:'dist/qa-coordinate-ui.jpg',type:'jpeg',quality:82});
  if(fallback){await p.getByRole('button',{name:/Evaluar distrito ·/}).click();await p.waitForFunction(()=>!document.querySelector('.agent-roi-status'),{},{timeout:35000});}
- const evidence={status:'passed',input:{lat,lon},district:{code:sel.district.code,name:district.name,vertices:rings.reduce((a,r)=>a+r.length,0)},local_boundary_available:!fallback,summary,pixels,pageErrors:errors};
+ const evidence={status:'passed',responsive:sizes,input:{lat,lon},district:{code:sel.district.code,name:district.name,vertices:rings.reduce((a,r)=>a+r.length,0)},local_boundary_available:!fallback,summary,pixels,pageErrors:errors};
  fs.writeFileSync('dist/qa-coordinate.json',JSON.stringify(evidence,null,2));console.log('PASS COORDINATE_GATE '+JSON.stringify(evidence));
 }finally{await browser.close();proxy.close();}
+
+// Live hydraulic API verification using a drawn test polygon (not an administrative boundary).
+const polygon={type:'Polygon',coordinates:[[[-80.644,-5.181],[-80.639,-5.182],[-80.637,-5.178],[-80.642,-5.176],[-80.644,-5.181]]]};
+const body={scope:'auto',mode:'history',hours:6,lon:-80.64123,lat:-5.17858,width_m:1500,design:true,day:'2023-04-03',roi_geometry:polygon};
+const api=async(path,body)=>{const r=await fetch(origin+path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(path+' '+r.status+' '+(await r.text()).slice(0,300));return r.json()};
+const job=await api('/api/v10/jobs',body);let status;
+for(let i=0;i<100;i++){status=await api('/api/v10/jobs/'+job.job_id);if(status.state==='done')break;if(status.state==='error')throw Error(JSON.stringify(status));await new Promise(r=>setTimeout(r,1500));}
+assert.equal(status.state,'done');
+const result=await api('/api/v10/jobs/'+job.job_id+'/result');const roi=result.roi;assert(roi?.mask_u8);assert.equal(roi.mask_encoding,'uint8_row_major');
+const mask=Buffer.from(roi.mask_u8,'base64'),n=result.shape[0]*result.shape[1];assert.equal(mask.length,n);assert.equal([...mask].reduce((a,b)=>a+b,0),roi.cells);assert(roi.cells>0&&roi.cells<n);
+const raw=Buffer.from(result.frames.at(-1),'base64');assert.equal(raw.length,n*2);let max=0,wet=0,critical=0,volume=0;
+for(let i=0;i<n;i++){if(!mask[i])continue;const h=raw.readUInt16LE(i*2)/1000;max=Math.max(max,h);wet+=h>=.05;critical+=h>=.3;volume+=h*result.cell_m**2;}
+const m=roi.metrics.at(-1),tol=(a,b,t)=>assert(Math.abs(a-b)<=t,JSON.stringify({a,b,t}));
+tol(max,m.maximum_m,.002);tol(wet*result.cell_m**2/1e6,m.wet_km2,2*result.cell_m**2/1e6);tol(critical*result.cell_m**2/1e6,m.critical_km2,2*result.cell_m**2/1e6);tol(volume,m.volume_m3,roi.cells*result.cell_m**2*.001+1);
+const pdf=await fetch(origin+'/api/v13/jobs/'+job.job_id+'/pdf',{signal:AbortSignal.timeout(45000)});assert(pdf.ok);const pdfBytes=Buffer.from(await pdf.arrayBuffer());assert.equal(pdfBytes.subarray(0,5).toString(),'%PDF-');
+const live={job:job.job_id,source:result.weather?.provider,shape:result.shape,frames:result.frames.length,roi_cells:roi.cells,mask_encoding:roi.mask_encoding,maximum_m:m.maximum_m,wet_km2:m.wet_km2,critical_km2:m.critical_km2,volume_m3:m.volume_m3,pdf_bytes:pdfBytes.length};
+fs.writeFileSync('dist/qa-native-hydraulic.json',JSON.stringify(live,null,2));console.log('PASS LIVE ROI '+JSON.stringify(live));
