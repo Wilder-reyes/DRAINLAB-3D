@@ -8,8 +8,8 @@ types=rep(types,'export type Input = {','export type Input = {roi_geometry?:RoiG
 client=rep(client,'...(input.issued_at?{issued_at:input.issued_at}:{})','...(input.issued_at?{issued_at:input.issued_at}:{}),...(input.roi_geometry?{roi_geometry:input.roi_geometry}:{})');write(j,client);
 s="import type {RoiGeometry} from '@/lib/agent-client';\n"+s;
 s=rep(s,'export default function VistaAgente(){','export default function VistaAgente(){\n const roiOverride=useRef(false);\n const [roi,setRoi]=useState<RoiGeometry|null>(null),[roiName,setRoiName]=useState(""),[drawing,setDrawing]=useState(false),[vertices,setVertices]=useState<[number,number][]>([]),[boundaryNote,setBoundaryNote]=useState(""),[boundaryBusy,setBoundaryBusy]=useState(false);');
-s=rep(s,'function choose(p:Point){reset();','function choose(p:Point){roiOverride.current=false;setRoi(null);setRoiName("");setDrawing(false);setVertices([]);reset();');
-s=rep(s,'function selectArea(c:string){reset();','function selectArea(c:string){roiOverride.current=false;setRoi(null);setRoiName("");setDrawing(false);setVertices([]);reset();');
+s=rep(s,'function choose(p:Point){','function choose(p:Point){roiOverride.current=false;setRoi(null);setRoiName("");setDrawing(false);setVertices([]);');
+s=rep(s,'function selectArea(c:string){','function selectArea(c:string){roiOverride.current=false;setRoi(null);setRoiName("");setDrawing(false);setVertices([]);');
 s=rep(s,'setSelection(null);setWidth(+e.target.value);','setSelection(null);roiOverride.current=false;setRoi(null);setRoiName("");setDrawing(false);setVertices([]);setWidth(+e.target.value);');
 s=rep(s,'const input:Input={point,ubigeo:code,mode,hours,day,width_m:width,...(retro&&issueIso?{issued_at:issueIso}:{})}','const input:Input={point,ubigeo:code,mode,hours,day,width_m:width,...(retro&&issueIso?{issued_at:issueIso}:{}),...(!code&&roi?{roi_geometry:roi}:{})}');
 s=rep(s,'if(!selection||selectionBusy||selectionError||(retro&&!issueValid))return;','if(!selection||selectionBusy||selectionError||drawing||boundaryBusy||(retro&&!issueValid))return;');
