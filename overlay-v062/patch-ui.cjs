@@ -45,3 +45,13 @@ w=replace(w,"data=vertices(mesh,h);dirty=true;","data=vertices(mesh,h);dirty=tru
 write(water,w);
 fs.appendFileSync('src/theme/tokens.css','\n.agent-workspace > aside { width: min(420px,42vw); }\\n@media(max-width:800px){.agent-workspace > aside{width:100%;}.agent-workspace > section{min-height:480px;}}\\n'.replace(/\\n/g,'\n'));
 console.log('PASS source anchors and simplified native workspace');
+
+const index='index.html';write(index,read(index).replace('<script src="/duo-bridge.js"></script>','').replace('Centro de control pluvial de Piura','Ingeniería preventiva y diagnóstico de inundaciones'));
+const legacyShell='src/components/layout/Shell.tsx';write(legacyShell,read(legacyShell).replace('>v1.0</span>','>v0.62</span>'));
+let v=read(file);
+v=replace(v,'import {useEffect,useMemo,useRef,useState} from','import {Component,useEffect,useMemo,useRef,useState,type ReactNode} from');
+v=replace(v,'export default function VistaAgente(){','class MapBoundary extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}render(){return this.state.failed?this.props.fallback:this.props.children;}}\nexport default function VistaAgente(){');
+v=replace(v,'{supported?<Map ref={map}','{supported?<MapBoundary fallback={<div className="absolute inset-0 grid place-content-center bg-[#eef2f6] p-6 text-center"><p className="text-sm font-semibold">Mapa temporalmente no disponible</p>{image&&<img src={image} alt="Raster de profundidad calculada de la zona seleccionada" className="mx-auto mt-3 h-[230px] w-[230px] object-contain [image-rendering:pixelated]"/>}<p className="mt-2 text-xs text-muted">Usa coordenadas o el selector territorial. El cálculo no depende de WebGL.</p></div>}><Map ref={map}');
+v=replace(v,'</Map>:<div','</Map></MapBoundary>:<div');
+write(file,v);
+console.log('PASS removed legacy API bridge and isolated map rendering failures');
