@@ -1,4 +1,3 @@
-import {API_URL} from './config';
 import {getJson,route,validateField,type Input,type Result,type Field,type Step} from './agent-client';
 export type ChatAnswer={answer:string;focus:string;engine:string;verified_metrics:boolean;llm_used:boolean};
 export type AgentStatus={llm_configured:boolean;llm_model:string|null;mode:string;retention_minutes:number};
