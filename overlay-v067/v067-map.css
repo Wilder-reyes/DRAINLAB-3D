@@ -1,0 +1,16 @@
+
+.agent-map-frame {display:flex;flex-direction:column;isolation:isolate;container-type:inline-size;min-height:380px!important}
+.agent-map-frame[data-expanded="true"],.agent-map-frame:fullscreen{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;border-radius:0!important;background:#eef3f8;}
+.agent-map-stage{position:relative;flex:1 1 0;min-height:210px;overflow:hidden;background:#dce5ef}
+.agent-map-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:white;border-bottom:1px solid #dce2e9;flex-shrink:0}
+.agent-map-button{border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:6px 10px;font-size:12px;font-weight:600;color:#20324b}
+.agent-map-button:hover{background:#edf3fa}
+.agent-map-dock{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px;padding:8px;background:#f8fafc;border-top:1px solid #dce2e9;flex:0 0 auto;max-height:210px;overflow-y:auto}
+.agent-map-frame .agent-map-info,.agent-map-frame .agent-map-legend,.agent-map-frame .agent-rain-panel{position:static!important;inset:auto!important;max-width:none!important;width:auto!important;max-height:none!important;overflow-wrap:anywhere;border:1px solid #dce2e9;background:#fff;padding:8px!important;box-shadow:none}
+.agent-map-frame .agent-map-info details[open]{max-height:140px;overflow:auto}
+.agent-map-timeline{display:none;background:white;border-top:1px solid #dce2e9;padding:8px 12px;font-size:12px;flex-shrink:0}
+.agent-map-frame[data-expanded="true"] .agent-map-timeline,.agent-map-frame:has(.agent-depth-readout) .agent-map-timeline{display:block}
+.agent-depth-readout{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;border-top:1px solid #dce2e9;padding-top:6px;color:#24364c}
+.agent-map-frame[data-expanded="true"] .agent-map-stage{min-height:100px}
+@container (max-width:650px){.agent-map-dock{grid-template-columns:repeat(2,minmax(0,1fr));max-height:180px}.agent-map-info{grid-column:1/-1}.agent-map-frame .agent-map-info details[open]{max-height:100px}}
+@media(max-height:650px){.agent-map-frame[data-expanded="true"] .agent-map-dock{max-height:125px}.agent-map-frame[data-expanded="true"] .agent-map-timeline{max-height:110px;overflow-y:auto}}
