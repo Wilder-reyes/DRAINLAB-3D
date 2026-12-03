@@ -10,21 +10,23 @@ COPY overlay-v057/metro_api.py /app/metro_api.py
 COPY overlay-v062/request_guard.py /app/request_guard.py
 COPY overlay-v054/qa_release.py /app/qa_release.py
 RUN printf '\nfrom metro_api import router as metro_router\napp.include_router(metro_router)\nfrom request_guard import RequestGuard\napp.add_middleware(RequestGuard)\n' >> /app/serve.py && sed -i "s/version='0.5.2'/version='0.5.4'/" /app/serve.py
-COPY overlay-v061/forecast_api.py /app/forecast_api.py
+COPY overlay-v065/forecast_api.py /app/forecast_api.py
 COPY overlay-v056/smap_archive.py /app/smap_archive.py
-COPY overlay-v057/territory_api.py /app/territory_api.py
+COPY overlay-v065/territory_api.py /app/territory_api.py
 COPY overlay-v056/qa_territory.py /app/qa_territory.py
-COPY overlay-v061/urban_api.py /app/urban_api.py
+COPY overlay-v065/urban_api.py /app/urban_api.py
 COPY overlay-v057/qa_urban.py /app/qa_urban.py
 COPY overlay-v061/interventions.py /app/interventions.py
 COPY overlay-v061/qa_interventions.py /app/qa_interventions.py
 COPY overlay-v063/agent_jobs.py /app/agent_jobs.py
 COPY overlay-v062/qa_agent_jobs.py /app/qa_agent_jobs.py
-COPY overlay-v063/auto_area.py /app/auto_area.py
+COPY overlay-v065/auto_area.py /app/auto_area.py
 COPY overlay-v063/qa_auto_area.py /app/qa_auto_area.py
+COPY overlay-v065/rain_evidence.py /app/rain_evidence.py
+COPY overlay-v065/qa_rain.py /app/qa_rain.py
 ENV DRAINLAB_MET_NO_ENABLED=1
 COPY overlay-v055/qa_forecast.py /app/qa_forecast.py
 COPY overlay-v055/imerg_*.json /app/data/imerg_hourly/
-RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\nfrom urban_api import router as urban_router\napp.include_router(urban_router)\nfrom agent_jobs import router as jobs_router\napp.include_router(jobs_router)\nfrom auto_area import router as area_select_router\napp.include_router(area_select_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.6.3'/" /app/serve.py
-RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py
+RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\nfrom urban_api import router as urban_router\napp.include_router(urban_router)\nfrom agent_jobs import router as jobs_router\napp.include_router(jobs_router)\nfrom auto_area import router as area_select_router\napp.include_router(area_select_router)\nfrom rain_evidence import router as rain_router\napp.include_router(rain_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.6.5'/" /app/serve.py
+RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py && python qa_rain.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
