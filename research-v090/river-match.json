@@ -1,0 +1,423 @@
+{
+  "source_url": "https://confluence.ecmwf.int/download/attachments/242067380/uparea_glofas_v4_0.nc?api=v2&modificationDate=1668604690076&version=2",
+  "station": [
+    -80.623,
+    -5.194
+  ],
+  "reference_catchment_km2": 7790,
+  "method": "Min area relative error, then distance within 0.15 degrees; 20% maximum mismatch. Select before querying flow. Catchment area from regional hydrology report p.23. No flood labels used.",
+  "cases": [
+    {
+      "start": "2017-03-25",
+      "end": "2017-04-03",
+      "http": 200,
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=-5.325000000000003&longitude=-80.675&daily=river_discharge&timezone=GMT&cell_selection=nearest&start_date=2017-03-25&end_date=2017-04-03",
+      "status": "retrieved",
+      "rows": [
+        [
+          "2017-03-25",
+          2.53
+        ],
+        [
+          "2017-03-26",
+          3.41
+        ],
+        [
+          "2017-03-27",
+          4.06
+        ],
+        [
+          "2017-03-28",
+          4.06
+        ],
+        [
+          "2017-03-29",
+          2.69
+        ],
+        [
+          "2017-03-30",
+          1.4
+        ],
+        [
+          "2017-03-31",
+          1.44
+        ],
+        [
+          "2017-04-01",
+          1.88
+        ],
+        [
+          "2017-04-02",
+          1.09
+        ],
+        [
+          "2017-04-03",
+          0.44
+        ]
+      ],
+      "sha256": "82377733050e1de7d1597fb391c4f1eae55238a913d9679c0085a2c3ca48102f",
+      "warning": "Daily modeled discharge, not verified original forecast issue or observed gauge value."
+    },
+    {
+      "start": "2023-03-13",
+      "end": "2023-03-23",
+      "http": 200,
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=-5.325000000000003&longitude=-80.675&daily=river_discharge&timezone=GMT&cell_selection=nearest&start_date=2023-03-13&end_date=2023-03-23",
+      "status": "retrieved",
+      "rows": [
+        [
+          "2023-03-13",
+          0.03
+        ],
+        [
+          "2023-03-14",
+          0.03
+        ],
+        [
+          "2023-03-15",
+          0.03
+        ],
+        [
+          "2023-03-16",
+          0.03
+        ],
+        [
+          "2023-03-17",
+          0.03
+        ],
+        [
+          "2023-03-18",
+          0.03
+        ],
+        [
+          "2023-03-19",
+          0.03
+        ],
+        [
+          "2023-03-20",
+          0.03
+        ],
+        [
+          "2023-03-21",
+          0.03
+        ],
+        [
+          "2023-03-22",
+          0.03
+        ],
+        [
+          "2023-03-23",
+          0.03
+        ]
+      ],
+      "sha256": "ed6adb36932cbfb0b050c63cea59bde29d5d0c11690b0add2b7fd68e660f762b",
+      "warning": "Daily modeled discharge, not verified original forecast issue or observed gauge value."
+    },
+    {
+      "start": "2026-11-25",
+      "end": "2026-12-02",
+      "http": 200,
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=-5.325000000000003&longitude=-80.675&daily=river_discharge&timezone=GMT&cell_selection=nearest&start_date=2026-11-25&end_date=2026-12-02",
+      "status": "retrieved",
+      "rows": [
+        [
+          "2026-11-25",
+          0
+        ],
+        [
+          "2026-11-26",
+          0
+        ],
+        [
+          "2026-11-27",
+          0
+        ],
+        [
+          "2026-11-28",
+          0.01
+        ],
+        [
+          "2026-11-29",
+          0.01
+        ],
+        [
+          "2026-11-30",
+          0.01
+        ],
+        [
+          "2026-12-01",
+          0.01
+        ],
+        [
+          "2026-12-02",
+          0.01
+        ]
+      ],
+      "sha256": "521c3aa1b7b1ad99810b8ac443f6ff7fc0bd7067187a16bf2baa0eecaedb62fa",
+      "warning": "Daily modeled discharge, not verified original forecast issue or observed gauge value."
+    }
+  ],
+  "source_sha256": "e0a90c2f5bc43092241b122317412e6e64b791cba17f35b9b9e5e4ece89be198",
+  "bytes": 86495717,
+  "candidates": [
+    {
+      "lon": -80.675,
+      "lat": -5.325000000000003,
+      "area_km2": 7815.673344,
+      "relative_area_error": 0.003295679589216921,
+      "distance_km": 15.66414517082128
+    },
+    {
+      "lon": -80.675,
+      "lat": -5.2749999999999915,
+      "area_km2": 7662.434816,
+      "relative_area_error": 0.01637550500641849,
+      "distance_km": 10.690733367385853
+    },
+    {
+      "lon": -80.625,
+      "lat": -5.224999999999994,
+      "area_km2": 7631.789056,
+      "relative_area_error": 0.020309492169448058,
+      "distance_km": 3.454308070004649
+    },
+    {
+      "lon": -80.625,
+      "lat": -5.174999999999997,
+      "area_km2": 7539.844608,
+      "relative_area_error": 0.03211237381258019,
+      "distance_km": 2.124377612973945
+    },
+    {
+      "lon": -80.625,
+      "lat": -5.125,
+      "area_km2": 7509.19424,
+      "relative_area_error": 0.036046952503209266,
+      "distance_km": 7.675996107509662
+    },
+    {
+      "lon": -80.625,
+      "lat": -5.075000000000003,
+      "area_km2": 7233.320448,
+      "relative_area_error": 0.07146078973042357,
+      "distance_km": 13.234653461367815
+    },
+    {
+      "lon": -80.72500000000001,
+      "lat": -5.325000000000003,
+      "area_km2": 398.471136,
+      "relative_area_error": 0.9488483779204108,
+      "distance_km": 18.433638239706877
+    },
+    {
+      "lon": -80.72500000000001,
+      "lat": -5.2749999999999915,
+      "area_km2": 367.827744,
+      "relative_area_error": 0.9527820611039794,
+      "distance_km": 14.447330367661605
+    },
+    {
+      "lon": -80.72500000000001,
+      "lat": -5.224999999999994,
+      "area_km2": 337.18192,
+      "relative_area_error": 0.9567160564826701,
+      "distance_km": 11.810118151499157
+    },
+    {
+      "lon": -80.575,
+      "lat": -5.125,
+      "area_km2": 245.221008,
+      "relative_area_error": 0.9685210516046212,
+      "distance_km": 9.334256675396631
+    },
+    {
+      "lon": -80.625,
+      "lat": -5.325000000000003,
+      "area_km2": 245.166512,
+      "relative_area_error": 0.9685280472400514,
+      "distance_km": 14.568883699258254
+    },
+    {
+      "lon": -80.72500000000001,
+      "lat": -5.174999999999997,
+      "area_km2": 214.584336,
+      "relative_area_error": 0.9724538721437741,
+      "distance_km": 11.49171992142062
+    },
+    {
+      "lon": -80.575,
+      "lat": -5.325000000000003,
+      "area_km2": 214.523104,
+      "relative_area_error": 0.9724617324775353,
+      "distance_km": 15.506766383814389
+    },
+    {
+      "lon": -80.675,
+      "lat": -5.125,
+      "area_km2": 183.93376,
+      "relative_area_error": 0.9763884775353017,
+      "distance_km": 9.593434626480452
+    },
+    {
+      "lon": -80.525,
+      "lat": -5.125,
+      "area_km2": 183.912832,
+      "relative_area_error": 0.9763911640564826,
+      "distance_km": 13.291210714287974
+    },
+    {
+      "lon": -80.675,
+      "lat": -5.075000000000003,
+      "area_km2": 122.627896,
+      "relative_area_error": 0.9842582931964057,
+      "distance_km": 14.431532279440937
+    },
+    {
+      "lon": -80.47500000000001,
+      "lat": -5.125,
+      "area_km2": 122.604656,
+      "relative_area_error": 0.9842612765083439,
+      "distance_km": 18.097091477658893
+    },
+    {
+      "lon": -80.625,
+      "lat": -5.2749999999999915,
+      "area_km2": 122.5952,
+      "relative_area_error": 0.9842624903722722,
+      "distance_km": 9.009922765622722
+    },
+    {
+      "lon": -80.525,
+      "lat": -5.2749999999999915,
+      "area_km2": 122.590464,
+      "relative_area_error": 0.9842630983311939,
+      "distance_km": 14.103690093432519
+    },
+    {
+      "lon": -80.575,
+      "lat": -5.224999999999994,
+      "area_km2": 91.949376,
+      "relative_area_error": 0.9881964857509629,
+      "distance_km": 6.335588029708242
+    },
+    {
+      "lon": -80.525,
+      "lat": -5.224999999999994,
+      "area_km2": 91.94464,
+      "relative_area_error": 0.9881970937098845,
+      "distance_km": 11.387168667039196
+    },
+    {
+      "lon": -80.575,
+      "lat": -5.075000000000003,
+      "area_km2": 61.312808,
+      "relative_area_error": 0.9921292929396662,
+      "distance_km": 14.260556920477482
+    },
+    {
+      "lon": -80.525,
+      "lat": -5.174999999999997,
+      "area_km2": 61.301164,
+      "relative_area_error": 0.9921307876765083,
+      "distance_km": 11.056597408407564
+    },
+    {
+      "lon": -80.675,
+      "lat": -5.224999999999994,
+      "area_km2": 61.298796,
+      "relative_area_error": 0.9921310916559691,
+      "distance_km": 6.7115807327745
+    },
+    {
+      "lon": -80.47500000000001,
+      "lat": -5.224999999999994,
+      "area_km2": 61.296428,
+      "relative_area_error": 0.9921313956354301,
+      "distance_km": 16.748613314264258
+    },
+    {
+      "lon": -80.525,
+      "lat": -5.325000000000003,
+      "area_km2": 61.289228,
+      "relative_area_error": 0.9921323198973043,
+      "distance_km": 18.165564627933065
+    },
+    {
+      "lon": -80.47500000000001,
+      "lat": -5.325000000000003,
+      "area_km2": 61.289228,
+      "relative_area_error": 0.9921323198973043,
+      "distance_km": 21.927977014552972
+    },
+    {
+      "lon": -80.525,
+      "lat": -5.075000000000003,
+      "area_km2": 30.655254,
+      "relative_area_error": 0.9960647940949936,
+      "distance_km": 17.11407076798489
+    },
+    {
+      "lon": -80.72500000000001,
+      "lat": -5.075000000000003,
+      "area_km2": 30.655254,
+      "relative_area_error": 0.9960647940949936,
+      "distance_km": 17.398353334507426
+    },
+    {
+      "lon": -80.47500000000001,
+      "lat": -5.075000000000003,
+      "area_km2": 30.655254,
+      "relative_area_error": 0.9960647940949936,
+      "distance_km": 21.065133656132964
+    },
+    {
+      "lon": -80.72500000000001,
+      "lat": -5.125,
+      "area_km2": 30.65293,
+      "relative_area_error": 0.9960650924261873,
+      "distance_km": 13.655312620089449
+    },
+    {
+      "lon": -80.575,
+      "lat": -5.174999999999997,
+      "area_km2": 30.650582,
+      "relative_area_error": 0.9960653938382541,
+      "distance_km": 5.72017584364222
+    },
+    {
+      "lon": -80.675,
+      "lat": -5.174999999999997,
+      "area_km2": 30.650582,
+      "relative_area_error": 0.9960653938382541,
+      "distance_km": 6.13400781973381
+    },
+    {
+      "lon": -80.47500000000001,
+      "lat": -5.174999999999997,
+      "area_km2": 30.650582,
+      "relative_area_error": 0.9960653938382541,
+      "distance_km": 16.525640197909294
+    },
+    {
+      "lon": -80.575,
+      "lat": -5.2749999999999915,
+      "area_km2": 30.645822,
+      "relative_area_error": 0.9960660048780487,
+      "distance_km": 10.45878289678917
+    },
+    {
+      "lon": -80.47500000000001,
+      "lat": -5.2749999999999915,
+      "area_km2": 30.645822,
+      "relative_area_error": 0.9960660048780487,
+      "distance_km": 18.70193872171378
+    }
+  ],
+  "selected": {
+    "lon": -80.675,
+    "lat": -5.325000000000003,
+    "area_km2": 7815.673344,
+    "relative_area_error": 0.003295679589216921,
+    "distance_km": 15.66414517082128
+  }
+}

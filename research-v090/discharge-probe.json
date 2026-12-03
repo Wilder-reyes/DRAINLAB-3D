@@ -1,0 +1,178 @@
+{
+  "glofas": [
+    {
+      "start": "2017-03-25",
+      "end": "2017-04-03",
+      "http": 200,
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=-5.194&longitude=-80.623&daily=river_discharge&timezone=GMT&cell_selection=nearest&start_date=2017-03-25&end_date=2017-04-03",
+      "status": "retrieved",
+      "response_sha256": "ca6c211a8a23697384aa8b83e736f7328fe7692344d7a5f42bfef76d295923d8",
+      "model_grid": [
+        -80.62499,
+        -5.174999
+      ],
+      "rows": [
+        [
+          "2017-03-25",
+          1.16
+        ],
+        [
+          "2017-03-26",
+          1.25
+        ],
+        [
+          "2017-03-27",
+          1.19
+        ],
+        [
+          "2017-03-28",
+          0.87
+        ],
+        [
+          "2017-03-29",
+          0.56
+        ],
+        [
+          "2017-03-30",
+          0.69
+        ],
+        [
+          "2017-03-31",
+          0.85
+        ],
+        [
+          "2017-04-01",
+          0.63
+        ],
+        [
+          "2017-04-02",
+          0.34
+        ],
+        [
+          "2017-04-03",
+          0.16
+        ]
+      ],
+      "complete": true,
+      "warning": "Default v4 seamless; daily model values, not verified issue time or gauge observations"
+    },
+    {
+      "start": "2023-03-13",
+      "end": "2023-03-23",
+      "http": 200,
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=-5.194&longitude=-80.623&daily=river_discharge&timezone=GMT&cell_selection=nearest&start_date=2023-03-13&end_date=2023-03-23",
+      "status": "retrieved",
+      "response_sha256": "2a532d83483646df13b2d4cf91eb932680fa9fe7888bf073112ea0db3452b9f3",
+      "model_grid": [
+        -80.62499,
+        -5.174999
+      ],
+      "rows": [
+        [
+          "2023-03-13",
+          0.66
+        ],
+        [
+          "2023-03-14",
+          0.5
+        ],
+        [
+          "2023-03-15",
+          0.37
+        ],
+        [
+          "2023-03-16",
+          0.22
+        ],
+        [
+          "2023-03-17",
+          0.16
+        ],
+        [
+          "2023-03-18",
+          0.12
+        ],
+        [
+          "2023-03-19",
+          0.09
+        ],
+        [
+          "2023-03-20",
+          0.12
+        ],
+        [
+          "2023-03-21",
+          0.09
+        ],
+        [
+          "2023-03-22",
+          0.09
+        ],
+        [
+          "2023-03-23",
+          0.06
+        ]
+      ],
+      "complete": true,
+      "warning": "Default v4 seamless; daily model values, not verified issue time or gauge observations"
+    },
+    {
+      "start": "2026-11-25",
+      "end": "2026-12-02",
+      "http": 200,
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=-5.194&longitude=-80.623&daily=river_discharge&timezone=GMT&cell_selection=nearest&start_date=2026-11-25&end_date=2026-12-02",
+      "status": "retrieved",
+      "response_sha256": "bbc490f64782692ace39f804012e4aa2bce53f9121952ae7d3ccc73734f0fd6f",
+      "model_grid": [
+        -80.62499,
+        -5.174999
+      ],
+      "rows": [
+        [
+          "2026-11-25",
+          0.08
+        ],
+        [
+          "2026-11-26",
+          0.08
+        ],
+        [
+          "2026-11-27",
+          0.33
+        ],
+        [
+          "2026-11-28",
+          1.93
+        ],
+        [
+          "2026-11-29",
+          1.59
+        ],
+        [
+          "2026-11-30",
+          1.38
+        ],
+        [
+          "2026-12-01",
+          1.22
+        ],
+        [
+          "2026-12-02",
+          0.71
+        ]
+      ],
+      "complete": true,
+      "warning": "Default v4 seamless; daily model values, not verified issue time or gauge observations"
+    }
+  ],
+  "regional_portal": [
+    {
+      "url": "https://servicios.regionpiura.gob.pe/datosh",
+      "error": "HTTPSConnectionPool(host='servicios.regionpiura.gob.pe', port=443): Max retries exceeded with url: /datosh (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
+    },
+    {
+      "url": "https://servicios.regionpiura.gob.pe/datosh/detalle",
+      "error": "HTTPSConnectionPool(host='servicios.regionpiura.gob.pe', port=443): Max retries exceeded with url: /datosh/detalle (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')))"
+    }
+  ]
+}

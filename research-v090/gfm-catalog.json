@@ -1,0 +1,1376 @@
+{
+  "source": "https://stac.eodc.eu/api/v1/search",
+  "windows": [
+    {
+      "start": "2023-03-01T00:00:00Z",
+      "end": "2023-03-22T08:59:59Z",
+      "http": 200,
+      "status": "retrieved",
+      "count": 8,
+      "paginated": false,
+      "items": [
+        {
+          "id": "ENSEMBLE_FLOOD_20230317T233629_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-17T23:36:29Z",
+          "created": "2024-11-05T14:39:47.913109+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/17/EXCLUSION_LAYER_20230317T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/17/DLR_FLOOD_20230317T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/17/TUW_FLOOD_20230317T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/17/LIST_FLOOD_20230317T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/17/ENSEMBLE_FLOOD_20230317T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230314T105452_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-14T10:54:52Z",
+          "created": "2024-11-05T14:35:43.245613+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/14/EXCLUSION_LAYER_20230314T105452_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/14/DLR_FLOOD_20230314T105452_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/14/TUW_FLOOD_20230314T105452_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/14/LIST_FLOOD_20230314T105452_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/14/ENSEMBLE_FLOOD_20230314T105452_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230314T105427_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-14T10:54:27Z",
+          "created": "2024-11-05T14:35:40.300064+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/14/EXCLUSION_LAYER_20230314T105427_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/14/DLR_FLOOD_20230314T105427_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/14/TUW_FLOOD_20230314T105427_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/14/LIST_FLOOD_20230314T105427_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/14/ENSEMBLE_FLOOD_20230314T105427_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230310T234441_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-10T23:44:41Z",
+          "created": "2024-11-05T14:35:31.913078+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/10/EXCLUSION_LAYER_20230310T234441_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/DLR_FLOOD_20230310T234441_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/TUW_FLOOD_20230310T234441_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/LIST_FLOOD_20230310T234441_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/10/ENSEMBLE_FLOOD_20230310T234441_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230310T234416_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-10T23:44:16Z",
+          "created": "2024-11-05T14:35:29.633611+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/10/EXCLUSION_LAYER_20230310T234416_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/DLR_FLOOD_20230310T234416_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/TUW_FLOOD_20230310T234416_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/LIST_FLOOD_20230310T234416_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/10/ENSEMBLE_FLOOD_20230310T234416_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230310T234351_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-10T23:43:51Z",
+          "created": "2024-11-05T14:35:29.140671+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/10/EXCLUSION_LAYER_20230310T234351_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/DLR_FLOOD_20230310T234351_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/TUW_FLOOD_20230310T234351_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/10/LIST_FLOOD_20230310T234351_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/10/ENSEMBLE_FLOOD_20230310T234351_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230305T233629_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-05T23:36:29Z",
+          "created": "2024-11-05T14:20:24.560485+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/05/EXCLUSION_LAYER_20230305T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/05/DLR_FLOOD_20230305T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/05/TUW_FLOOD_20230305T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/05/LIST_FLOOD_20230305T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/05/ENSEMBLE_FLOOD_20230305T233629_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20230302T105428_VV_SA020M_E048N063T3",
+          "datetime": "2023-03-02T10:54:28Z",
+          "created": "2024-11-05T14:19:40.461581+00:00",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/02/EXCLUSION_LAYER_20230302T105428_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/02/DLR_FLOOD_20230302T105428_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/02/TUW_FLOOD_20230302T105428_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE_INTERIM/flood_extent/SA020M/2023/03/02/LIST_FLOOD_20230302T105428_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20170303T105307_20210330T105359_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/02/ENSEMBLE_FLOOD_20230302T105428_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-11-29T04:59:59Z",
+      "http": 200,
+      "status": "retrieved",
+      "count": 30,
+      "paginated": false,
+      "items": [
+        {
+          "id": "ENSEMBLE_FLOOD_20261127T233539_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-27T23:35:39Z",
+          "created": "2026-11-28T01:38:20.490934Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/27/ENSEMBLE_EXCLAYER_20261127T233539_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/27/DLR_FLOOD_20261127T233539_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/27/TUW_FLOOD_20261127T233539_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/27/LIST_FLOOD_20261127T233539_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/27/ENSEMBLE_FLOOD_20261127T233539_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261126T234345_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-26T23:43:45Z",
+          "created": "2026-11-27T03:20:27.884572Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/26/ENSEMBLE_EXCLAYER_20261126T234345_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/DLR_FLOOD_20261126T234345_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/TUW_FLOOD_20261126T234345_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/LIST_FLOOD_20261126T234345_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/26/ENSEMBLE_FLOOD_20261126T234345_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261126T234320_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-26T23:43:20Z",
+          "created": "2026-11-27T03:18:48.329093Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/26/ENSEMBLE_EXCLAYER_20261126T234320_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/DLR_FLOOD_20261126T234320_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/TUW_FLOOD_20261126T234320_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/LIST_FLOOD_20261126T234320_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/26/ENSEMBLE_FLOOD_20261126T234320_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261126T234251_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-26T23:42:51Z",
+          "created": "2026-11-27T03:18:31.195941Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/26/ENSEMBLE_EXCLAYER_20261126T234251_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/DLR_FLOOD_20261126T234251_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/TUW_FLOOD_20261126T234251_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/26/LIST_FLOOD_20261126T234251_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/26/ENSEMBLE_FLOOD_20261126T234251_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261124T105400_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-24T10:54:00Z",
+          "created": "2026-11-24T15:07:17.977070Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/24/ENSEMBLE_EXCLAYER_20261124T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/24/DLR_FLOOD_20261124T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/24/TUW_FLOOD_20261124T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/24/LIST_FLOOD_20261124T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/24/ENSEMBLE_FLOOD_20261124T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261124T105335_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-24T10:53:35Z",
+          "created": "2026-11-24T15:31:58.006373Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/24/ENSEMBLE_EXCLAYER_20261124T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/24/DLR_FLOOD_20261124T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/24/TUW_FLOOD_20261124T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/24/LIST_FLOOD_20261124T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/24/ENSEMBLE_FLOOD_20261124T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261123T110148_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-23T11:01:48Z",
+          "created": "2026-11-23T14:24:29.265830Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/23/ENSEMBLE_EXCLAYER_20261123T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/23/DLR_FLOOD_20261123T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/23/LIST_FLOOD_20261123T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/23/ENSEMBLE_FLOOD_20261123T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261123T110123_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-23T11:01:23Z",
+          "created": "2026-11-23T14:30:03.796832Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/23/ENSEMBLE_EXCLAYER_20261123T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/23/DLR_FLOOD_20261123T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/23/LIST_FLOOD_20261123T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/23/ENSEMBLE_FLOOD_20261123T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261123T110058_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-23T11:00:58Z",
+          "created": "2026-11-23T14:25:33.427718Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/23/ENSEMBLE_EXCLAYER_20261123T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/23/DLR_FLOOD_20261123T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/23/LIST_FLOOD_20261123T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/23/ENSEMBLE_FLOOD_20261123T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261121T233521_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-21T23:35:21Z",
+          "created": "2026-11-22T01:19:13.921867Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/21/ENSEMBLE_EXCLAYER_20261121T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/21/DLR_FLOOD_20261121T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/21/TUW_FLOOD_20261121T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/21/LIST_FLOOD_20261121T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/21/ENSEMBLE_FLOOD_20261121T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261118T105347_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-18T10:53:47Z",
+          "created": "2026-11-18T15:06:52.548939Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/18/ENSEMBLE_EXCLAYER_20261118T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/18/DLR_FLOOD_20261118T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/18/TUW_FLOOD_20261118T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/18/LIST_FLOOD_20261118T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/18/ENSEMBLE_FLOOD_20261118T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261118T105322_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-18T10:53:22Z",
+          "created": "2026-11-18T15:06:12.775019Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/18/ENSEMBLE_EXCLAYER_20261118T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/18/DLR_FLOOD_20261118T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/18/TUW_FLOOD_20261118T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/18/LIST_FLOOD_20261118T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/18/ENSEMBLE_FLOOD_20261118T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261117T110149_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-17T11:01:49Z",
+          "created": "2026-11-17T15:07:26.687737Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/17/ENSEMBLE_EXCLAYER_20261117T110149_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/17/DLR_FLOOD_20261117T110149_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/17/LIST_FLOOD_20261117T110149_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/17/ENSEMBLE_FLOOD_20261117T110149_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261117T110124_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-17T11:01:24Z",
+          "created": "2026-11-17T15:06:56.935092Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/17/ENSEMBLE_EXCLAYER_20261117T110124_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/17/DLR_FLOOD_20261117T110124_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/17/LIST_FLOOD_20261117T110124_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/17/ENSEMBLE_FLOOD_20261117T110124_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261112T105400_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-12T10:54:00Z",
+          "created": "2026-11-12T15:35:43.691050Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/12/ENSEMBLE_EXCLAYER_20261112T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/12/DLR_FLOOD_20261112T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/12/TUW_FLOOD_20261112T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/12/LIST_FLOOD_20261112T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/12/ENSEMBLE_FLOOD_20261112T105400_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261112T105335_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-12T10:53:35Z",
+          "created": "2026-11-12T15:37:35.986891Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/12/ENSEMBLE_EXCLAYER_20261112T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/12/DLR_FLOOD_20261112T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/12/TUW_FLOOD_20261112T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/12/LIST_FLOOD_20261112T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/12/ENSEMBLE_FLOOD_20261112T105335_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261111T110148_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-11T11:01:48Z",
+          "created": "2026-11-11T13:23:38.505143Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/11/ENSEMBLE_EXCLAYER_20261111T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/11/DLR_FLOOD_20261111T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/11/LIST_FLOOD_20261111T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/11/ENSEMBLE_FLOOD_20261111T110148_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261111T110123_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-11T11:01:23Z",
+          "created": "2026-11-11T13:35:17.955234Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/11/ENSEMBLE_EXCLAYER_20261111T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/11/DLR_FLOOD_20261111T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/11/LIST_FLOOD_20261111T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/11/ENSEMBLE_FLOOD_20261111T110123_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261111T110058_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-11T11:00:58Z",
+          "created": "2026-11-11T13:27:03.666485Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/11/ENSEMBLE_EXCLAYER_20261111T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/11/DLR_FLOOD_20261111T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/11/LIST_FLOOD_20261111T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/11/ENSEMBLE_FLOOD_20261111T110058_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261109T233521_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-09T23:35:21Z",
+          "created": "2026-11-10T01:10:29.843320Z",
+          "assets": {
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/09/DLR_FLOOD_20261109T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/09/TUW_FLOOD_20261109T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/09/LIST_FLOOD_20261109T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/09/ENSEMBLE_FLOOD_20261109T233521_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261108T234348_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-08T23:43:48Z",
+          "created": "2026-11-09T01:17:18.155402Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/08/ENSEMBLE_EXCLAYER_20261108T234348_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/08/DLR_FLOOD_20261108T234348_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/08/TUW_FLOOD_20261108T234348_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/08/LIST_FLOOD_20261108T234348_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/08/ENSEMBLE_FLOOD_20261108T234348_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261108T234319_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-08T23:43:19Z",
+          "created": "2026-11-09T01:18:14.739443Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/08/ENSEMBLE_EXCLAYER_20261108T234319_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/08/DLR_FLOOD_20261108T234319_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/08/TUW_FLOOD_20261108T234319_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/08/LIST_FLOOD_20261108T234319_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/08/ENSEMBLE_FLOOD_20261108T234319_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261106T105347_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-06T10:53:47Z",
+          "created": "2026-11-06T15:05:30.225471Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/06/ENSEMBLE_EXCLAYER_20261106T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/06/DLR_FLOOD_20261106T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/06/TUW_FLOOD_20261106T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/06/LIST_FLOOD_20261106T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/06/ENSEMBLE_FLOOD_20261106T105347_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261106T105322_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-06T10:53:22Z",
+          "created": "2026-11-06T14:56:33.884735Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/06/ENSEMBLE_EXCLAYER_20261106T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/06/DLR_FLOOD_20261106T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/06/TUW_FLOOD_20261106T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/06/LIST_FLOOD_20261106T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/06/ENSEMBLE_FLOOD_20261106T105322_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261105T110150_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-05T11:01:50Z",
+          "created": "2026-11-05T14:55:44.576588Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/05/ENSEMBLE_EXCLAYER_20261105T110150_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/05/DLR_FLOOD_20261105T110150_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/05/LIST_FLOOD_20261105T110150_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/05/ENSEMBLE_FLOOD_20261105T110150_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261105T110125_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-05T11:01:25Z",
+          "created": "2026-11-05T15:06:02.601889Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/05/ENSEMBLE_EXCLAYER_20261105T110125_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/05/DLR_FLOOD_20261105T110125_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/05/LIST_FLOOD_20261105T110125_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/05/ENSEMBLE_FLOOD_20261105T110125_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261103T233540_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-03T23:35:40Z",
+          "created": "2026-11-04T01:18:54.769965Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/03/ENSEMBLE_EXCLAYER_20261103T233540_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/03/DLR_FLOOD_20261103T233540_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/03/TUW_FLOOD_20261103T233540_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/03/LIST_FLOOD_20261103T233540_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/03/ENSEMBLE_FLOOD_20261103T233540_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261102T234346_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-02T23:43:46Z",
+          "created": "2026-11-03T03:30:26.225935Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/02/ENSEMBLE_EXCLAYER_20261102T234346_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/DLR_FLOOD_20261102T234346_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/TUW_FLOOD_20261102T234346_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/LIST_FLOOD_20261102T234346_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/02/ENSEMBLE_FLOOD_20261102T234346_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261102T234321_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-02T23:43:21Z",
+          "created": "2026-11-03T02:57:12.878196Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/02/ENSEMBLE_EXCLAYER_20261102T234321_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/DLR_FLOOD_20261102T234321_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/TUW_FLOOD_20261102T234321_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/LIST_FLOOD_20261102T234321_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/02/ENSEMBLE_FLOOD_20261102T234321_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        },
+        {
+          "id": "ENSEMBLE_FLOOD_20261102T234252_VV_SA020M_E048N063T3",
+          "datetime": "2026-11-02T23:42:52Z",
+          "created": "2026-11-03T03:21:10.783408Z",
+          "assets": {
+            "exclusion_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/02/ENSEMBLE_EXCLAYER_20261102T234252_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "exclusion_mask"
+            },
+            "dlr_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/DLR_FLOOD_20261102T234252_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "dlr_flood_extent"
+            },
+            "tuw_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/TUW_FLOOD_20261102T234252_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "tuw_flood_extent"
+            },
+            "list_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_NRT_INTERIM/flood_extent/SA020M/2026/11/02/LIST_FLOOD_20261102T234252_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "list_flood_extent"
+            },
+            "reference_water_mask": {
+              "href": "https://data.eodc.eu/collections/GFM_REFWATER/V04/EQUI7_SA020M/E048N063T3/REFERENCE_WATER_OUT_S1-_IW_GRDH_1S-V_20171101T233523_20211130T110207_MONTH-_E048N063T3_SA020M_V04.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "reference_water_mask"
+            },
+            "ensemble_flood_extent": {
+              "href": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/02/ENSEMBLE_FLOOD_20261102T234252_VV_SA020M_E048N063T3.tif",
+              "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+              "title": "ensemble_flood_extent"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
