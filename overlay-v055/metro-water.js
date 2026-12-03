@@ -150,12 +150,13 @@ function formatWeather(w){
  const rain=a.map(x=>x.forecast_or_history_rain_mm).filter(x=>typeof x==='number'&&Number.isFinite(x));
  const mean=xs=>xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null;
  let lines=[w.provider||'Fuente meteorológica'];
- if(c){lines.push('Temperatura '+value(mean(temps),'°C')+' · HR '+value(c.humidity_pct,'%')+' · viento '+value(c.wind_kmh,'km/h'));lines.push('Presión '+value(c.surface_pressure_hpa,'hPa')+' · precip. actual '+value(c.precipitation_mm,'mm'));lines.push('Hora de referencia: '+new Date(c.time_utc).toLocaleString('es-PE',{timeZone:'America/Lima'}));}
+ if(w.kind==='station_observation_only')lines.push('Estación '+one.station+' · distancia '+value(one.distance_km,'km')+' · solo observación; pronóstico no disponible.');
+ if(c){lines.push('Temperatura '+value(mean(temps),'°C')+' · HR '+value(c.humidity_pct,'%')+' · viento '+value(c.wind_kmh,'km/h'));lines.push('Presión '+value(c.surface_pressure_hpa,'hPa')+' · precip. actual '+value(c.precipitation_mm,'mm'));if(c.altimeter_hpa!=null)lines.push('QNH '+value(c.altimeter_hpa,'hPa'));if(c.sea_level_pressure_hpa!=null)lines.push('Presión nivel del mar '+value(c.sea_level_pressure_hpa,'hPa'));lines.push('Hora de referencia: '+new Date(c.time_utc).toLocaleString('es-PE',{timeZone:'America/Lima'}));}
  else lines.push('Temperatura actual: no disponible para esta fuente/fecha.');
  lines.push('Humedad de suelo inicial '+value(one.initial_soil_m3_m3,'m³/m³')+' · lluvia previa '+value(one.antecedent_rain_mm,'mm'));
  lines.push('Precipitación del horizonte '+value(mean(rain),'mm')+(a.length>1?' · promedio de '+a.length+' puntos':''));
  if(w.retrieved_at_utc)lines.push('Consulta '+new Date(w.retrieved_at_utc).toLocaleString('es-PE',{timeZone:'America/Lima'}));
- lines.push('Precipitación: entrada hidráulica. Humedad: proxy de infiltración. Temperatura, HR, viento y presión: contexto.');
+ if(w.forecast_available===false)lines.push('Pronóstico bloqueado: '+(w.forecast_error||'fuente no disponible'));else lines.push('Precipitación: entrada hidráulica. Humedad: proxy de infiltración. Temperatura, HR, viento y presión: contexto.');if(w.warning)lines.push(w.warning);
  return lines.join('\n');
 }
 async function refreshWeather(st){
@@ -165,7 +166,7 @@ async function refreshWeather(st){
   const p=st.ui.scope.value==='metro'?{lon:-80.632,lat:-5.194}:locationOf(st),hours=Number(st.ui.fhours.value);
   st.ui.weather.textContent='Consultando meteorología de referencia…';
   const deadline=setTimeout(()=>ctl.abort(),22000);
-  try{const r=await fetch('/api/v7/weather?'+new URLSearchParams({...p,hours}),{signal:ctl.signal});const v=await r.json();if(!r.ok)throw Error(typeof v.detail==='string'?v.detail:'Meteorología no disponible');if(st.weatherAbort===ctl)st.ui.weather.textContent=formatWeather(v)+'\nPunto de referencia, no observación de estación.';}
+  try{const r=await fetch('/api/v7/weather?'+new URLSearchParams({...p,hours}),{signal:ctl.signal});const v=await r.json();if(!r.ok)throw Error(typeof v.detail==='string'?v.detail:'Meteorología no disponible');if(st.weatherAbort===ctl)st.ui.weather.textContent=formatWeather(v)+(v.kind==='station_observation_only'?'':'\nPunto de referencia, no observación de estación.');}
   finally{clearTimeout(deadline);}
  }catch(e){if(st.weatherAbort===ctl)st.ui.weather.textContent='Meteorología no disponible: '+e.message;}
 }
