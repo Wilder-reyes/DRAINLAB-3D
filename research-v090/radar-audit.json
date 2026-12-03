@@ -1,0 +1,83 @@
+{
+  "method": "Latest acquisition before cutoff, max age 7 days. Persistence only; excludes permanent/reference water, exclusion and nodata; no target labels used to select scene. Previously accessed labels, not holdout. Created timestamp must precede cutoff for operational chronology.",
+  "cases": [
+    {
+      "year": 2023,
+      "scene": "ENSEMBLE_FLOOD_20230317T233629_VV_SA020M_E048N063T3",
+      "cutoff": "2023-03-22T08:59:59Z",
+      "acquisition": "2023-03-17T23:36:29Z",
+      "created": "2024-11-05T14:39:47.913109+00:00",
+      "age_hours": 105.39166666666667,
+      "created_before_cutoff": false,
+      "layers": {
+        "ensemble_flood_extent": {
+          "url": "https://data.eodc.eu/collections/GFM_ARCHIVE/flood_extent/SA020M/2023/03/17/ENSEMBLE_FLOOD_20230317T233629_VV_SA020M_E048N063T3.tif",
+          "native_nodata": 255,
+          "native_codes": {
+            "255": 750640
+          },
+          "window_sha256": "6d916f619eb0decfd438b74fe80006690ab302795a9da7fea556363334489723",
+          "crs": "EPSG:27707",
+          "resolution": [
+            20,
+            20
+          ]
+        },
+        "exclusion_mask": {
+          "url": "https://data.eodc.eu/collections/GFM_ARCHIVE/exclusion_layer/SA020M/2023/03/17/EXCLUSION_LAYER_20230317T233629_VV_SA020M_E048N063T3.tif",
+          "native_nodata": 255,
+          "native_codes": {
+            "255": 750640
+          },
+          "window_sha256": "6d916f619eb0decfd438b74fe80006690ab302795a9da7fea556363334489723",
+          "crs": "EPSG:27707",
+          "resolution": [
+            20,
+            20
+          ]
+        }
+      },
+      "status": "rejected",
+      "error": "unverified pixel codes [0 1 2]"
+    },
+    {
+      "year": 2026,
+      "scene": "ENSEMBLE_FLOOD_20261127T233539_VV_SA020M_E048N063T3",
+      "cutoff": "2026-11-29T04:59:59Z",
+      "acquisition": "2026-11-27T23:35:39Z",
+      "created": "2026-11-28T01:38:20.490934Z",
+      "age_hours": 29.405555555555555,
+      "created_before_cutoff": true,
+      "layers": {
+        "ensemble_flood_extent": {
+          "url": "https://data.eodc.eu/collections/GFM_LAYERS/flood_extent/SA020M/2026/11/27/ENSEMBLE_FLOOD_20261127T233539_VV_SA020M_E048N063T3.tif",
+          "native_nodata": 255,
+          "native_codes": {
+            "255": 750640
+          },
+          "window_sha256": "6d916f619eb0decfd438b74fe80006690ab302795a9da7fea556363334489723",
+          "crs": "EPSG:27707",
+          "resolution": [
+            20,
+            20
+          ]
+        },
+        "exclusion_mask": {
+          "url": "https://data.eodc.eu/collections/GFM_LAYERS/exlusion_mask/SA020M/2026/11/27/ENSEMBLE_EXCLAYER_20261127T233539_VV_SA020M_E048N063T3.tif",
+          "native_nodata": 255,
+          "native_codes": {
+            "255": 750640
+          },
+          "window_sha256": "6d916f619eb0decfd438b74fe80006690ab302795a9da7fea556363334489723",
+          "crs": "EPSG:27707",
+          "resolution": [
+            20,
+            20
+          ]
+        }
+      },
+      "status": "rejected",
+      "error": "unverified pixel codes [0 1 2]"
+    }
+  ]
+}
