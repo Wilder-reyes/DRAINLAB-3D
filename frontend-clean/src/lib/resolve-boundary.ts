@@ -3,6 +3,7 @@ import {getJson,type Point,type RoiGeometry} from './agent-client';
 import {resolveArea,type Selection} from './job-client';
 import {polygonContains,roadBlock,rings} from './geographic-selection';
 import {recordedBoundary} from './stored-boundary';
+import {catalogAt} from './territorial-catalog';
 export type BoundaryResolution={geometry?:RoiGeometry;name?:string;source?:string;district?:Selection|null;reason?:string;method?:string};
 function linked(parent:AbortSignal,ms:number){
   const ctl=new AbortController(),abort=()=>ctl.abort();
@@ -26,6 +27,7 @@ async function tileBlock(getMap:()=>MapRef|null,point:Point,s:Selection,signal:A
 export async function resolveLocalBoundary(point:Point,selection:Selection,width:number,getMap:()=>MapRef|null,signal:AbortSignal):Promise<BoundaryResolution>{
   const recorded=recordedBoundary(point,selection.corners);
   if(recorded)return {geometry:recorded.geometry,name:recorded.name,source:'Perímetro recuperado · '+recorded.source,method:recorded.method};
+  if(selection.district?.code){try{const a=await catalogAt(point,selection.district.code,selection.corners);if(signal.aborted)throw new DOMException('Cancelado','AbortError');if(a)return {geometry:a.geometry,name:a.entry.name,source:a.source+' · catálogo persistente',method:'catalog_polygon'};}catch{if(signal.aborted)throw new DOMException('Cancelado','AbortError');}}
   // Separate timeouts: a failed Overpass call must not abort the INDECI fallback.
   const request=linked(signal,19000),districtRequest=linked(signal,35000);
   const district=selection.district?.code?resolveArea(null,selection.district.code,districtRequest.signal).catch(()=>null).finally(districtRequest.dispose):Promise.resolve(null);

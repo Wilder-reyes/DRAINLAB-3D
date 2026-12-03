@@ -1,0 +1,23 @@
+import {useEffect,useMemo,useState} from 'react';
+import type {Admin} from '@/lib/agent-client';
+import {catalogIndex,catalogSummary,catalogArea,normalized,type CatalogEntry,type CatalogArea,type CatalogSummary} from '@/lib/territorial-catalog';
+export function UrbanCatalog({groups,selected,onSelect,disabled}:{groups:Admin[];selected:string;onSelect:(a:CatalogArea)=>void;disabled:boolean}){
+ const [index,setIndex]=useState<CatalogEntry[]>([]),[summary,setSummary]=useState<CatalogSummary|null>(null),[province,setProvince]=useState(''),[district,setDistrict]=useState(''),[query,setQuery]=useState(''),[onlyNamed,setOnlyNamed]=useState(true),[error,setError]=useState(''),[pending,setPending]=useState(false),[limit,setLimit]=useState(30);
+ useEffect(()=>{let active=true;Promise.all([catalogIndex(),catalogSummary()]).then(([i,s])=>{if(active){setIndex(i);setSummary(s);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);
+ const all=groups.flatMap(a=>a.features),provinces=all.filter(f=>f.properties.code.length===4).sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'es')),districts=all.filter(f=>f.properties.code.length===6&&(!province||f.properties.code.startsWith(province))).sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'es'));
+ const rows=useMemo(()=>index.filter(x=>(!province||x.district?.startsWith(province))&&(!district||x.district===district)&&(!onlyNamed||x.named)&&(!query||normalized(x.name+' '+x.id).includes(normalized(query.trim())))).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.name.localeCompare(b.name,'es')),[index,province,district,query,onlyNamed]);
+ async function select(e:CatalogEntry){setPending(true);setError('');try{onSelect(await catalogArea(e));}catch(err){setError(err instanceof Error?err.message:'Polígono no disponible');}finally{setPending(false);}}
+ const cls='h-10 w-full rounded-btn border border-line bg-white px-3 text-sm';
+ return <section className="urban-catalog" aria-label="Catálogo de áreas cartografiadas"><div className="catalog-header"><b>Áreas cartografiadas · Piura</b><span>{summary?summary.total.toLocaleString('es-PE')+' polígonos':'Cargando catálogo…'}</span></div>
+ <p className="text-xs text-muted">Selecciona un polígono real del catálogo, sin ingresar coordenadas. La provincia y el distrito son referencias de ubicación.</p>
+ <label>Provincia de referencia<select className={cls} aria-label="Provincia del catálogo" disabled={disabled||pending} value={province} onChange={e=>{setProvince(e.target.value);setDistrict('');setLimit(30);}}><option value="">Todas las provincias</option>{provinces.map(f=><option key={f.properties.code} value={f.properties.code}>{f.properties.name}</option>)}</select></label>
+ <label>Distrito de referencia<select className={cls} aria-label="Distrito del catálogo" disabled={disabled||pending} value={district} onChange={e=>{setDistrict(e.target.value);setLimit(30);}}><option value="">Todos los distritos</option>{districts.map(f=><option key={f.properties.code} value={f.properties.code}>{f.properties.name}</option>)}</select></label>
+ <label>Buscar área<input aria-label="Buscar en catálogo" className={cls} disabled={disabled||pending} placeholder="Nombre o identificador OSM" value={query} onChange={e=>{setQuery(e.target.value);setLimit(30);}}/></label>
+ <label className="catalog-checkbox"><input type="checkbox" checked={onlyNamed} onChange={e=>{setOnlyNamed(e.target.checked);setLimit(30);}}/> Solo áreas con nombre</label>
+ <div className="catalog-count">{rows.length} coincidencias · {rows.filter(x=>!x.reason).length} candidatas a cálculo local</div>
+ <div className="catalog-results">{rows.slice(0,limit).map(e=><button key={e.id} type="button" disabled={disabled||pending} aria-pressed={selected===e.id} className="catalog-result" onClick={()=>void select(e)}><b>{e.name}</b><small>{all.find(f=>f.properties.code===e.district)?.properties.name??'Sin distrito asignado'} · {e.id}</small><small>{e.reason?'Solo consulta: '+e.reason:'Área local · margen inicial '+(e.width??0)/1000+' km'}</small></button>)}{!rows.length&&index.length>0&&<p className="text-xs text-muted">No hay coincidencias con estos filtros.</p>}</div>
+ {rows.length>limit&&<button type="button" className="agent-map-button w-full" onClick={()=>setLimit(n=>n+50)}>Mostrar más áreas</button>}
+ {error&&<p role="alert" className="text-xs text-danger">{error}</p>}
+ {summary&&<p className="text-xs text-muted">Copia del {summary.snapshot.slice(0,10)} · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL</a> · <a href="/catalog/piura/manifest.json" target="_blank" rel="noreferrer">Fuentes y comprobaciones</a></p>}
+ </section>;
+}
