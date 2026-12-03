@@ -17,6 +17,6 @@ COPY overlay-v056/qa_territory.py /app/qa_territory.py
 ENV DRAINLAB_MET_NO_ENABLED=1
 COPY overlay-v055/qa_forecast.py /app/qa_forecast.py
 COPY overlay-v055/imerg_*.json /app/data/imerg_hourly/
-RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.5.6'/" /app/serve.py
+RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.5.6.1'/" /app/serve.py
 RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
