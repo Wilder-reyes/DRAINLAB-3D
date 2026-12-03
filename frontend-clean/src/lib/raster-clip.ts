@@ -19,3 +19,19 @@ export function clippedRaster(canvas:HTMLCanvasElement,field:Pick<Field,'corners
  ctx.clip('evenodd');ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0,c.width,c.height);
  return c.toDataURL('image/png');
 }
+
+/** Rendering-only mask. Physical cells and reported metrics are not resampled. */
+export function polygonTexture(g:RoiGeometry,origin:[number,number]){
+ const polygons=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const poly of polygons)for(const ring of poly)for(const p of ring){
+  const [x,y]=mercator(p[0],p[1]);const a=x-origin[0],b=y-origin[1];minX=Math.min(minX,a);maxX=Math.max(maxX,a);minY=Math.min(minY,b);maxY=Math.max(maxY,b);
+ }
+ const dx=maxX-minX,dy=maxY-minY;
+ if(!(dx>0&&dy>0))throw Error('Perímetro de renderizado inválido');
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+ const ctx=canvas.getContext('2d');if(!ctx)throw Error('Máscara visual no disponible');
+ drawPolygon(ctx,g,p=>{const q=mercator(p[0],p[1]);return [(q[0]-origin[0]-minX)/dx*canvas.width,(q[1]-origin[1]-minY)/dy*canvas.height];});
+ ctx.fillStyle='white';ctx.fill('evenodd');
+ return {canvas,bounds:[minX,minY,dx,dy]};
+}
