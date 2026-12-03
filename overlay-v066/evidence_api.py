@@ -27,6 +27,17 @@ def peak_depth(r):
     return np.maximum.reduce([np.frombuffer(base64.b64decode(f),dtype='<u2').reshape(r['shape']) for f in r['frames']])
 def project(lon,lat):
     return (np.asarray(lon)/360+.5,.5-np.arcsinh(np.tan(np.radians(lat)))/(2*np.pi))
+def roi_mask(r):
+    roi=r.get('roi')
+    if not roi:return None
+    # New jobs expose the authoritative rasterization used to compute the metrics.
+    if roi.get('mask_encoding')!='uint8_row_major' or not roi.get('mask_u8'):return None
+    m=np.frombuffer(base64.b64decode(roi['mask_u8'],validate=True),dtype='uint8').reshape(r['shape'])
+    if (m>1).any() or int(m.sum())!=roi['cells']:raise ValueError('Máscara ROI incompatible')
+    return m.astype(bool)
+def study_boundary(r):
+    roi=r.get('roi')
+    return geom_transform(project,shape(roi['geometry'])) if roi else Polygon([tuple(project(*p)) for p in r['corners']])
 def wet_geometry(r):
     h=peak_depth(r);rows,cols=h.shape
     # Mesh corner coordinates are exact in normalized Mercator; affine approximation for cell footprint only.
@@ -36,9 +47,11 @@ def wet_geometry(r):
     p=coords[0,0];x=(coords[0,-1]-p)/cols;y=(coords[-1,0]-p)/rows
     aff=Affine(x[0],y[0],p[0],x[1],y[1],p[1])
     mask=h>=50
+    selected=roi_mask(r)
+    if selected is not None:mask&=selected
     if not mask.any():return Polygon()
     # Small local areas only; use georeferenced raster polygons, no centroid-only test.
-    return unary_union([shape(g) for g,v in shapes(mask.astype('uint8'),mask=mask,transform=aff)])
+    return unary_union([shape(g) for g,v in shapes(mask.astype('uint8'),mask=mask,transform=aff)]).intersection(study_boundary(r))
 def category(tags):
     amen=tags.get('amenity','')
     if amen in ('hospital','clinic','doctors','health_centre'):return 'salud'
@@ -48,7 +61,7 @@ def category(tags):
     return None
 def count_exposure(r,elements):
     wet=wet_geometry(r);counts={k:{'mapped':0,'exposed':0} for k in ('edificaciones','vias','salud','educacion')};named=[];seen=set()
-    boundary=Polygon([tuple(project(*p)) for p in r['corners']])
+    boundary=study_boundary(r)
     for e in elements:
         k=category(e.get('tags',{}));ident=(e.get('type'),e.get('id'))
         if not k or ident in seen or e.get('type') not in ('node','way'):continue
@@ -61,8 +74,10 @@ def count_exposure(r,elements):
                 g=Polygon(xy) if len(xy)>=4 and xy[0]==xy[-1] and k!='vias' else LineString(xy)
                 if not g.is_valid:g=make_valid(g)
             if g.is_empty:continue
-            # Only count features intersecting the study window; OSM way geometries may extend beyond it.
+            # Restrict the infrastructure and wet intersection to the actual evaluated perimeter.
             if not boundary.intersects(g):continue
+            g=g.intersection(boundary)
+            if g.is_empty:continue
             counts[k]['mapped']+=1
             if not wet.is_empty and wet.intersects(g):
                 counts[k]['exposed']+=1
@@ -95,9 +110,12 @@ def osm_inventory(bounds,bucket):
 def exposure(j:str):
     r=completed(j)
     if r.get('scope')=='admin' or r.get('area_km2',999)>20.25:raise HTTPException(422,'Seleccione un sector local de hasta 20,25 km² para inventariar infraestructura.')
-    c=np.asarray(r['corners']);bounds=(round(float(c[:,0].min()),5),round(float(c[:,1].min()),5),round(float(c[:,0].max()),5),round(float(c[:,1].max()),5))
+    if r.get('roi'):
+        bounds=tuple(round(float(v),5) for v in shape(r['roi']['geometry']).bounds)
+    else:
+        c=np.asarray(r['corners']);bounds=(round(float(c[:,0].min()),5),round(float(c[:,1].min()),5),round(float(c[:,0].max()),5),round(float(c[:,1].max()),5))
     els,stamp=osm_inventory(bounds,int(time.time()//3600));counts,named=count_exposure(r,els)
-    ans={'status':'mapped_inventory','counts':counts,'named':named,'source':'© OpenStreetMap contributors / Overpass API (Private.coffee)','as_of':stamp,'threshold_m':.05,'warning':'Intersección con la máxima extensión horaria calculada ≥5 cm. Vías contadas por segmento OSM; edificios por geometría de vía, centros por elemento mapeado. Relaciones complejas y objetos no cartografiados pueden faltar; no es censo ni daño confirmado.'}
+    ans={'status':'mapped_inventory','counts':counts,'named':named,'source':'© OpenStreetMap contributors / Overpass API (Private.coffee)','as_of':stamp,'threshold_m':.05,'scope':'selected_polygon' if r.get('roi') else 'hydraulic_domain','warning':('Perímetro seleccionado. ' if r.get('roi') else 'Dominio hidráulico completo. ')+'Intersección con la máxima extensión horaria calculada ≥5 cm. Vías contadas por segmento OSM; edificios por geometría de vía, centros por elemento mapeado. Relaciones complejas y objetos no cartografiados pueden faltar; no es censo ni daño confirmado.'}
     if len(EXPOSURE)>=6:EXPOSURE.pop(next(iter(EXPOSURE)))
     EXPOSURE[j]=ans;return ans
 GIBS='https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi'
@@ -132,6 +150,17 @@ def satellite(bucket):
     except (requests.RequestException,ValueError,ET.ParseError,OSError) as exc:raise HTTPException(503,'NASA GIBS no entregó una imagen reciente verificable.') from exc
 @router.get('/satellite')
 def satellite_now():return satellite(int(time.time()//900))
+def comparison_metrics(r):
+    ai=r.get('ai') or {}
+    if ai.get('status')!='experimental_shadow':return None
+    try:
+        a=np.frombuffer(base64.b64decode(ai['final_ai_frame'],validate=True),dtype='<u2').astype(np.float64)
+        b=np.frombuffer(base64.b64decode(ai['final_reference_frame'],validate=True),dtype='<u2').astype(np.float64)
+        if a.size!=576 or a.shape!=b.shape:return None
+        p=a>=50;o=b>=50;tp=int((p&o).sum());fp=int((p&~o).sum());fn=int((~p&o).sum());tn=int((~p&~o).sum())
+        d=lambda x,y:x/y if y else None
+        return {'n':int(a.size),'tp':tp,'fp':fp,'fn':fn,'tn':tn,'precision':d(tp,tp+fp),'recall':d(tp,tp+fn),'f1':d(2*tp,2*tp+fp+fn),'accuracy':d(tp+tn,a.size),'iou':d(tp,tp+fp+fn),'mae_mm':float(np.abs(a-b).mean()),'rmse_mm':float(np.sqrt(np.square(a-b).mean()))}
+    except (ValueError,KeyError,TypeError):return None
 def pdf_bytes(r,inventory=None):
     out=io.BytesIO();styles=getSampleStyleSheet();story=[]
     def p(s,style='BodyText'):story.append(Paragraph(escape(str(s)),styles[style]));story.append(Spacer(1,6))
@@ -140,7 +169,7 @@ def pdf_bytes(r,inventory=None):
     p('DRAINLAB 3D | Informe de ingeniería preventiva','Title')
     p(f"{r.get('name','Área de estudio')} · {r.get('area_km2','—')} km² · malla {r['shape'][0]} × {r['shape'][1]}, {r['cell_m']} m · inicio UTC {r.get('start_utc')}")
     p('Resultados calculados, no profundidades observadas. Decisión profesional requerida.')
-    p('Resultados al final del horizonte','Heading2')
+    p('Resultados del dominio hidráulico completo al final del horizonte','Heading2')
     def row(name,m):return [name,f"{m['maximum_m']:.3f}",f"{m['critical_km2']:.4f}",f"{m['wet_km2']:.4f}",f"{m['volume_m3']:.0f}"]
     opts=(r.get('comparison') or {}).get('alternatives',[])
     table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',r['metrics'][-1])]+[row(a['title'],a['metrics'][-1]) for a in opts],[155,65,85,85,80])
@@ -149,8 +178,11 @@ def pdf_bytes(r,inventory=None):
         table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',roi['metrics'][-1])]+[row(a['title'],roi['alternatives'][a['id']][-1]) for a in opts],[155,65,85,85,80]);p(roi['warning'])
     p('Mapa de máxima profundidad calculada','Heading2')
     h=peak_depth(r);rgb=np.full((*h.shape,3),[237,241,246],dtype=np.uint8);rgb[h>=50]=[121,194,235];rgb[h>=300]=[30,113,185];rgb[h>=1000]=[15,47,112]
-    im=Image.fromarray(rgb).resize((450,450),Image.Resampling.NEAREST);img=io.BytesIO();im.save(img,format='PNG');img.seek(0)
-    story.append(PDFImage(img,width=235,height=235));p('Gris: <5 cm · celeste: 5–30 cm · azul: 30–100 cm · oscuro: ≥1 m. Norte arriba aproximado; mapa de malla, sin base cartográfica.')
+    selected=roi_mask(r)
+    if selected is not None:rgb[~selected]=[255,255,255]
+    im=Image.fromarray(rgb);img=io.BytesIO();im.save(img,format='PNG');img.seek(0)
+    rows,cols=h.shape;scale=235/max(rows,cols)
+    story.append(PDFImage(img,width=cols*scale,height=rows*scale));p('Gris: <5 cm · celeste: 5–30 cm · azul: 30–100 cm · oscuro: ≥1 m. Blanco: fuera del perímetro cuando existe máscara. Norte arriba aproximado; mapa de malla, sin base cartográfica.')
     p('Alternativas y decisión','Heading2')
     for a in opts:p(a['title']+': '+a['assumption'])
     if inventory:
@@ -159,6 +191,19 @@ def pdf_bytes(r,inventory=None):
     else:p('Inventario de infraestructura: no consultado o no disponible.')
     p('Evidencia y alcance','Heading2');p('Terreno: '+str(r.get('source'))+' · meteorología: '+str(r.get('weather',{}).get('provider')))
     p('CNN-GRU: precisión 98,16%, F1 98,25%, exactitud 99,42% en 12 escenarios sintéticos sobre terreno real frente a SWE. Estado en este análisis: '+str(r.get('ai',{}).get('status'))+'. No es exactitud empírica del pronóstico.')
+    a=comparison_metrics(r)
+    def pct(v):return 'No definida' if v is None else f'{100*v:.2f}%'
+    if a:
+        p('Comparación neuronal de este caso · ventana física cerrada, 576 celdas, umbral 5 cm, primeras 6 h','Heading2')
+        table([['Métrica','Valor']]+[[k,pct(a[k])] for k in ('precision','recall','f1','accuracy','iou')]+[['MAE',f"{a['mae_mm']:.2f} mm"],['RMSE',f"{a['rmse_mm']:.2f} mm"]],[250,220]);p(f"VP {a['tp']} · FP {a['fp']} · FN {a['fn']} · VN {a['tn']}. No es validación empírica ni se restringe al perímetro.")
+    else:p('Sin comparación neuronal compatible para este caso.')
+    b=r.get('backtest')
+    if b:
+        p('Validación retrospectiva del dominio','Heading2');p('Corrida: '+str((r.get('weather') or {}).get('model_run_utc'))+' · inicio: '+str(r.get('start_utc')))
+        if b.get('status')=='compared':
+            p(f"Observación {b.get('observed_at_utc')} · {b.get('n')} celdas válidas · VP {b.get('tp')} · FP {b.get('fp')} · FN {b.get('fn')} · VN {b.get('tn')}")
+            table([['Métrica','Valor']]+[[k,pct(b.get(k))] for k in ('precision','recall','f1','accuracy','iou')],[250,220]);p(b.get('warning',''))
+        else:p(b.get('reason','Sin máscara independiente coincidente.'))
     p('Error relativo de balance: '+str(r.get('mass_relative_error'))+'. '+str(r.get('warning')))
     SimpleDocTemplate(out,pagesize=A4,rightMargin=42,leftMargin=42,topMargin=42,bottomMargin=42,title='DRAINLAB 3D - Informe técnico').build(story)
     return out.getvalue()

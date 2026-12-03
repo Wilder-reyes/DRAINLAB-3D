@@ -1,6 +1,5 @@
 """User-selected geographic footprint, independently of hydraulic domain."""
 import base64, time, math
-from functools import lru_cache
 from threading import Lock
 import numpy as np
 import requests
@@ -52,10 +51,10 @@ def attach_roi(r,g,tr,dx):
     mask=rasterize([(mapping(p),1)],out_shape=(rows,cols),transform=tr,fill=0,dtype='uint8',all_touched=False).astype(bool)
     cells=int(mask.sum())
     if cells==0:raise ValueError('El perímetro no contiene centros de celdas; amplíe la zona')
-    r['roi']={'geometry':g,'source':'Perímetro seleccionado por el usuario','vector_area_km2':float(p.area/1e6),'raster_area_km2':float(cells*dx*dx/1e6),'cells':cells,'cell_m':dx,'metrics':polygon_metrics(r['frames'],mask,dx),'alternatives':{a['id']:polygon_metrics(a['frames'],mask,dx) for a in (r.get('comparison') or {}).get('alternatives',[])},'warning':'Indicadores de las celdas cuyo centro cae dentro del perímetro. Flujo, conservación de masa, CNN-GRU y validación previa mantienen el dominio hidráulico completo. No es precisión predial.'}
+    r['roi']={'geometry':g,'source':'Perímetro seleccionado por el usuario','vector_area_km2':float(p.area/1e6),'raster_area_km2':float(cells*dx*dx/1e6),'cells':cells,'cell_m':dx,'mask_encoding':'uint8_row_major','mask_u8':base64.b64encode(mask.astype('uint8').tobytes()).decode(),'metrics':polygon_metrics(r['frames'],mask,dx),'alternatives':{a['id']:polygon_metrics(a['frames'],mask,dx) for a in (r.get('comparison') or {}).get('alternatives',[])},'warning':'Indicadores de las celdas cuyo centro cae dentro del perímetro. Flujo, conservación de masa, CNN-GRU y validación previa mantienen el dominio hidráulico completo. No es precisión predial.'}
     return r
 
-_LOCK=Lock();_LAST=0.
+_LOCK=Lock();_LAST=0.;_BOUNDARY_CACHE={}
 def element_coords(e):
     return [[v['lon'],v['lat']] for v in e.get('geometry',[])]
 def boundary_from_elements(elements,lon,lat,stamp=None):
@@ -108,9 +107,10 @@ def boundary_from_elements(elements,lon,lat,stamp=None):
                     return {'geometry':mapping(g),'name':'Manzana delimitada por vías','source':'© OpenStreetMap contributors / Overpass; polígono derivado de vías cerradas, no límite catastral','as_of':stamp,'method':'closed_road_block'}
         except (ValueError,TypeError):pass
     return None
-@lru_cache(maxsize=24)
 def mapped_boundary(lon,lat,bucket):
     global _LAST
+    key=(lon,lat,bucket)
+    if key in _BOUNDARY_CACHE:return _BOUNDARY_CACHE[key]
     if not _LOCK.acquire(False):return None
     try:
         if time.monotonic()-_LAST<3:return None
@@ -122,7 +122,12 @@ def mapped_boundary(lon,lat,bucket):
             if not res.ok or len(res.content)>4000000:return None
             doc=res.json()
             if doc.get('remark') or len(doc.get('elements',[]))>=3000:return None
-            return boundary_from_elements(doc.get('elements',[]),lon,lat,doc.get('osm3s',{}).get('timestamp_osm_base'))
+            boundary=boundary_from_elements(doc.get('elements',[]),lon,lat,doc.get('osm3s',{}).get('timestamp_osm_base'))
+            # Do not cache unavailable/partial public responses as geographic absence.
+            if boundary is not None:
+                if len(_BOUNDARY_CACHE)>=24:_BOUNDARY_CACHE.pop(next(iter(_BOUNDARY_CACHE)))
+                _BOUNDARY_CACHE[key]=boundary
+            return boundary
         except (requests.RequestException,ValueError,KeyError,TypeError):return None
     finally:_LOCK.release()
 
