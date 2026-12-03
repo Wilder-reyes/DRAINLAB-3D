@@ -141,7 +141,8 @@ def weather(points,start,hours,mode):
     return weather_cached(tuple(points),start,hours,24,mode,int(time.time()//300) if mode=='forecast' else int(time.time()//86400))
 def next_hour():return now().replace(minute=0,second=0,microsecond=0)+timedelta(hours=1)
 @router.get('/weather')
-def current_weather(lon:float=Query(-80.632,ge=-82,le=-78),lat:float=Query(-5.194,ge=-7,le=-3),hours:Literal[6,12,24]=6):
+def current_weather(lon:float=Query(-80.632,ge=-82,le=-78),lat:float=Query(-5.194,ge=-7,le=-3),hours:int=Query(6,ge=6,le=24)):
+    if hours not in (6,12,24):raise HTTPException(422,'Horizonte 6, 12 o 24 h')
     p=rounded_point(lon,lat);start=next_hour()
     _,_,meta=weather((p,),start,hours,'forecast')
     return dict(meta,start_utc=iso(start),end_utc=iso(start+timedelta(hours=hours)),timezone='America/Lima')
