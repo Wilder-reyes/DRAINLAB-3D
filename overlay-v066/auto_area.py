@@ -5,6 +5,7 @@ from rasterio.transform import from_origin
 from rasterio.warp import transform,transform_bounds,reproject,Resampling
 from rasterio.windows import Window
 from fastapi import APIRouter,HTTPException,Query
+from pydantic import BaseModel,ConfigDict,Field as PField
 from datetime import date
 from territory_api import boundaries,feature,adaptive,tile_window,tile,WORLD
 from data_pipeline import DEM
@@ -58,6 +59,20 @@ def admin_selection(ubigeo:str=Query(...,pattern=r'^20(\d{2}){0,2}$')):
     g,name=feature(ubigeo);r,c,tr,crs,dx=adaptive(g)
     # preview uses administrative geometry, not buffered rectangle; area computed after rasterization
     return dict(kind='administrative_area',name=name,ubigeo=ubigeo,geometry=g,corners=rect(tr,r,c,crs),shape=[r,c],cell_m=dx,area_km2=None,source='INDECI GeoSINPAD, límites referenciales',warning='El cálculo utiliza un rectángulo con margen y reporta resultados dentro de la circunscripción. Área rasterizada disponible al terminar.')
+class CatalogSelection(BaseModel):
+    model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
+    lon:float=PField(ge=-81.4,le=-79.15)
+    lat:float=PField(ge=-6.45,le=-4)
+    width_m:int=3000
+    roi_geometry:dict
+@router.post('/selection/catalog')
+def catalog_selection(s:CatalogSelection):
+    from roi import rasterize_roi
+    try:
+        sel=resolve(s.lon,s.lat,width=s.width_m);tr,n,dx,_=plan_grid(s.lon,s.lat,s.width_m)
+        mask,p=rasterize_roi(s.roi_geometry,tr,(n,n),dx)
+        return dict(sel,roi_cells=int(mask.sum()),roi_area_km2=float(p.area/1e6),roi_raster_km2=float(mask.sum()*dx*dx/1e6),catalog_status='rasterizable')
+    except ValueError as e:raise HTTPException(422,str(e)) from e
 @router.get('/selection/boundary')
 def mapped_selection(lon:float=Query(...,ge=-81.4,le=-79.15),lat:float=Query(...,ge=-6.45,le=-4),width_m:int=Query(3000)):
     from roi import boundary_in_domain

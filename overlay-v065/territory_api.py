@@ -1,5 +1,6 @@
 """Peruvian administrative polygons, adaptive terrain grid and area-screening simulations."""
-import math,re,json,time
+import math,re,json,time,hashlib
+from pathlib import Path
 from functools import lru_cache
 from threading import Lock
 from concurrent.futures import ThreadPoolExecutor
@@ -35,11 +36,23 @@ def check(code,empty=False):
     if empty and code=='':return
     if len(code) not in LAYERS or not re.fullmatch('[0-9]+',code):raise HTTPException(422,'UBIGEO inválido')
 def layer(n):return {2:2,4:1,6:0}[n]
+@lru_cache(maxsize=3)
+def local_admin(n):
+    root=Path('/app/data/admin_piura');manifest=json.loads((root/'manifest.json').read_bytes());raw=(root/f'admin-{n}.geojson').read_bytes()
+    meta=manifest['files'][str(n)]
+    if hashlib.sha256(raw).hexdigest()!=meta['sha256']:raise RuntimeError('Integridad del catálogo administrativo inválida')
+    data=json.loads(raw)
+    if len(data['features'])!=meta['count']:raise RuntimeError('Catálogo administrativo incompleto')
+    data['acquired_utc']=manifest['acquired_utc'];return data
 @lru_cache(maxsize=40)
 def boundaries(n,parent='',detail=False):
     if n not in LAYERS:raise HTTPException(422,'Nivel inválido')
     check(parent,True)
     if (n==2 and parent) or (n==4 and len(parent)!=2) or (n==6 and len(parent) not in (2,4)):raise HTTPException(422,'Jerarquía inválida')
+    if parent.startswith('20'):
+        data=local_admin(n);fs=[f for f in data['features'] if f['properties']['code'].startswith(parent)]
+        if not fs:raise HTTPException(404,'Ámbito no encontrado en catálogo')
+        return dict(data,features=fs,parent=parent)
     k,name=LAYERS[n]
     where='1=1' if not parent else f"{LAYERS[len(parent)][0]}='{parent}'"
     # Province and district service fields contain parent UBIGEO; use prefix on own code for consistency.
@@ -63,6 +76,10 @@ def admin(level:int=Query(2),parent:str=Query('',max_length=4)):return boundarie
 def feature(code):
     check(code)
     n=len(code)
+    if code.startswith('20'):
+        hits=[f for f in local_admin(n)['features'] if f['properties']['code']==code]
+        if len(hits)!=1:raise HTTPException(404,'UBIGEO no encontrado en catálogo')
+        return hits[0]['geometry'],hits[0]['properties']['name']
     # Get exact requested geometry directly, not client-supplied geometry.
     k,name=LAYERS[n];p={'f':'geojson','where':f"{k}='{code}'",'outFields':k+',NOMBDEP'+(',NOMBPROV' if n>=4 else '')+(',NOMBDIST' if n==6 else ''),'outSR':4326,'returnGeometry':'true','geometryPrecision':6}
     try:j=json.loads(get(BASE+'/'+str(layer(n))+'/query',p));fs=j['features']
