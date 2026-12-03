@@ -55,3 +55,14 @@ v=replace(v,'{supported?<Map ref={map}','{supported?<MapBoundary fallback={<div 
 v=replace(v,'</Map>:<div','</Map></MapBoundary>:<div');
 write(file,v);
 console.log('PASS removed legacy API bridge and isolated map rendering failures');
+
+let mobile=read(file);
+mobile=replace(mobile,'className="relative min-h-[320px] flex-1 overflow-hidden','className="agent-map-frame relative min-h-[320px] flex-1 overflow-hidden');
+mobile=replace(mobile,'className="glass absolute left-3 top-3 max-w-[calc(100%-70px)] rounded-card p-3"','className="agent-map-info glass absolute left-3 top-3 max-w-[calc(100%-70px)] rounded-card p-3"');
+mobile=replace(mobile,'className="glass absolute bottom-8 left-3 rounded-card p-3 text-xs"','className="agent-map-legend glass absolute bottom-8 left-3 rounded-card p-3 text-xs"');
+mobile=replace(mobile,'<strong>Profundidad calculada · m</strong>{ESCALA.slice(1).map','<details className="agent-legend-scale"><summary className="cursor-pointer font-semibold">Profundidad calculada · m</summary>{ESCALA.slice(1).map');
+mobile=replace(mobile,'{x.rango}</div>)}<label className="mt-2','{x.rango}</div>)}</details><label className="mt-2');
+mobile=replace(mobile,'LLM configurado · métricas verificadas en servidor','LLM configurado · solo envía preguntas no confidenciales; métricas verificadas en servidor');
+write(file,mobile);
+fs.appendFileSync('src/theme/tokens.css','\n@media(max-width:800px){.agent-map-frame{min-height:440px!important}.agent-map-info{padding:8px;max-width:calc(100% - 65px)}.agent-map-legend{padding:8px;bottom:48px;max-width:calc(100% - 72px)}.agent-map-legend p{font-size:10px}.agent-map-legend .agent-legend-scale[open]{max-height:120px;overflow:auto}.agent-workspace > section{min-height:610px!important}.agent-workspace [aria-label="Indicadores del escenario"] .num{font-size:1rem;overflow-wrap:anywhere}}\n');
+console.log('PASS mobile overlay corrections from screenshot review');
