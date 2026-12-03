@@ -56,7 +56,7 @@ export default function VistaAgente(){
  const roiOverride=useRef(false);
  const [roi,setRoi]=useState<RoiGeometry|null>(null),[roiName,setRoiName]=useState(""),[drawing,setDrawing]=useState(false),[vertices,setVertices]=useState<[number,number][]>([]),[boundaryNote,setBoundaryNote]=useState(""),[boundaryBusy,setBoundaryBusy]=useState(false);
  const mapFrame=useRef<HTMLDivElement>(null),[expandedMap,setExpandedMap]=useState(false),[retroEnabled,setRetroEnabled]=useState(false),[issueLocal,setIssueLocal]=useState(""),[selectNew,setSelectNew]=useState(false),[inspected,setInspected]=useState<{lon:number;lat:number;building:{height:number;source:string}|null}|null>(null);
- const map=useRef<MapRef>(null),job=useRef<AbortController|null>(null),meshRef=useRef<ReturnType<typeof waterLayer>|null>(null);
+ const map=useRef<MapRef|null>(null),job=useRef<AbortController|null>(null),meshRef=useRef<ReturnType<typeof waterLayer>|null>(null);
  const [mapReady,setMapReady]=useState(false),[water3d,setWater3d]=useState(true),[risk,setRisk]=useState(false),[meshNote,setMeshNote]=useState('');
  const attachMap=useCallback((instance:MapRef|null)=>{map.current=instance;setMapReady(!!instance);},[]);
  const [supported]=useState(()=>{try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return false;g.getExtension('WEBGL_lose_context')?.loseContext();return true;}catch{return false;}}),[coordLon,setCoordLon]=useState(''),[coordLat,setCoordLat]=useState('');
