@@ -1,6 +1,6 @@
 import type {Field,Metrics} from './agent-client';
-import {mercator} from './map-inspection';
-import {ringContains} from './geographic-selection';
+import {mercator} from './map-inspection.ts';
+import {ringContains} from './geographic-selection.ts';
 export type MaskResult={mask:Uint8Array|null;count:number;status:'full'|'exact'|'derived_match'|'derived_mismatch'};
 export function scopeMask(field:Field):MaskResult{
   const [rows,cols]=field.shape,n=rows*cols,roi=field.roi;
@@ -47,6 +47,6 @@ export function decision(field:Field){
   if(b.peakDepth<.3)return 'No se detectaron profundidades de 30 cm o más en el área evaluada. Esto no descarta inundaciones reales ni acumulaciones inferiores al umbral.';
   const alternatives=(field.comparison?.alternatives??[]).map(a=>({a,summary:finalSummary(field,a.id)}));
   const best=alternatives.sort((a,b)=>a.summary.peakCritical-b.summary.peakCritical||a.summary.peakDepth-b.summary.peakDepth)[0];
-  if(best&&best.summary.peakCritical<b.peakCritical)return 'Priorizar el estudio de '+best.a.title.toLowerCase()+': reduce la extensión crítica máxima del perímetro bajo los supuestos ensayados. Requiere evaluación de factibilidad.';
+  if(best&&best.summary.peakCritical<b.peakCritical)return 'Priorizar el estudio de '+best.a.title.toLowerCase()+': reduce la extensión crítica máxima del área evaluada bajo los supuestos ensayados. Requiere evaluación de factibilidad.';
   return 'Inspeccionar los puntos de acumulación y revisar capacidad de evacuación. No se demuestra una reducción de la extensión crítica máxima con las alternativas disponibles.';
 }

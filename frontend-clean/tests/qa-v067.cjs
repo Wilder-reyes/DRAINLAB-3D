@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 (async()=>{
-const {issueInstant,buildingHeight,inspectDepth}=await import('./src/lib/map-inspection.ts');
+const {issueInstant,buildingHeight,inspectDepth}=await import('../src/lib/map-inspection.ts');
 assert.equal(issueInstant('2026-11-29T00:00'),'2026-11-29T05:00:00.000Z');
 assert.equal(issueInstant('2026-11-29T00:30'),null);
 assert.equal(issueInstant('2026-02-30T00:00'),null);

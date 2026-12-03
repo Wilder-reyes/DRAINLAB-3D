@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test": "node tests/qa-v067.cjs && node tests/qa-priority.cjs && node tests/qa-native.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.2",

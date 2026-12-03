@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-(async()=>{const {priorityClass,waterClass,peakMillimeters}=await import('./src/lib/priority-layer.ts');
+(async()=>{const {priorityClass,waterClass,peakMillimeters}=await import('../src/lib/priority-layer.ts');
 assert.deepEqual([0,99,100,299,300,499,500,65535].map(priorityClass),[0,0,1,1,2,2,3,3]);
 assert.deepEqual([0,.05,.15,.3,.5].map(waterClass),[0,1,2,3,4]);
 const encode=a=>{const b=Buffer.alloc(a.length*2);a.forEach((x,i)=>b.writeUInt16LE(x,i*2));return b.toString('base64')};

@@ -32,7 +32,7 @@ try{
  assert(rings[0].length>5,'District must be actual mapped geography, not box');
  console.log('LIVE_DISTRICT '+JSON.stringify({code:sel.district.code,name:district.name,vertices:rings.reduce((a,r)=>a+r.length,0),source:district.source}));
  await p.goto(url,{waitUntil:'domcontentloaded'});await p.locator('.agent-map-stage').waitFor({state:'visible'});
- await p.getByText('Coordenadas (opcional)',{exact:true}).click();
+ if(!await p.getByLabel('Latitud',{exact:true}).isVisible()) await p.getByText('Coordenadas (opcional)',{exact:true}).click();
  await p.getByLabel('Latitud',{exact:true}).fill('-5,17858');
  await p.getByLabel('Longitud',{exact:true}).fill('-80,64123');
  await p.getByRole('button',{name:'Delimitar área',exact:true}).click();
