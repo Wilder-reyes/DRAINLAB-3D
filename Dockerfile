@@ -18,11 +18,13 @@ COPY overlay-v061/urban_api.py /app/urban_api.py
 COPY overlay-v057/qa_urban.py /app/qa_urban.py
 COPY overlay-v061/interventions.py /app/interventions.py
 COPY overlay-v061/qa_interventions.py /app/qa_interventions.py
-COPY overlay-v062/agent_jobs.py /app/agent_jobs.py
+COPY overlay-v063/agent_jobs.py /app/agent_jobs.py
 COPY overlay-v062/qa_agent_jobs.py /app/qa_agent_jobs.py
+COPY overlay-v063/auto_area.py /app/auto_area.py
+COPY overlay-v063/qa_auto_area.py /app/qa_auto_area.py
 ENV DRAINLAB_MET_NO_ENABLED=1
 COPY overlay-v055/qa_forecast.py /app/qa_forecast.py
 COPY overlay-v055/imerg_*.json /app/data/imerg_hourly/
-RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\nfrom urban_api import router as urban_router\napp.include_router(urban_router)\nfrom agent_jobs import router as jobs_router\napp.include_router(jobs_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.6.2'/" /app/serve.py
-RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py
+RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_router(forecast_router)\nfrom territory_api import router as territory_router\napp.include_router(territory_router)\nfrom urban_api import router as urban_router\napp.include_router(urban_router)\nfrom agent_jobs import router as jobs_router\napp.include_router(jobs_router)\nfrom auto_area import router as area_select_router\napp.include_router(area_select_router)\n' >> /app/serve.py && sed -i "s/version='0.5.4'/version='0.6.3'/" /app/serve.py
+RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
