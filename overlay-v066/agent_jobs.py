@@ -2,7 +2,7 @@
 import os,time,secrets,json,re,logging
 from threading import Lock,Thread
 from typing import Literal
-from datetime import date
+from datetime import date,datetime
 from fastapi import APIRouter,HTTPException
 from fastapi.responses import JSONResponse,Response
 from pydantic import BaseModel,ConfigDict,Field,model_validator
@@ -25,6 +25,7 @@ class JobInput(BaseModel):
     lat:float|None=Field(default=None,ge=-6.45,le=-4)
     ubigeo:str|None=Field(default=None,pattern=r'^20(\d{2}){0,2}$')
     day:date|None=None
+    issued_at:datetime|None=None
     @model_validator(mode='after')
     def contract(self):
         if self.scope=='admin':
@@ -32,6 +33,10 @@ class JobInput(BaseModel):
         elif self.lon is None or self.lat is None or self.ubigeo is not None:raise ValueError('Seleccione un área de estudio automática')
         if self.mode=='history' and (self.day is None or self.day>=date.today()):raise ValueError('Fecha histórica anterior a hoy requerida')
         if self.mode=='forecast' and self.day is not None:raise ValueError('Fecha solo en histórico')
+        if self.issued_at is not None:
+            from retro import normalize_issue
+            if self.mode!='forecast' or self.scope!='auto':raise ValueError('Pronóstico retrospectivo disponible en áreas automáticas locales')
+            self.issued_at=normalize_issue(self.issued_at,self.hours)
         if self.scope=='urban' and not(-80.70<=self.lon<=-80.59 and -5.24<=self.lat<=-5.14):raise ValueError('Fuera del DEM urbano archivado')
         return self
 def calculate(s):
@@ -72,7 +77,7 @@ def nocache(data,status=200):
     return JSONResponse(data,status_code=status,headers={'Cache-Control':'no-store'})
 @router.post('/jobs',status_code=202)
 def submit(s:JobInput):
-    key=s.model_dump_json()+(':'+str(int(time.time()//300)) if s.mode=='forecast' else '')
+    key=s.model_dump_json()+(':'+str(int(time.time()//300)) if s.mode=='forecast' and s.issued_at is None else '')
     with LOCK:
         cleanup()
         for k,v in JOBS.items():

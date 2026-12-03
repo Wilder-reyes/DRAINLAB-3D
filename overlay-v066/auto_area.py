@@ -76,17 +76,23 @@ def auto_calculate(s):
     tr,n,dx,origin=plan_grid(s.lon,s.lat,width)
     if origin=='archived_dem':
         # Preserve original numerical results and frozen AI; no altered storm data.
-        mode='forecast' if s.mode=='forecast' else 'imerg'
-        r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,compare=True,design=design))
+        mode='retro' if getattr(s,'issued_at',None) else 'forecast' if s.mode=='forecast' else 'imerg'
+        r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,issued_at=getattr(s,'issued_at',None),compare=True,design=design))
         if not np.allclose(r['corners'],sel['corners'],rtol=0,atol=1e-9):raise RuntimeError('Selección y malla no coinciden')
     else:
         z=remote_dem(tr,n,dx);p=(round(s.lon,4),round(s.lat,4));pts=(p,)
-        start=next_hour() if s.mode=='forecast' else local_start(s.day)
-        raw,soil,w=weather(pts,start,s.hours,'forecast' if s.mode=='forecast' else 'reanalysis');prior=int(w.get('antecedent_hours',24))
+        start=getattr(s,'issued_at',None) or (next_hour() if s.mode=='forecast' else local_start(s.day))
+        if getattr(s,'issued_at',None):
+            from retro import archived_weather
+            raw,soil,w=archived_weather(pts,start,s.hours)
+        else:raw,soil,w=weather(pts,start,s.hours,'forecast' if s.mode=='forecast' else 'reanalysis')
+        prior=int(w.get('antecedent_hours',24))
         grid=point_grid(z,tr,CRS,pts);cap={}
         frames,metrics,mass,_,_=physical(z,dx,raw,soil,grid,s.hours,prior=prior,capture=cap)
         comparison=compare(z,dx,grid,cap,frames,metrics,design=design)
         from rain_evidence import rainfall
         r=dict(rainfall=rainfall(raw,grid,prior),shape=[n,n],cell_m=dx,area_km2=sel['area_km2'],corners=sel['corners'],frames=frames,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,terrain_mesh=mesh_payload(z,tr,CRS),comparison=comparison,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction',scope='automatic_area',start_utc=iso(start),source=sel['source'],ai={'status':'out_of_domain','reason':'CNN-GRU validada numéricamente solo en DEM metropolitano 30 m; no aplicada a esta malla de 60 m'},encoding='uint16_le_mm',warning='Cribado pluvial, sin caudal fluvial acoplado ni red de drenaje medida. DEM remuestreado a 60 m, no resolución predial. Antecedentes disponibles: '+str(prior)+' h. Profundidad calculada, no observada.')
+    if getattr(s,'issued_at',None) and origin!='archived_dem':
+        r['kind']='retrospective_forecast';r['backtest']={'status':'no_matching_observation','reason':'Máscaras independientes archivadas solo para la malla DEM metropolitana'}
     r['selection']=sel;r['name']=sel['name']
     return r
