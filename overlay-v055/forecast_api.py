@@ -1,7 +1,7 @@
 """DRAINLAB v0.55. Time-stamped weather forcing, NASA history, bounded local CNN-GRU.
 Research-only pluvial forecasts. The archived satellite observations are not depths.
 """
-import base64,hashlib,json,zlib,math,time
+import base64,hashlib,json,zlib,math,time,os
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from threading import Lock
@@ -25,7 +25,7 @@ UTC=timezone.utc;PERU=timezone(timedelta(hours=-5))
 LON=np.array([-80.75,-80.65,-80.55]);LAT=np.array([-5.25,-5.15])
 POINTS=tuple((float(x),float(y)) for x in LON for y in LAT)
 CACHE=Path(__file__).parent/'data'/'imerg_hourly'
-GATE=Lock();QUOTA_LOCK=Lock();calls=deque()
+GATE=Lock();QUOTA_LOCK=Lock();calls=deque();BACKOFF={};MET_CACHE={};MET_LOCK=Lock()
 FORECAST='https://api.open-meteo.com/v1/forecast'
 ARCHIVE='https://archive-api.open-meteo.com/v1/archive'
 ATTRIBUTION='Weather data by Open-Meteo (https://open-meteo.com/); numerical weather models or reanalysis, not station readings.'
@@ -83,9 +83,11 @@ def quota():
         if len(calls)>=20:raise HTTPException(429,'Límite de consultas meteorológicas; reintente.')
         calls.append(t)
 def request_weather(url,params):
+    if time.monotonic()<BACKOFF.get(url,0):raise HTTPException(503,'Fuente temporalmente limitada; pausa de 15 minutos tras HTTP 429')
     quota()
     try:
         with requests.get(url,params=params,timeout=(5,12),stream=True,allow_redirects=False,headers={'Accept':'application/json','User-Agent':'DRAINLAB-Research/0.55'}) as r:
+            if r.status_code==429:BACKOFF[url]=time.monotonic()+900
             if r.status_code!=200:raise HTTPException(503,f'Fuente meteorológica no disponible (HTTP {r.status_code}); no se sustituyen datos.')
             chunks=[];size=0
             for chunk in r.iter_content(16384):
@@ -137,14 +139,92 @@ def weather_cached(points,start,hours,prior,mode,cache_epoch):
     data=request_weather(url,params);retrieved=now()
     rain,soil,stations=parse_weather(data,points,start,hours,prior,mode,retrieved)
     return rain,soil,{'kind':'numerical_weather_forecast' if mode=='forecast' else 'historical_weather_reanalysis','provider':'Open-Meteo','source_url':url,'retrieved_at_utc':iso(retrieved),'attribution':ATTRIBUTION,'locations':stations,'hour_start_utc':[iso(start+timedelta(hours=i)) for i in range(hours)],'warning':'Current weather is a numerical estimate, not a live gauge. Temperature/humidity are displayed for context; soil moisture informs an uncalibrated bucket proxy. Precipitation drives the hydraulic calculation.'}
+MET_URL='https://api.met.no/weatherapi/locationforecast/2.0/compact'
+METAR_URL='https://aviationweather.gov/api/data/metar'
+def parse_met(data,point,start,hours,retrieved):
+    p=data['properties'];meta=p['meta'];units=meta['units']
+    if units.get('precipitation_amount')!='mm' or units.get('air_temperature')!='celsius':raise ValueError('Unidades MET incompatibles')
+    issue=datetime.fromisoformat(meta['updated_at'].replace('Z','+00:00'))
+    if issue.tzinfo is None or not -3600<=(retrieved-issue).total_seconds()<=43200:raise ValueError('Pronóstico MET desactualizado')
+    rows=p['timeseries'];idx={datetime.fromisoformat(x['time'].replace('Z','+00:00')):x['data'] for x in rows}
+    if len(idx)!=len(rows):raise ValueError('Horas MET duplicadas')
+    stamps=[start+timedelta(hours=i) for i in range(hours)]
+    if any(t not in idx for t in stamps):raise ValueError('Horizonte MET incompleto')
+    def instant(t,k):return num(idx[t].get('instant',{}).get('details',{}).get(k))
+    rain=[num(idx[t].get('next_1_hours',{}).get('details',{}).get('precipitation_amount')) for t in stamps]
+    if any(x is None or not 0<=x<=160 for x in rain):raise ValueError('Precipitación MET horaria incompleta')
+    closest=min(idx,key=lambda t:abs((t-retrieved).total_seconds()))
+    current=None
+    if abs((closest-retrieved).total_seconds())<=7200:
+        wind=instant(closest,'wind_speed')
+        current={'time_utc':iso(closest),'temperature_c':instant(closest,'air_temperature'),'humidity_pct':instant(closest,'relative_humidity'),'wind_kmh':wind*3.6 if wind is not None else None,'surface_pressure_hpa':None,'sea_level_pressure_hpa':instant(closest,'air_pressure_at_sea_level'),'precipitation_mm':None}
+    return rain,{'requested_lon':point[0],'requested_lat':point[1],'current':current,'initial_soil_m3_m3':None,'antecedent_rain_mm':None,'forecast_or_history_rain_mm':sum(rain),'hourly_rain_mm':rain,'hourly_temperature_c':[instant(t,'air_temperature') for t in stamps],'hourly_humidity_pct':[instant(t,'relative_humidity') for t in stamps],'issued_at_utc':iso(issue)}
+def met_fetch(point):
+    # Disabled until the project owner explicitly accepts the provider terms.
+    if os.getenv('DRAINLAB_MET_NO_ENABLED')!='1':raise HTTPException(503,'Alternativa MET Norway no habilitada por el responsable del proyecto.')
+    with MET_LOCK:
+        saved=MET_CACHE.get(point);t=time.monotonic()
+        if saved and t-saved[0]<10800:return saved[1],saved[2]
+        quota()
+        try:
+            with requests.get(MET_URL,params={'lat':point[1],'lon':point[0]},headers={'User-Agent':'DRAINLAB-Research/0.55.1 https://github.com/Wilder-reyes/DRAINLAB-3D','Accept':'application/json'},timeout=(4,9),stream=True,allow_redirects=False) as r:
+                r.raise_for_status();parts=[];size=0
+                for chunk in r.iter_content(16384):
+                    size+=len(chunk)
+                    if size>1500000:raise ValueError('Respuesta MET excesiva')
+                    parts.append(chunk)
+                data=json.loads(b''.join(parts))
+        except (requests.RequestException,ValueError) as e:raise HTTPException(503,'Fuente alternativa MET no disponible') from e
+        retrieved=now()
+        if len(MET_CACHE)>=128:MET_CACHE.pop(next(iter(MET_CACHE)))
+        MET_CACHE[point]=(t,data,retrieved)
+        return data,retrieved
+def met_weather(points,start,hours):
+    series=[];locations=[];retrievals=[]
+    try:
+        for p in points:
+            data,retrieved=met_fetch(p);rain,loc=parse_met(data,p,start,hours,retrieved)
+            series.append(rain);locations.append(loc);retrievals.append(retrieved)
+    except (KeyError,TypeError,ValueError) as e:raise HTTPException(503,'Datos MET no compatibles o incompletos') from e
+    return np.asarray(series,float).T,[None]*len(points),{'kind':'numerical_weather_forecast','provider':'MET Norway Locationforecast / CC BY 4.0','source_url':MET_URL,'attribution':'MET Norway, https://api.met.no/','retrieved_at_utc':iso(min(retrievals)),'locations':locations,'antecedent_hours':0,'hour_start_utc':[iso(start+timedelta(hours=i)) for i in range(hours)],'warning':'Sin humedad del suelo ni lluvia antecedente: inicio seco hipotético. Temperatura de modelo, no estación.'}
+def parse_metar(records,point,retrieved):
+    valid=[]
+    for row in records:
+        if row.get('icaoId') not in ('SPUR','SPYL'):continue
+        try:
+            t=datetime.fromtimestamp(float(row['obsTime']),UTC);lon=float(row['lon']);lat=float(row['lat'])
+            if not -300<=(retrieved-t).total_seconds()<=10800:continue
+            d=111.2*math.hypot(lat-point[1],(lon-point[0])*math.cos(math.radians(point[1])))
+            if d>80:continue
+            temp=num(row.get('temp'));dew=num(row.get('dewp'));wind=num(row.get('wspd'))
+            rh=None if temp is None or dew is None or not -80<temp<60 or not -100<dew<=temp+1 else min(100.,100.*math.exp(17.625*dew/(243.04+dew)-17.625*temp/(243.04+temp)))
+            valid.append((d,-t.timestamp(),{'station':row['icaoId'],'station_lon':lon,'station_lat':lat,'distance_km':round(d,1),'current':{'time_utc':iso(t),'temperature_c':temp,'humidity_pct':rh,'wind_kmh':wind*1.852 if wind is not None else None,'surface_pressure_hpa':None,'altimeter_hpa':num(row.get('altim')),'precipitation_mm':None},'initial_soil_m3_m3':None,'antecedent_rain_mm':None,'forecast_or_history_rain_mm':None}))
+        except (ValueError,KeyError,TypeError,OverflowError):continue
+    if not valid:raise HTTPException(503,'Sin estación METAR reciente a menos de 80 km')
+    return min(valid,key=lambda x:(x[0],x[1]))[2]
+@lru_cache(maxsize=2)
+def metar_cached(epoch):
+    records=request_weather(METAR_URL,{'ids':'SPUR,SPYL','format':'json','hours':3})
+    if not isinstance(records,list):raise HTTPException(503,'Respuesta METAR inválida')
+    return records,now()
+def observed_weather(point,forecast_error):
+    records,retrieved=metar_cached(int(time.time()//900));obs=parse_metar(records,point,retrieved)
+    return {'kind':'station_observation_only','provider':'NOAA Aviation Weather Center / METAR','source_url':METAR_URL,'retrieved_at_utc':iso(retrieved),'locations':[obs],'forecast_available':False,'forecast_error':str(forecast_error),'warning':'Observación de estación aeroportuaria; no es pronóstico de lluvia. No se permite generar inundación futura sin precipitación prevista.'}
+
 def weather(points,start,hours,mode):
-    return weather_cached(tuple(points),start,hours,24,mode,int(time.time()//300) if mode=='forecast' else int(time.time()//86400))
+    try:return weather_cached(tuple(points),start,hours,24,mode,int(time.time()//300) if mode=='forecast' else int(time.time()//86400))
+    except HTTPException as e:
+        if e.status_code==503 and mode=='forecast' and os.getenv('DRAINLAB_MET_NO_ENABLED')=='1':return met_weather(points,start,hours)
+        raise
 def next_hour():return now().replace(minute=0,second=0,microsecond=0)+timedelta(hours=1)
 @router.get('/weather')
 def current_weather(lon:float=Query(-80.632,ge=-82,le=-78),lat:float=Query(-5.194,ge=-7,le=-3),hours:int=Query(6,ge=6,le=24)):
     if hours not in (6,12,24):raise HTTPException(422,'Horizonte 6, 12 o 24 h')
     p=rounded_point(lon,lat);start=next_hour()
-    _,_,meta=weather((p,),start,hours,'forecast')
+    try:_,_,meta=weather((p,),start,hours,'forecast')
+    except HTTPException as e:
+        if e.status_code!=503:raise
+        meta=observed_weather(p,e.detail)
     return dict(meta,start_utc=iso(start),end_utc=iso(start+timedelta(hours=hours)),timezone='America/Lima')
 class Prediction(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
@@ -170,7 +250,7 @@ def physical(z,dx,raw,soil,grid,hours,prior=24):
     for j,initial in enumerate(f):
         b=bucket(raw[:,j:j+1],initial_fraction=initial,interval_h=1.)
         effective[:,j]=.5*raw[:,j]+.5*b['effective'][:,0]
-    h=np.zeros_like(z,dtype=float);frames=[];measure=[];vol_in=vol_out=0.
+    h=np.zeros_like(z,dtype=float);frames=[encode(h)] if prior==0 else [];measure=[stats(h,dx)] if prior==0 else [];vol_in=vol_out=0.
     for i,r in enumerate(effective):
         out=route(z,r[None,:],grid,runoff=1.,roughness=.04,initial_m=h,dx=dx,interval_s=3600,step_s=60 if dx==90 else 30,open_edge=True)
         h=out['end_depth_m'];vol_in+=out['runoff_input_m3'];vol_out+=out['boundary_loss_m3']
@@ -205,8 +285,9 @@ def forecast(s:Prediction):
             raw,w=archive_slice(start,s.hours,points=pts);soil=[None]*len(pts);w.update(locations=[{'requested_lon':p[0],'requested_lat':p[1],'current':None,'antecedent_rain_mm':float(raw[:24,i].sum()),'forecast_or_history_rain_mm':float(raw[24:,i].sum()),'hourly_rain_mm':raw[24:,i].tolist()} for i,p in enumerate(pts)])
         else:raw,soil,w=weather(pts,start,s.hours,s.mode)
         grid=point_grid(z,tr,crs,pts)
-        frames,measures,mass,effective,f=physical(z,dx,raw,soil,grid,s.hours)
-        ai=ai_comparison(z,raw[24:],grid,origin,s.hours) if s.scope=='local' else {'status':'not_applicable','reason':'CNN-GRU entrenada a 30 m/24x24, no se extrapola a malla 90 m'}
-        return dict(domain_meta,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction',mode=s.mode,scope=s.scope,encoding='uint16_le_mm',frames=frames,times_h=list(range(s.hours+1)),metrics=measures,mass_relative_error=mass,weather=w,initial_soil_bucket_fraction=f,soil_assumption='0.35 m³/m³ reference / 0.5 when unavailable, uncalibrated; 50% pervious area and nominal 5 mm/h infiltration, 24 h warmup',effective_rain_mm=effective,start_utc=iso(start),end_utc=iso(start+timedelta(hours=s.hours)),timezone='America/Lima',ai=ai,solver='diffusive_wave_screening_open_boundary',warning=LIMITATION+' 24 h antecedent precipitation warmup; initial state before warmup assumed dry. '+('Historical reconstruction is not an observed flood extent.' if s.mode!='forecast' else 'Conditional on meteorological forecast; no probabilistic flood skill established.'))
+        prior=int(w.get('antecedent_hours',24))
+        frames,measures,mass,effective,f=physical(z,dx,raw,soil,grid,s.hours,prior=prior)
+        ai=ai_comparison(z,raw[prior:],grid,origin,s.hours) if s.scope=='local' else {'status':'not_applicable','reason':'CNN-GRU entrenada a 30 m/24x24, no se extrapola a malla 90 m'}
+        return dict(domain_meta,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction',mode=s.mode,scope=s.scope,encoding='uint16_le_mm',frames=frames,times_h=list(range(s.hours+1)),metrics=measures,mass_relative_error=mass,weather=w,initial_soil_bucket_fraction=f,soil_assumption='0.35 m³/m³ reference / 0.5 when unavailable, uncalibrated; 50% pervious area and nominal 5 mm/h infiltration; antecedent hours: '+str(prior),effective_rain_mm=effective,start_utc=iso(start),end_utc=iso(start+timedelta(hours=s.hours)),timezone='America/Lima',ai=ai,solver='diffusive_wave_screening_open_boundary',warning=LIMITATION+(' 24 h antecedent precipitation warmup; initial state before warmup assumed dry. ' if prior else ' No antecedent precipitation or measured soil moisture; hypothetical dry initial state. ')+('Historical reconstruction is not an observed flood extent.' if s.mode!='forecast' else 'Conditional on meteorological forecast; no probabilistic flood skill established.'))
     except (ValueError,RuntimeError) as e:raise HTTPException(422,str(e)) from e
     finally:GATE.release()
