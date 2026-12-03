@@ -161,24 +161,37 @@ def parse_met(data,point,start,hours,retrieved):
         current={'time_utc':iso(closest),'temperature_c':instant(closest,'air_temperature'),'humidity_pct':instant(closest,'relative_humidity'),'wind_kmh':wind*3.6 if wind is not None else None,'surface_pressure_hpa':None,'sea_level_pressure_hpa':instant(closest,'air_pressure_at_sea_level'),'precipitation_mm':None}
     return rain,{'requested_lon':point[0],'requested_lat':point[1],'current':current,'initial_soil_m3_m3':None,'antecedent_rain_mm':None,'forecast_or_history_rain_mm':sum(rain),'hourly_rain_mm':rain,'hourly_temperature_c':[instant(t,'air_temperature') for t in stamps],'hourly_humidity_pct':[instant(t,'relative_humidity') for t in stamps],'issued_at_utc':iso(issue)}
 def met_fetch(point):
-    # Disabled until the project owner explicitly accepts the provider terms.
     if os.getenv('DRAINLAB_MET_NO_ENABLED')!='1':raise HTTPException(503,'Alternativa MET Norway no habilitada por el responsable del proyecto.')
+    from email.utils import parsedate_to_datetime
+    point=tuple(round(float(x),4) for x in point)
     with MET_LOCK:
         saved=MET_CACHE.get(point);t=time.monotonic()
-        if saved and t-saved[0]<10800:return saved[1],saved[2]
+        if saved and t<saved[0]:return saved[1],saved[2]
+        if t<BACKOFF.get(MET_URL,0):raise HTTPException(503,'MET Norway temporalmente limitado')
         quota()
+        headers={'User-Agent':'DRAINLAB-Research/0.56 https://github.com/Wilder-reyes/DRAINLAB-3D','Accept':'application/json'}
+        if saved and saved[3]:headers['If-Modified-Since']=saved[3]
         try:
-            with requests.get(MET_URL,params={'lat':point[1],'lon':point[0]},headers={'User-Agent':'DRAINLAB-Research/0.55.1 https://github.com/Wilder-reyes/DRAINLAB-3D','Accept':'application/json'},timeout=(4,9),stream=True,allow_redirects=False) as r:
-                r.raise_for_status();parts=[];size=0
-                for chunk in r.iter_content(16384):
-                    size+=len(chunk)
-                    if size>1500000:raise ValueError('Respuesta MET excesiva')
-                    parts.append(chunk)
-                data=json.loads(b''.join(parts))
+            with requests.get(MET_URL,params={'lat':point[1],'lon':point[0]},headers=headers,timeout=(4,9),stream=True,allow_redirects=False) as r:
+                if r.status_code==429:BACKOFF[MET_URL]=t+900
+                if r.status_code==304 and saved:data=saved[1];retrieved=saved[2]
+                else:
+                    r.raise_for_status();parts=[];size=0
+                    for chunk in r.iter_content(16384):
+                        size+=len(chunk)
+                        if size>1500000:raise ValueError('Respuesta MET excesiva')
+                        parts.append(chunk)
+                    data=json.loads(b''.join(parts));retrieved=now()
+                ttl=10800.
+                try:ttl=max(ttl,(parsedate_to_datetime(r.headers['Expires'])-now()).total_seconds())
+                except (KeyError,TypeError,ValueError):pass
+                last=r.headers.get('Last-Modified') or (saved[3] if saved else None)
         except (requests.RequestException,ValueError) as e:raise HTTPException(503,'Fuente alternativa MET no disponible') from e
-        retrieved=now()
-        if len(MET_CACHE)>=128:MET_CACHE.pop(next(iter(MET_CACHE)))
-        MET_CACHE[point]=(t,data,retrieved)
+        if len(MET_CACHE)>=256 and point not in MET_CACHE:
+            expired=[p for p,v in MET_CACHE.items() if t>=v[0]]
+            if expired:MET_CACHE.pop(expired[0])
+            else:raise HTTPException(429,'Caché meteorológica ocupada, reintente más tarde')
+        MET_CACHE[point]=(t+ttl,data,retrieved,last)
         return data,retrieved
 def met_weather(points,start,hours):
     series=[];locations=[];retrievals=[]
@@ -187,7 +200,7 @@ def met_weather(points,start,hours):
             data,retrieved=met_fetch(p);rain,loc=parse_met(data,p,start,hours,retrieved)
             series.append(rain);locations.append(loc);retrievals.append(retrieved)
     except (KeyError,TypeError,ValueError) as e:raise HTTPException(503,'Datos MET no compatibles o incompletos') from e
-    return np.asarray(series,float).T,[None]*len(points),{'kind':'numerical_weather_forecast','provider':'MET Norway Locationforecast / CC BY 4.0','source_url':MET_URL,'attribution':'MET Norway, https://api.met.no/','retrieved_at_utc':iso(min(retrievals)),'locations':locations,'antecedent_hours':0,'hour_start_utc':[iso(start+timedelta(hours=i)) for i in range(hours)],'warning':'Sin humedad del suelo ni lluvia antecedente: inicio seco hipotético. Temperatura de modelo, no estación.'}
+    return np.asarray(series,float).T,[None]*len(points),{'kind':'numerical_weather_forecast','provider':'MET Norway Locationforecast / CC BY 4.0','source_url':MET_URL,'attribution':'MET Norway, https://api.met.no/ · https://creativecommons.org/licenses/by/4.0/ · cálculos derivados por DRAINLAB','retrieved_at_utc':iso(min(retrievals)),'locations':locations,'antecedent_hours':0,'hour_start_utc':[iso(start+timedelta(hours=i)) for i in range(hours)],'warning':'Sin humedad del suelo ni lluvia antecedente: inicio seco hipotético. Temperatura de modelo, no estación.'}
 def parse_metar(records,point,retrieved):
     valid=[]
     for row in records:
