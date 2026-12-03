@@ -1,4 +1,5 @@
 import type {Field} from './agent-client';
+import {clippedRaster} from './raster-clip';
 export const WATER_SCALE=[
  {min:0,label:'Sin lámina visible',rango:'< 0,05 m',hex:'#DCECF4',rgb:[220,236,244]},
  {min:.05,label:'Somera',rango:'0,05–0,15 m',hex:'#81D4F5',rgb:[129,212,245]},
@@ -24,5 +25,5 @@ export function peakPriorityImage(field:Field,mask:Uint8Array|null=null){
  canvas.width=cols;canvas.height=rows;const ctx=canvas.getContext('2d');if(!ctx)return null;
  const img=ctx.createImageData(cols,rows);
  for(let i=0;i<max.length;i++){if(mask&&!mask[i])continue;const cl=priorityClass(max[i]);if(!cl)continue;const [r,g,b]=PRIORITY_SCALE[cl-1].rgb;img.data.set([r,g,b,180],i*4);}
- ctx.putImageData(img,0,0);return canvas.toDataURL('image/png');
+ ctx.putImageData(img,0,0);return clippedRaster(canvas,field);
 }

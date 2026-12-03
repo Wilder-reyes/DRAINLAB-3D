@@ -114,3 +114,5 @@
 @media(max-width:430px){.clean-header-status span{display:none}.agent-workspace{padding:6px}.agent-map-toolbar{align-items:flex-start}.agent-map-title{width:100%}.agent-kpis{gap:4px;padding:6px}.agent-kpis .rounded-card{padding:6px}.agent-kpis .num{font-size:.94rem}.agent-kpi-heading{font-size:10px}.agent-map-frame{min-height:470px}.agent-map-actions button{font-size:11px}.agent-live [aria-label="Estimación meteorológica"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:650px){.agent-map-frame[data-expanded="true"] .agent-map-dock{max-height:100px}.agent-map-frame[data-expanded="true"] .agent-map-timeline{max-height:100px;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.agent-workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.agent-confusion{width:100%;border-collapse:collapse;font-size:11px;text-align:center}.agent-confusion caption{text-align:left;font-weight:650;margin-bottom:5px}.agent-confusion td,.agent-confusion th{border:1px solid #dce5ef;padding:7px}.agent-confusion th{background:#edf3fa}.agent-confusion td.match{background:#e7f2ed;color:#16533b}

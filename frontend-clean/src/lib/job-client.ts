@@ -10,7 +10,7 @@ async function request<T>(path:string,signal:AbortSignal,body?:unknown,ms=20000)
 }
 export async function analyzeJob(input:Input,signal:AbortSignal,update:(index:number,state:Step['state'],detail?:string)=>void):Promise<JobResult>{
  const target=route(input);const scope=input.ubigeo?'admin':'auto';
- const body={scope,mode:input.mode,hours:input.hours,...(scope==='admin'?{ubigeo:input.ubigeo}:{...input.point,width_m:input.width_m??3000,design:true}),...(input.mode==='history'?{day:input.day}:{}),...(input.issued_at?{issued_at:input.issued_at}:{}),...(input.roi_geometry?{roi_geometry:input.roi_geometry}:{})};
+ const body={scope,mode:input.mode,hours:input.hours,...(scope==='admin'?{ubigeo:input.ubigeo}:{...input.point,width_m:input.width_m??3000,design:true}),...(input.mode==='history'?{day:input.day}:{}),...(input.issued_at?{issued_at:input.issued_at}:{}),...(input.roi_geometry?{roi_geometry:input.roi_geometry,roi_design:true}:{})};
  update(0,'running','Consultando fuentes meteorológicas según la ubicación y fecha.');
  const job=await request<{job_id:string;state:string}>('/api/v10/jobs',signal,body,35000);
  if(!/^[A-Za-z0-9_-]{32}$/.test(job.job_id))throw Error('El servidor no devolvió un identificador de trabajo válido.');
@@ -27,6 +27,7 @@ export async function analyzeJob(input:Input,signal:AbortSignal,update:(index:nu
    update(1,'running','Cálculo en servidor · '+Math.round(status.elapsed_s)+' s transcurridos.');
  }
  if(!field)throw Error('El trabajo no completó dentro de la ventana de seguimiento.');
+ if(input.roi_geometry&&(!field.roi?.mask_u8||field.comparison?.design_scope!=='selected_polygon'))throw Error('El servidor aún no ofrece el contrato de intervenciones del perímetro. No se presenta un diagnóstico incompatible.');
  update(0,field.weather?'done':'warning',field.weather?.provider??'Meteorología no documentada en la respuesta.');
  update(1,'done',field.shape.join(' × ')+' celdas · '+field.cell_m+' m');
  update(2,field.ai?.status==='experimental_shadow'?'done':'warning',field.ai?.status==='experimental_shadow'?'CNN-GRU: comparación experimental independiente.':field.ai?.reason??'Sin inferencia compatible.');
