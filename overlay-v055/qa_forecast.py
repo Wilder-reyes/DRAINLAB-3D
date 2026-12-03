@@ -36,3 +36,17 @@ assert len(b['frames'])==7 and b['mass_relative_error']<1e-6 and b['shape']==[17
 assert b['ai']['status']=='not_applicable'
 print('PASS actual IMERG reconstruction 2017 local + CNN-GRU, 2023 metropolitan, mass conservation',flush=True)
 print('WEATHER_GATE '+json.dumps({'dates':len(days),'local_2017':{'rain_mm':a['weather']['locations'][0]['forecast_or_history_rain_mm'],'final':a['metrics'][-1],'mass_error':a['mass_relative_error'],'ai':a['ai']['ai_metrics'],'ai_mass':a['ai']['mass_error']},'metro_2023':{'rain_mm':[v['forecast_or_history_rain_mm'] for v in b['weather']['locations']],'final':b['metrics'][-1],'mass_error':b['mass_relative_error']}}),flush=True)
+
+# Offline contract tests for separate station data and optional forecast fallback.
+from forecast_api import parse_metar,parse_met,domain,point_grid
+p=(-80.632,-5.194)
+t=datetime(2026,12,3,12,tzinfo=timezone.utc)
+obs=parse_metar([{'icaoId':'SPUR','obsTime':t.timestamp(),'lon':-80.616,'lat':-5.206,'temp':28,'dewp':22,'wspd':10,'altim':1010}],p,t)
+assert obs['current']['temperature_c']==28 and 60<obs['current']['humidity_pct']<80 and obs['forecast_or_history_rain_mm'] is None
+rows=[{'time':(t+timedelta(hours=i)).isoformat(),'data':{'instant':{'details':{'air_temperature':26,'relative_humidity':80,'wind_speed':3}},'next_1_hours':{'details':{'precipitation_amount':2.}}}} for i in range(7)]
+met={'properties':{'meta':{'updated_at':t.isoformat(),'units':{'precipitation_amount':'mm','air_temperature':'celsius'}},'timeseries':rows}}
+rain,loc=parse_met(met,p,t,6,t);assert rain==[2.]*6 and loc['antecedent_rain_mm'] is None
+z=np.zeros((24,24));grid=np.zeros_like(z,dtype='int64')
+frames,measures,mass,_,_=physical(z,30.,np.ones((6,1)),[None],grid,6,prior=0)
+assert len(frames)==7 and measures[0]['volume_m3']==0 and mass<1e-6
+print('PASS METAR observation-only contract, MET hourly forecast parser, dry-init fallback mass balance',flush=True)
