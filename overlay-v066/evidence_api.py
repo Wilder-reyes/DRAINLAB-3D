@@ -144,6 +144,9 @@ def pdf_bytes(r,inventory=None):
     def row(name,m):return [name,f"{m['maximum_m']:.3f}",f"{m['critical_km2']:.4f}",f"{m['wet_km2']:.4f}",f"{m['volume_m3']:.0f}"]
     opts=(r.get('comparison') or {}).get('alternatives',[])
     table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',r['metrics'][-1])]+[row(a['title'],a['metrics'][-1]) for a in opts],[155,65,85,85,80])
+    if r.get('roi'):
+        roi=r['roi'];p('Resultados dentro del perímetro seleccionado','Heading2');p(f"Área vectorial {roi['vector_area_km2']:.4f} km² · área rasterizada {roi['raster_area_km2']:.4f} km² · {roi['cells']} celdas")
+        table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',roi['metrics'][-1])]+[row(a['title'],roi['alternatives'][a['id']][-1]) for a in opts],[155,65,85,85,80]);p(roi['warning'])
     p('Mapa de máxima profundidad calculada','Heading2')
     h=peak_depth(r);rgb=np.full((*h.shape,3),[237,241,246],dtype=np.uint8);rgb[h>=50]=[121,194,235];rgb[h>=300]=[30,113,185];rgb[h>=1000]=[15,47,112]
     im=Image.fromarray(rgb).resize((450,450),Image.Resampling.NEAREST);img=io.BytesIO();im.save(img,format='PNG');img.seek(0)

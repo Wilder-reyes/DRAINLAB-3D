@@ -26,6 +26,7 @@ class JobInput(BaseModel):
     ubigeo:str|None=Field(default=None,pattern=r'^20(\d{2}){0,2}$')
     day:date|None=None
     issued_at:datetime|None=None
+    roi_geometry:dict|None=None
     @model_validator(mode='after')
     def contract(self):
         if self.scope=='admin':
@@ -33,6 +34,10 @@ class JobInput(BaseModel):
         elif self.lon is None or self.lat is None or self.ubigeo is not None:raise ValueError('Seleccione un área de estudio automática')
         if self.mode=='history' and (self.day is None or self.day>=date.today()):raise ValueError('Fecha histórica anterior a hoy requerida')
         if self.mode=='forecast' and self.day is not None:raise ValueError('Fecha solo en histórico')
+        if self.roi_geometry is not None:
+            from roi import validated_geometry
+            if self.scope!='auto':raise ValueError('Perímetro personalizado solo en sector local')
+            validated_geometry(self.roi_geometry)
         if self.issued_at is not None:
             from retro import normalize_issue
             if self.mode!='forecast' or self.scope!='auto':raise ValueError('Pronóstico retrospectivo disponible en áreas automáticas locales')

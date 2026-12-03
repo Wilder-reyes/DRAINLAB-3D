@@ -58,6 +58,11 @@ def admin_selection(ubigeo:str=Query(...,pattern=r'^20(\d{2}){0,2}$')):
     g,name=feature(ubigeo);r,c,tr,crs,dx=adaptive(g)
     # preview uses administrative geometry, not buffered rectangle; area computed after rasterization
     return dict(kind='administrative_area',name=name,ubigeo=ubigeo,geometry=g,corners=rect(tr,r,c,crs),shape=[r,c],cell_m=dx,area_km2=None,source='INDECI GeoSINPAD, límites referenciales',warning='El cálculo utiliza un rectángulo con margen y reporta resultados dentro de la circunscripción. Área rasterizada disponible al terminar.')
+@router.get('/selection/boundary')
+def mapped_selection(lon:float=Query(...,ge=-81.4,le=-79.15),lat:float=Query(...,ge=-6.45,le=-4),width_m:int=Query(3000)):
+    from roi import boundary_in_domain
+    tr,n,dx,origin=plan_grid(lon,lat,width_m)
+    return boundary_in_domain(lon,lat,rect(tr,n,n))
 def remote_dem(tr,n,dx):
     w,s,e,north=transform_bounds(CRS,'EPSG:3857',tr.c,tr.f-n*dx,tr.c+n*dx,tr.f,densify_pts=21)
     z=12;x0,y0,x1,y1,sz=tile_window((w,s,e,north),z)
@@ -94,5 +99,8 @@ def auto_calculate(s):
         r=dict(rainfall=rainfall(raw,grid,prior),shape=[n,n],cell_m=dx,area_km2=sel['area_km2'],corners=sel['corners'],frames=frames,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,terrain_mesh=mesh_payload(z,tr,CRS),comparison=comparison,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction',scope='automatic_area',start_utc=iso(start),source=sel['source'],ai={'status':'out_of_domain','reason':'CNN-GRU validada numéricamente solo en DEM metropolitano 30 m; no aplicada a esta malla de 60 m'},encoding='uint16_le_mm',warning='Cribado pluvial, sin caudal fluvial acoplado ni red de drenaje medida. DEM remuestreado a 60 m, no resolución predial. Antecedentes disponibles: '+str(prior)+' h. Profundidad calculada, no observada.')
     if getattr(s,'issued_at',None) and origin!='archived_dem':
         r['kind']='retrospective_forecast';r['backtest']={'status':'no_matching_observation','reason':'Máscaras independientes archivadas solo para la malla DEM metropolitana'}
+    if getattr(s,'roi_geometry',None) is not None:
+        from roi import attach_roi
+        r=attach_roi(r,s.roi_geometry,tr,dx)
     r['selection']=sel;r['name']=sel['name']
     return r
