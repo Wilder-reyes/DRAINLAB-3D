@@ -1,0 +1,523 @@
+{
+  "observation_sha256": "fd880cd75064945a8fc016f439a1b4d401eed6f5d6edff44d179cf98aab6ff1e",
+  "dem": "data/piura_dem.tif",
+  "shape": [
+    517,
+    555
+  ],
+  "observations": {
+    "2017": {
+      "valid": 76972,
+      "positive": 989,
+      "negative": 75983
+    },
+    "2023": {
+      "valid": 218454,
+      "positive": 907,
+      "negative": 217547
+    },
+    "2026": {
+      "valid": 123777,
+      "positive": 106,
+      "negative": 123671
+    }
+  },
+  "tiles": [
+    {
+      "id": "r0_c0",
+      "row": 0,
+      "col": 0,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.69961642800357,
+      "lat": -5.140481003336187,
+      "events": {
+        "2017": {
+          "valid": 3513,
+          "positive": 8
+        },
+        "2023": {
+          "valid": 17654,
+          "positive": 0
+        },
+        "2026": {
+          "valid": 7593,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r0_c150",
+      "row": 0,
+      "col": 150,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.65901448926638,
+      "lat": -5.140460588410223,
+      "events": {
+        "2017": {
+          "valid": 4816,
+          "positive": 37
+        },
+        "2023": {
+          "valid": 15185,
+          "positive": 0
+        },
+        "2026": {
+          "valid": 7628,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r0_c300",
+      "row": 0,
+      "col": 300,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.6184127242724,
+      "lat": -5.140437588880152,
+      "events": {
+        "2017": {
+          "valid": 0,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 16096,
+          "positive": 52
+        },
+        "2026": {
+          "valid": 10374,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r0_c450",
+      "row": 0,
+      "col": 405,
+      "core": [
+        0,
+        45,
+        150,
+        150
+      ],
+      "lon": -80.5899916032316,
+      "lat": -5.140419951400262,
+      "events": {
+        "2017": {
+          "valid": 0,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 12463,
+          "positive": 295
+        },
+        "2026": {
+          "valid": 6638,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r150_c0",
+      "row": 150,
+      "col": 0,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.69959727914568,
+      "lat": -5.181190043874998,
+      "events": {
+        "2017": {
+          "valid": 12600,
+          "positive": 264
+        },
+        "2023": {
+          "valid": 17430,
+          "positive": 0
+        },
+        "2026": {
+          "valid": 10094,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r150_c150",
+      "row": 150,
+      "col": 150,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.65899275223023,
+      "lat": -5.181169466430813,
+      "events": {
+        "2017": {
+          "valid": 20575,
+          "positive": 542
+        },
+        "2023": {
+          "valid": 18021,
+          "positive": 10
+        },
+        "2026": {
+          "valid": 7478,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r150_c300",
+      "row": 150,
+      "col": 300,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.61838839911276,
+      "lat": -5.181146283807137,
+      "events": {
+        "2017": {
+          "valid": 13434,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 13671,
+          "positive": 6
+        },
+        "2026": {
+          "valid": 7748,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r150_c450",
+      "row": 150,
+      "col": 405,
+      "core": [
+        0,
+        45,
+        150,
+        150
+      ],
+      "lon": -80.58996546642157,
+      "lat": -5.181128505919612,
+      "events": {
+        "2017": {
+          "valid": 1060,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 12354,
+          "positive": 0
+        },
+        "2026": {
+          "valid": 6694,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r300_c0",
+      "row": 300,
+      "col": 0,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.69957797718342,
+      "lat": -5.221899032096979,
+      "events": {
+        "2017": {
+          "valid": 1428,
+          "positive": 7
+        },
+        "2023": {
+          "valid": 19354,
+          "positive": 10
+        },
+        "2026": {
+          "valid": 11427,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r300_c150",
+      "row": 300,
+      "col": 150,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.65897084139607,
+      "lat": -5.221878292114666,
+      "events": {
+        "2017": {
+          "valid": 4573,
+          "positive": 35
+        },
+        "2023": {
+          "valid": 15338,
+          "positive": 26
+        },
+        "2026": {
+          "valid": 9556,
+          "positive": 24
+        }
+      }
+    },
+    {
+      "id": "r300_c300",
+      "row": 300,
+      "col": 300,
+      "core": [
+        0,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.61836387946182,
+      "lat": -5.221854926374955,
+      "events": {
+        "2017": {
+          "valid": 13941,
+          "positive": 96
+        },
+        "2023": {
+          "valid": 16525,
+          "positive": 22
+        },
+        "2026": {
+          "valid": 10760,
+          "positive": 23
+        }
+      }
+    },
+    {
+      "id": "r300_c450",
+      "row": 300,
+      "col": 405,
+      "core": [
+        0,
+        45,
+        150,
+        150
+      ],
+      "lon": -80.58993912063526,
+      "lat": -5.221837008062597,
+      "events": {
+        "2017": {
+          "valid": 1032,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 15090,
+          "positive": 10
+        },
+        "2026": {
+          "valid": 6524,
+          "positive": 0
+        }
+      }
+    },
+    {
+      "id": "r450_c0",
+      "row": 367,
+      "col": 0,
+      "core": [
+        83,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.69956930616121,
+      "lat": -5.240082363159376,
+      "events": {
+        "2017": {
+          "valid": 0,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 8976,
+          "positive": 51
+        },
+        "2026": {
+          "valid": 6564,
+          "positive": 4
+        }
+      }
+    },
+    {
+      "id": "r450_c150",
+      "row": 367,
+      "col": 150,
+      "core": [
+        83,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.65896099839006,
+      "lat": -5.240061550570227,
+      "events": {
+        "2017": {
+          "valid": 0,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 6771,
+          "positive": 104
+        },
+        "2026": {
+          "valid": 5599,
+          "positive": 52
+        }
+      }
+    },
+    {
+      "id": "r450_c300",
+      "row": 367,
+      "col": 300,
+      "core": [
+        83,
+        0,
+        150,
+        150
+      ],
+      "lon": -80.61835286449684,
+      "lat": -5.240038103031393,
+      "events": {
+        "2017": {
+          "valid": 0,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 8148,
+          "positive": 321
+        },
+        "2026": {
+          "valid": 5898,
+          "positive": 3
+        }
+      }
+    },
+    {
+      "id": "r450_c450",
+      "row": 367,
+      "col": 405,
+      "core": [
+        83,
+        45,
+        150,
+        150
+      ],
+      "lon": -80.58992728531534,
+      "lat": -5.24002012199035,
+      "events": {
+        "2017": {
+          "valid": 0,
+          "positive": 0
+        },
+        "2023": {
+          "valid": 5378,
+          "positive": 0
+        },
+        "2026": {
+          "valid": 3202,
+          "positive": 0
+        }
+      }
+    }
+  ],
+  "report_top_keys": [
+    "status",
+    "threshold_m",
+    "assumptions",
+    "sources",
+    "network",
+    "runs",
+    "limitations",
+    "imerg_2026_quality",
+    "unavailable_2026_windows"
+  ],
+  "provenance": {
+    "status": "retrospective_screening_not_operational",
+    "threshold_m": 0.05,
+    "assumptions": {
+      "soil_capacity_mm": 50,
+      "initial_soil_fraction": 0.5,
+      "infiltration_mm_h": 5,
+      "soil_drainage_tau_h": 72,
+      "velocity_m_s": 0.3,
+      "step_s": 300,
+      "no_measured_river_or_sewer": true,
+      "landcover_proxy": true,
+      "rain_multipliers": [
+        0.5,
+        1,
+        1.5
+      ],
+      "not_probability": true
+    },
+    "sources": {
+      "dem": "afcca06fcaa961550a9aa77a3a0cb0a50a3bf5e586efbd0200590a290e6e54a4",
+      "network": "ba8bfeab0afa2d63a1996dda2e7a54a723bb26520689edab1bf63287b2c32f4d",
+      "landcover_features": "ebff5ca4502da7c3797e3ce23904bca20f0ecb2a672cc920d89385aa2f15e22e",
+      "rain_2017_2023": "83079e847485759c73de3d11e245dfae97bdfb74d3d4963660b160d39962b5f4",
+      "rain_2026": "a7f7380675f79a6184cf57e58666dae0c6be5cba4bf23fdcc0ae982880bdebd0"
+    },
+    "network": {
+      "nodes": 5406,
+      "connected": 5263,
+      "direct_outlets": 143,
+      "capacity_m3": 49393056.00070953
+    },
+    "limitations": [
+      "2017 hour assumed; AOI not proven clear footprint.",
+      "Historical references reused; not independent holdout.",
+      "2026 zero urban positives.",
+      "DEM links not sewers; not SWE.",
+      "Soil parameters hypothetical.",
+      "Sensitivity not calibrated probability."
+    ],
+    "imerg_2026_quality": {
+      "intervals": 192,
+      "quality_index_min": 0.35500001907348633,
+      "quality_index_median": 0.5130000114440918,
+      "random_error_interval_mm_median": 0.11999999731779099,
+      "random_error_interval_mm_max": 18.82499885559082,
+      "note": "RandomError is not total bias or calibrated independent error."
+    },
+    "unavailable_2026_windows": [
+      7,
+      14
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "status": "lab_target_not_met",
+  "actions": [
+    {
+      "name": "Ocultar capas",
+      "ok": true,
+      "driverWallMs": 3584
+    },
+    {
+      "name": "Mostrar capas",
+      "ok": true,
+      "driverWallMs": 4889
+    },
+    {
+      "name": "Edificaciones",
+      "ok": true,
+      "driverWallMs": 6419
+    },
+    {
+      "name": "Edificaciones",
+      "ok": true,
+      "driverWallMs": 2480
+    },
+    {
+      "name": "Agua acumulada",
+      "ok": true,
+      "driverWallMs": 6392
+    },
+    {
+      "name": "Agua acumulada",
+      "ok": true,
+      "driverWallMs": 4254
+    },
+    {
+      "name": "Híbrido",
+      "ok": true,
+      "driverWallMs": 3603
+    },
+    {
+      "name": "Mapa",
+      "ok": true,
+      "driverWallMs": 3952
+    },
+    {
+      "name": "2D",
+      "ok": true,
+      "driverWallMs": 4376
+    },
+    {
+      "name": "Relieve 3D",
+      "ok": true,
+      "driverWallMs": 13728
+    }
+  ],
+  "observedInteractions": 10,
+  "maxInteractionMs": 8536,
+  "durationsMs": [
+    8536,
+    5576,
+    4424,
+    4104,
+    2944,
+    2816,
+    2792,
+    1600,
+    1432,
+    200
+  ],
+  "longTasks": [
+    2665,
+    85,
+    67,
+    394,
+    261,
+    3382,
+    61,
+    658,
+    51,
+    50,
+    62,
+    5568,
+    67,
+    1571,
+    96,
+    264,
+    92,
+    4376,
+    53,
+    1136,
+    137,
+    59,
+    1578,
+    53,
+    1421,
+    195,
+    50,
+    2749,
+    69,
+    1623,
+    2922,
+    55,
+    1426,
+    240,
+    1372,
+    1542,
+    96,
+    99,
+    53,
+    56,
+    6676,
+    65,
+    1961,
+    89,
+    189,
+    82,
+    3506,
+    51
+  ],
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/133.0.6943.0 Safari/537.36",
+  "meshAfter": "Agua 3D dibujada: cota DEM + profundidad.",
+  "water": {
+    "layer": true,
+    "raster": false,
+    "legend": "Agua 3D dibujada: cota DEM + profundidad.",
+    "styleLoaded": true,
+    "zoom": 15.12231704075013,
+    "pitch": 45
+  },
+  "errors": []
+}
