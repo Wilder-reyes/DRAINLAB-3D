@@ -196,3 +196,11 @@ refine65=replace(refine65,'{primaryDecision(result.field)}</p></div>','{primaryD
 refine65=replace(refine65,'<p>Balance numérico: {result.field.mass_relative_error','<p>Muestras de precipitación: {result.weather?.locations?.length??"—"}</p>{result.weather?.antecedent_hours===0&&<p>Estado inicial: sin lluvia antecedente disponible; inicio seco supuesto.</p>}<p>Balance numérico: {result.field.mass_relative_error');
 write(file,refine65);
 console.log('PASS selectable rainfall horizon and automatic critical sector drill-down');
+
+let polish65=read(file);
+polish65=replace(polish65,"setMatches([]);setSearch(x.name);","setMatches([]);setSearchError('');setSearch(x.name);");
+polish65=polish65.replaceAll('Punto en el mapa','Área automática en el mapa');
+polish65=polish65.replace('Precisión CNN-GRU: 98,16 % · F1: 98,25 %','Precisión CNN-GRU: 98,16 % · F1: 98,25 %');
+polish65=replace(polish65,'<p>12 escenarios sintéticos sobre terreno real, umbral de 5 cm, frente a SWE.','<p>Exactitud: 99,42 % · IoU: 96,55 % · MAE: −11,09 % frente a física simplificada.</p><p>12 escenarios sintéticos sobre terreno real, umbral de 5 cm, frente a SWE.');
+write(file,polish65);
+console.log('PASS final geographic labels and compact benchmark presentation');
