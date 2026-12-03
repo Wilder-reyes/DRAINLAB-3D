@@ -72,7 +72,7 @@ export default function VistaAgente(){
  const [result,setResult]=useState<JobResult|null>(null),[steps,setSteps]=useState<Step[]>(initialSteps),[busy,setBusy]=useState(false),[error,setError]=useState(''),[frame,setFrame]=useState(0);
  useEffect(()=>{const ctl=new AbortController();catalogAdmin().catch(()=>Promise.all([getJson<Admin>('/api/v8/admin?level=4&parent=20',ctl.signal),getJson<Admin>('/api/v8/admin?level=6&parent=20',ctl.signal)])).then(a=>{if(!ctl.signal.aborted)setAdmin(a);}).catch(e=>{if(!ctl.signal.aborted)setAdminError(e.message);});return()=>{ctl.abort();job.current?.abort();};},[]);
  const style=useMemo(()=>analysisMapStyle({relief,mapMode,streetNames,roads,buildings,rivers,places}),[relief,mapMode,streetNames,roads,buildings,rivers,places]);
- useEffect(()=>{setSelection(null);setSelectionError('');if((!point&&!code)||catalogSelected?.entry.reason){setSelectionBusy(false);return;}const ctl=new AbortController();setSelectionBusy(true);resolveArea(point,code,ctl.signal,width).then(s=>{if(ctl.signal.aborted)return;setSelection(s);const x=s.corners.map(p=>p[0]),y=s.corners.map(p=>p[1]);if(code)map.current?.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{padding:70,duration:450,maxZoom:14});else if(catalogSelected)map.current?.fitBounds(geometryBounds(catalogSelected.geometry),{padding:55,duration:400,maxZoom:17});else if(point)map.current?.easeTo({center:[point.lon,point.lat],zoom:16,pitch:0,duration:400});}).catch(e=>{if(!ctl.signal.aborted)setSelectionError(e.message);}).finally(()=>{if(!ctl.signal.aborted)setSelectionBusy(false);});return()=>ctl.abort();},[point,code,width,catalogSelected]);
+ useEffect(()=>{setSelection(null);setSelectionError('');if((!point&&!code)||catalogSelected?.entry.reason){setSelectionBusy(false);return;}const ctl=new AbortController();setSelectionBusy(true);resolveArea(point,code,ctl.signal,width).then(s=>{if(ctl.signal.aborted)return;setSelection(s);const x=s.corners.map(p=>p[0]),y=s.corners.map(p=>p[1]);if(code)map.current?.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{padding:70,duration:450,maxZoom:14});else if(catalogSelected)map.current?.fitBounds(geometryBounds(catalogSelected.geometry),{padding:55,duration:400,maxZoom:17});else if(point)map.current?.easeTo({center:[point.lon,point.lat],zoom:16,pitch:0,duration:400});}).catch(e=>{if(!ctl.signal.aborted)setSelectionError(e.message);}).finally(()=>{if(!ctl.signal.aborted)setSelectionBusy(false);});return()=>ctl.abort();},[point,code,width]);
  const [option,setOption]=useState('base'),[playing,setPlaying]=useState(false);
  const base=result?.field,alternative=base?.comparison?.alternatives.find(a=>a.id===option);
  const field=useMemo(()=>base&&alternative?{...base,frames:alternative.frames,metrics:alternative.metrics}:base,[base,alternative]);
@@ -86,8 +86,9 @@ export default function VistaAgente(){
  const activeBoundary=code?selection?.geometry:roi??catalogSelected?.geometry;
  const roiResult=base?.roi,roiMetric=roiResult?(option==="base"?roiResult.metrics[frame]:roiResult.alternatives[option]?.[frame]):undefined;
  useEffect(()=>{
+  if(roiOverride.current)return;
   setDistrictPreview(null);setShowDistrictReference(false);setBoundaryNote("");setBoundaryBusy(false);
-  if(!selection||code||!point||roiOverride.current)return;
+  if(!selection||code||!point)return;
   if(catalogSelected){
     setRoiName(catalogSelected.entry.name);setBoundaryNote(catalogSelected.source);
     if(catalogSelected.entry.reason||!fitsBoundary(catalogSelected.geometry,selection.corners)){setRoi(null);setBoundaryNote(catalogSelected.source+' · '+(catalogSelected.entry.reason??'El perímetro completo supera el margen seleccionado. Amplía el margen o utiliza el ámbito territorial.'));}
