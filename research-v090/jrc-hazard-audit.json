@@ -1,0 +1,880 @@
+{
+  "method": "Hazard class 0 means no hazard, classes 1\u20134 positive; nodata never filled. Static susceptibility, not time-specific flood predictions. Labels previously accessed. Report both raw and QC-filtered results; no return period chosen using labels.",
+  "source": "https://source.coop/nlebovits/jrc-glofas/README.md",
+  "runs": [
+    {
+      "rp": 10,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp10/ID49_N0_W90/ID49_N0_W90_RP10_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "363e163fd8191b418c08828bccd619022dd0826f10388268db9c1f8cb25877cf"
+        }
+      ],
+      "histogram": {
+        "1.0": 19253,
+        "2.0": 37760,
+        "3.0": 14114,
+        "4.0": 348
+      },
+      "coverage": 71475,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 16161,
+            "tp": 176,
+            "fp": 15985,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010890415197079388,
+            "recall": 1.0,
+            "f1": 0.021546183509824325,
+            "iou": 0.010890415197079388,
+            "accuracy": 0.010890415197079388
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 49875,
+            "tp": 653,
+            "fp": 49222,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.013092731829573935,
+            "recall": 1.0,
+            "f1": 0.025847055098163395,
+            "iou": 0.013092731829573935,
+            "accuracy": 0.013092731829573935
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 42053,
+            "tp": 106,
+            "fp": 41947,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0025206287304116236,
+            "recall": 1.0,
+            "f1": 0.005028582271875519,
+            "iou": 0.0025206287304116236,
+            "accuracy": 0.0025206287304116236
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    },
+    {
+      "rp": 20,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp20/ID49_N0_W90/ID49_N0_W90_RP20_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "3c2a0deb690c367a080f2b4f0d1ff6b20a9953acf8f5e8f1f357abe1c144d4de"
+        }
+      ],
+      "histogram": {
+        "1.0": 18525,
+        "2.0": 40986,
+        "3.0": 16376,
+        "4.0": 357
+      },
+      "coverage": 76244,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 17496,
+            "tp": 178,
+            "fp": 17318,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010173754000914494,
+            "recall": 1.0,
+            "f1": 0.020142582324318207,
+            "iou": 0.010173754000914494,
+            "accuracy": 0.010173754000914494
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 53699,
+            "tp": 656,
+            "fp": 53043,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.012216242388126408,
+            "recall": 1.0,
+            "f1": 0.024137613834973783,
+            "iou": 0.012216242388126408,
+            "accuracy": 0.012216242388126408
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 44273,
+            "tp": 106,
+            "fp": 44167,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0023942357644614097,
+            "recall": 1.0,
+            "f1": 0.004777034182834224,
+            "iou": 0.0023942357644614097,
+            "accuracy": 0.0023942357644614097
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    },
+    {
+      "rp": 50,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp50/ID49_N0_W90/ID49_N0_W90_RP50_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "4242339e1fa0be0962429d8c2c962c2b6853353ada360980940f6fd87d23aa42"
+        }
+      ],
+      "histogram": {
+        "1.0": 17836,
+        "2.0": 43382,
+        "3.0": 19354,
+        "4.0": 375
+      },
+      "coverage": 80947,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 18795,
+            "tp": 179,
+            "fp": 18616,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.009523809523809525,
+            "recall": 1.0,
+            "f1": 0.018867924528301886,
+            "iou": 0.009523809523809525,
+            "accuracy": 0.009523809523809525
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 57441,
+            "tp": 658,
+            "fp": 56783,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.011455232325342525,
+            "recall": 1.0,
+            "f1": 0.022650992271811908,
+            "iou": 0.011455232325342525,
+            "accuracy": 0.011455232325342525
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 46349,
+            "tp": 106,
+            "fp": 46243,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.002286996483203521,
+            "recall": 1.0,
+            "f1": 0.0045635561295877735,
+            "iou": 0.002286996483203521,
+            "accuracy": 0.002286996483203521
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    },
+    {
+      "rp": 75,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp75/ID49_N0_W90/ID49_N0_W90_RP75_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "6793092bca48aa10147e7ed8de740e5de91243c52bb382869d7c894381b2a180"
+        }
+      ],
+      "histogram": {
+        "1.0": 17699,
+        "2.0": 43822,
+        "3.0": 20680,
+        "4.0": 393
+      },
+      "coverage": 82594,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 19274,
+            "tp": 195,
+            "fp": 19079,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010117256407595724,
+            "recall": 1.0,
+            "f1": 0.020031845497971133,
+            "iou": 0.010117256407595724,
+            "accuracy": 0.010117256407595724
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 58816,
+            "tp": 658,
+            "fp": 58158,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.011187431991294886,
+            "recall": 1.0,
+            "f1": 0.0221273161381444,
+            "iou": 0.011187431991294886,
+            "accuracy": 0.011187431991294886
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 46991,
+            "tp": 106,
+            "fp": 46885,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.002255751101274712,
+            "recall": 1.0,
+            "f1": 0.004501348281206871,
+            "iou": 0.002255751101274712,
+            "accuracy": 0.002255751101274712
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    },
+    {
+      "rp": 100,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp100/ID49_N0_W90/ID49_N0_W90_RP100_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "f1d57ae99fd207b11410d223fa55affe8a9f1c6c9eddbe8d29774a33c70411c0"
+        }
+      ],
+      "histogram": {
+        "1.0": 17610,
+        "2.0": 44239,
+        "3.0": 21626,
+        "4.0": 393
+      },
+      "coverage": 83868,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 19746,
+            "tp": 198,
+            "fp": 19548,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010027347310847767,
+            "recall": 1.0,
+            "f1": 0.019855595667870037,
+            "iou": 0.010027347310847767,
+            "accuracy": 0.010027347310847767
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 59851,
+            "tp": 658,
+            "fp": 59193,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010993968354747623,
+            "recall": 1.0,
+            "f1": 0.02174883075245005,
+            "iou": 0.010993968354747623,
+            "accuracy": 0.010993968354747623
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 47408,
+            "tp": 106,
+            "fp": 47302,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0022359095511306107,
+            "recall": 1.0,
+            "f1": 0.004461842825272551,
+            "iou": 0.0022359095511306107,
+            "accuracy": 0.0022359095511306107
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    },
+    {
+      "rp": 200,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp200/ID49_N0_W90/ID49_N0_W90_RP200_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "34a0745316bb584273f6e01058ec2ac823a7e0f4be15b9ab12e38e088dd448ee"
+        }
+      ],
+      "histogram": {
+        "1.0": 17132,
+        "2.0": 45194,
+        "3.0": 23697,
+        "4.0": 470
+      },
+      "coverage": 86493,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 20949,
+            "tp": 213,
+            "fp": 20736,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010167549763711871,
+            "recall": 1.0,
+            "f1": 0.020130422455344486,
+            "iou": 0.010167549763711871,
+            "accuracy": 0.010167549763711871
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 61980,
+            "tp": 658,
+            "fp": 61322,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010616327847692805,
+            "recall": 1.0,
+            "f1": 0.02100961077939909,
+            "iou": 0.010616327847692805,
+            "accuracy": 0.010616327847692805
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 48356,
+            "tp": 106,
+            "fp": 48250,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.002192075440483084,
+            "recall": 1.0,
+            "f1": 0.004374561512112583,
+            "iou": 0.002192075440483084,
+            "accuracy": 0.002192075440483084
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    },
+    {
+      "rp": 500,
+      "status": "compared",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/hazard-rp500/ID49_N0_W90/ID49_N0_W90_RP500_depth_reclass.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "09ef72be1cb8438b666d1c9518cf0a2bf9ea8aef64b2e4b9dcebf43b3aeac353"
+        }
+      ],
+      "histogram": {
+        "1.0": 16380,
+        "2.0": 45670,
+        "3.0": 26452,
+        "4.0": 528
+      },
+      "coverage": 89030,
+      "total": 286935,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "raw": {
+            "n": 21881,
+            "tp": 216,
+            "fp": 21665,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.00987157808144052,
+            "recall": 1.0,
+            "f1": 0.019550165180793774,
+            "iou": 0.00987157808144052,
+            "accuracy": 0.00987157808144052
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "raw": {
+            "n": 64106,
+            "tp": 663,
+            "fp": 63443,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010342245655632859,
+            "recall": 1.0,
+            "f1": 0.02047275702882552,
+            "iou": 0.010342245655632859,
+            "accuracy": 0.010342245655632859
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "raw": {
+            "n": 49251,
+            "tp": 106,
+            "fp": 49145,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0021522405636433778,
+            "recall": 1.0,
+            "f1": 0.004295236744534717,
+            "iou": 0.0021522405636433778,
+            "accuracy": 0.0021522405636433778
+          },
+          "qc_filtered": {
+            "n": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "iou": null,
+            "accuracy": null
+          },
+          "qc_coverage": 0
+        }
+      }
+    }
+  ],
+  "qc": {
+    "permanent-water": {
+      "status": "read",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/permanent-water/ID49_N0_W90/ID49_N0_W90_permanent_water.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "8fb2d0b2e22264401eba87a5aa1ee1e939a155f2dc711f64a9e5990cf9acc419"
+        }
+      ],
+      "histogram": {
+        "1.0": 5514
+      },
+      "coverage": 5514
+    },
+    "spurious-depths": {
+      "status": "read",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/spurious-depths/ID49_N0_W90/ID49_N0_W90_spurious_depth_areas.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "nodata": 255.0,
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "sha256": "aee03b1590ad21716eaed69344c630c121c24ab995df34ec7d14592ba3912618"
+        }
+      ],
+      "histogram": {},
+      "coverage": 0
+    }
+  }
+}

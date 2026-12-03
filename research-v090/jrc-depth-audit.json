@@ -1,0 +1,536 @@
+{
+  "method": "Static fluvial depth, no event-specific forecast; no nodata imputation. Nearest reprojection onto fixed archived grid; labels previously accessed. Scores only on valid intersection; coverage explicit.",
+  "bounds": [
+    -80.72006172494896,
+    -5.260310644854173,
+    -80.5697448630367,
+    -5.1199167302316795
+  ],
+  "runs": [
+    {
+      "return_period_years": 10,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp10.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp10/ID49_N0_W90/ID49_N0_W90_RP10_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "baf69f3cf966db8cc39949961f4d5d94f091f2ee307953312bc48d1d6e7e17d0"
+        }
+      ],
+      "coverage": 71475,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 10.847999572753906,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 16161,
+            "tp": 176,
+            "fp": 15985,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010890415197079388,
+            "recall": 1.0,
+            "f1": 0.021546183509824325,
+            "iou": 0.010890415197079388,
+            "accuracy": 0.010890415197079388
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 49875,
+            "tp": 653,
+            "fp": 49222,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.013092731829573935,
+            "recall": 1.0,
+            "f1": 0.025847055098163395,
+            "iou": 0.013092731829573935,
+            "accuracy": 0.013092731829573935
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 42053,
+            "tp": 106,
+            "fp": 41947,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0025206287304116236,
+            "recall": 1.0,
+            "f1": 0.005028582271875519,
+            "iou": 0.0025206287304116236,
+            "accuracy": 0.0025206287304116236
+          }
+        }
+      }
+    },
+    {
+      "return_period_years": 20,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp20.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp20/ID49_N0_W90/ID49_N0_W90_RP20_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "c96448f3552ff1e694a10314c48a5584d3f7f83f0d4410d1fbb4e7222c6b1b3c"
+        }
+      ],
+      "coverage": 76244,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 11.236000061035156,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 17496,
+            "tp": 178,
+            "fp": 17318,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010173754000914494,
+            "recall": 1.0,
+            "f1": 0.020142582324318207,
+            "iou": 0.010173754000914494,
+            "accuracy": 0.010173754000914494
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 53699,
+            "tp": 656,
+            "fp": 53043,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.012216242388126408,
+            "recall": 1.0,
+            "f1": 0.024137613834973783,
+            "iou": 0.012216242388126408,
+            "accuracy": 0.012216242388126408
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 44273,
+            "tp": 106,
+            "fp": 44167,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0023942357644614097,
+            "recall": 1.0,
+            "f1": 0.004777034182834224,
+            "iou": 0.0023942357644614097,
+            "accuracy": 0.0023942357644614097
+          }
+        }
+      }
+    },
+    {
+      "return_period_years": 50,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp50.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp50/ID49_N0_W90/ID49_N0_W90_RP50_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "91255190f3d8378b4abd9d71ba2f27f73d78afcff2eb0e5bdc9bb01f7f0bd841"
+        }
+      ],
+      "coverage": 80947,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 11.645999908447266,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 18795,
+            "tp": 179,
+            "fp": 18616,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.009523809523809525,
+            "recall": 1.0,
+            "f1": 0.018867924528301886,
+            "iou": 0.009523809523809525,
+            "accuracy": 0.009523809523809525
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 57441,
+            "tp": 658,
+            "fp": 56783,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.011455232325342525,
+            "recall": 1.0,
+            "f1": 0.022650992271811908,
+            "iou": 0.011455232325342525,
+            "accuracy": 0.011455232325342525
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 46349,
+            "tp": 106,
+            "fp": 46243,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.002286996483203521,
+            "recall": 1.0,
+            "f1": 0.0045635561295877735,
+            "iou": 0.002286996483203521,
+            "accuracy": 0.002286996483203521
+          }
+        }
+      }
+    },
+    {
+      "return_period_years": 75,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp75.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp75/ID49_N0_W90/ID49_N0_W90_RP75_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "a0bdffdcbf1d7296a0a4e26ac1853f89974bb5dedd312cdd795bd8afc26f8367"
+        }
+      ],
+      "coverage": 82594,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 11.807999610900879,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 19274,
+            "tp": 195,
+            "fp": 19079,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010117256407595724,
+            "recall": 1.0,
+            "f1": 0.020031845497971133,
+            "iou": 0.010117256407595724,
+            "accuracy": 0.010117256407595724
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 58816,
+            "tp": 658,
+            "fp": 58158,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.011187431991294886,
+            "recall": 1.0,
+            "f1": 0.0221273161381444,
+            "iou": 0.011187431991294886,
+            "accuracy": 0.011187431991294886
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 46991,
+            "tp": 106,
+            "fp": 46885,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.002255751101274712,
+            "recall": 1.0,
+            "f1": 0.004501348281206871,
+            "iou": 0.002255751101274712,
+            "accuracy": 0.002255751101274712
+          }
+        }
+      }
+    },
+    {
+      "return_period_years": 100,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp100.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp100/ID49_N0_W90/ID49_N0_W90_RP100_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "36fb1e6c7886027c9b13847a70195089c9d439659e8cfe1093a31cbfbde7943e"
+        }
+      ],
+      "coverage": 83868,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 11.916000366210938,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 19746,
+            "tp": 198,
+            "fp": 19548,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010027347310847767,
+            "recall": 1.0,
+            "f1": 0.019855595667870037,
+            "iou": 0.010027347310847767,
+            "accuracy": 0.010027347310847767
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 59851,
+            "tp": 658,
+            "fp": 59193,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010993968354747623,
+            "recall": 1.0,
+            "f1": 0.02174883075245005,
+            "iou": 0.010993968354747623,
+            "accuracy": 0.010993968354747623
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 47408,
+            "tp": 106,
+            "fp": 47302,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0022359095511306107,
+            "recall": 1.0,
+            "f1": 0.004461842825272551,
+            "iou": 0.0022359095511306107,
+            "accuracy": 0.0022359095511306107
+          }
+        }
+      }
+    },
+    {
+      "return_period_years": 200,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp200.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp200/ID49_N0_W90/ID49_N0_W90_RP200_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "0d7641d346323ee7e911edc12f28a0575a6928ae843ab86d04d2336d5b785747"
+        }
+      ],
+      "coverage": 86493,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 12.154000282287598,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 20949,
+            "tp": 213,
+            "fp": 20736,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010167549763711871,
+            "recall": 1.0,
+            "f1": 0.020130422455344486,
+            "iou": 0.010167549763711871,
+            "accuracy": 0.010167549763711871
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 61980,
+            "tp": 658,
+            "fp": 61322,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010616327847692805,
+            "recall": 1.0,
+            "f1": 0.02100961077939909,
+            "iou": 0.010616327847692805,
+            "accuracy": 0.010616327847692805
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 48356,
+            "tp": 106,
+            "fp": 48250,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.002192075440483084,
+            "recall": 1.0,
+            "f1": 0.004374561512112583,
+            "iou": 0.002192075440483084,
+            "accuracy": 0.002192075440483084
+          }
+        }
+      }
+    },
+    {
+      "return_period_years": 500,
+      "url": "https://digital-atlas.s3.amazonaws.com/cdh/data/jrc-glofas-v2.1.2/depth-rp500.vrt",
+      "tiles": [
+        {
+          "url": "https://data.source.coop/nlebovits/jrc-glofas/depth-rp500/ID49_N0_W90/ID49_N0_W90_RP500_depth.tif",
+          "window": [
+            11143,
+            6151,
+            185,
+            173
+          ],
+          "native_resolution": [
+            0.0008333333356347339,
+            0.0008333333333325754
+          ],
+          "nodata": -9999.0,
+          "sha256": "c4a03ea5edd6697d28593af6294801725275b3956c3f9adcd317033c46e6c608"
+        }
+      ],
+      "coverage": 89030,
+      "total": 286935,
+      "status": "compared",
+      "maximum_depth_m": 12.440999984741211,
+      "events": {
+        "2017": {
+          "reference_total": 76972,
+          "reference_positive": 989,
+          "scored": {
+            "n": 21881,
+            "tp": 216,
+            "fp": 21665,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.00987157808144052,
+            "recall": 1.0,
+            "f1": 0.019550165180793774,
+            "iou": 0.00987157808144052,
+            "accuracy": 0.00987157808144052
+          }
+        },
+        "2023": {
+          "reference_total": 218454,
+          "reference_positive": 907,
+          "scored": {
+            "n": 64106,
+            "tp": 663,
+            "fp": 63443,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.010342245655632859,
+            "recall": 1.0,
+            "f1": 0.02047275702882552,
+            "iou": 0.010342245655632859,
+            "accuracy": 0.010342245655632859
+          }
+        },
+        "2026": {
+          "reference_total": 123777,
+          "reference_positive": 106,
+          "scored": {
+            "n": 49251,
+            "tp": 106,
+            "fp": 49145,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.0021522405636433778,
+            "recall": 1.0,
+            "f1": 0.004295236744534717,
+            "iou": 0.0021522405636433778,
+            "accuracy": 0.0021522405636433778
+          }
+        }
+      }
+    }
+  ]
+}
