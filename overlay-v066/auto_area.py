@@ -82,7 +82,7 @@ def auto_calculate(s):
     if origin=='archived_dem':
         # Preserve original numerical results and frozen AI; no altered storm data.
         mode='retro' if getattr(s,'issued_at',None) else 'forecast' if s.mode=='forecast' else 'imerg'
-        r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,issued_at=getattr(s,'issued_at',None),compare=True,design=design))
+        r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,issued_at=getattr(s,'issued_at',None),compare=True,design=design,roi_geometry=s.roi_geometry if getattr(s,'roi_design',False) else None))
         if not np.allclose(r['corners'],sel['corners'],rtol=0,atol=1e-9):raise RuntimeError('Selección y malla no coinciden')
     else:
         z=remote_dem(tr,n,dx);p=(round(s.lon,4),round(s.lat,4));pts=(p,)
@@ -94,7 +94,11 @@ def auto_calculate(s):
         prior=int(w.get('antecedent_hours',24))
         grid=point_grid(z,tr,CRS,pts);cap={}
         frames,metrics,mass,_,_=physical(z,dx,raw,soil,grid,s.hours,prior=prior,capture=cap)
-        comparison=compare(z,dx,grid,cap,frames,metrics,design=design)
+        mask=None
+        if getattr(s,'roi_design',False) and getattr(s,'roi_geometry',None) is not None:
+            from roi import rasterize_roi
+            mask,_=rasterize_roi(s.roi_geometry,tr,z.shape,dx)
+        comparison=compare(z,dx,grid,cap,frames,metrics,design=design,roi_mask=mask)
         from rain_evidence import rainfall
         r=dict(rainfall=rainfall(raw,grid,prior),shape=[n,n],cell_m=dx,area_km2=sel['area_km2'],corners=sel['corners'],frames=frames,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,terrain_mesh=mesh_payload(z,tr,CRS),comparison=comparison,kind='forecast' if s.mode=='forecast' else 'historical_reconstruction',scope='automatic_area',start_utc=iso(start),source=sel['source'],ai={'status':'out_of_domain','reason':'CNN-GRU validada numéricamente solo en DEM metropolitano 30 m; no aplicada a esta malla de 60 m'},encoding='uint16_le_mm',warning='Cribado pluvial, sin caudal fluvial acoplado ni red de drenaje medida. DEM remuestreado a 60 m, no resolución predial. Antecedentes disponibles: '+str(prior)+' h. Profundidad calculada, no observada.')
     if getattr(s,'issued_at',None) and origin!='archived_dem':

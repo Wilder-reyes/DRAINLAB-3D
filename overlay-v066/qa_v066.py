@@ -58,3 +58,24 @@ c,_=count_exposure(rr,[node_at(5,5,101,'school'),node_at(40,40,102,'hospital')])
 assert c['educacion']=={'mapped':1,'exposed':1} and c['salud']=={'mapped':0,'exposed':0}
 assert wet_geometry(rr).difference(study_boundary(rr)).area<1e-20
 print('PASS v0.80 infrastructure inside actual ROI only',flush=True)
+
+# Actual public-coordinate regression from the supplied v0.80 evidence.
+from auto_area import auto_calculate
+from roi import rasterize_roi
+poly={'type':'Polygon','coordinates':[[[-80.6479537,-5.1974845],[-80.6482365,-5.1973573],[-80.6486326,-5.1971986],[-80.6483788,-5.1963892],[-80.6480759,-5.1964898],[-80.647557,-5.1966641],[-80.6476444,-5.1968637],[-80.6479537,-5.1974845]]]}
+# Avoid live provider queries in build: urban uses the archived DEM and IMERG directly.
+u=urban(UrbanRequest(lon=-80.64791,lat=-5.19710,width_m=1500,mode='imerg',day=date(2023,4,3),hours=6,compare=True,design=True,roi_geometry=poly))
+tr,n,dx,_=plan_grid(-80.64791,-5.19710,1500);u=attach_roi(u,poly,tr,dx)
+assert u['roi']['cells']==9 and max(m['maximum_m'] for m in u['roi']['metrics'])==.007
+assert u['comparison']['design_scope']=='selected_polygon' and u['comparison']['design'] is None
+assert [a['id'] for a in u['comparison']['alternatives']]==['runoff']
+assert u['roi']['metrics'][-1]['maximum_m']==.003
+from interventions import compare
+# Target selection fixture: greater exterior depth must never select the exterior cell.
+z=np.zeros((5,5));grid=np.zeros_like(z,dtype=int);initial=np.zeros_like(z);initial[1,1]=.4;initial[3,3]=.8
+from interventions import encode,stats
+bf=[encode(initial),encode(initial)];bm=[stats(initial,30),stats(initial,30)]
+local=np.zeros_like(z,dtype=bool);local[1,1]=True
+c=compare(z,30,grid,{'initial':initial,'effective':np.zeros((1,1))},bf,bm,design=True,roi_mask=local)
+assert c['design']['critical_cell']==[1,1] and all(a['pump_cell'] in (None,[1,1]) for a in c['alternatives'])
+print('PASS v0.81 actual dry ROI and targeted interior critical cell; no unrelated pump',flush=True)

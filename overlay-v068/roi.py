@@ -41,9 +41,9 @@ def polygon_metrics(frames,mask,dx):
         out.append({'wet_km2':float((h>=50).sum()*dx*dx/1e6),'critical_km2':float((h>=300).sum()*dx*dx/1e6),'maximum_m':float(h.max(initial=0))/1000,'volume_m3':float(h.astype(np.float64).sum()*dx*dx/1000)})
     return out
 
-def attach_roi(r,g,tr,dx):
+def rasterize_roi(g,tr,shape_,dx):
     geom=validated_geometry(g)
-    rows,cols=r['shape']
+    rows,cols=shape_
     window=Polygon([tr*(0,0),tr*(cols,0),tr*(cols,rows),tr*(0,rows)])
     p=projected(geom)
     if not window.buffer(dx*.05).covers(p):raise ValueError('El perímetro debe quedar dentro del dominio de cálculo; amplíe el sector')
@@ -51,6 +51,11 @@ def attach_roi(r,g,tr,dx):
     mask=rasterize([(mapping(p),1)],out_shape=(rows,cols),transform=tr,fill=0,dtype='uint8',all_touched=False).astype(bool)
     cells=int(mask.sum())
     if cells==0:raise ValueError('El perímetro no contiene centros de celdas; amplíe la zona')
+    return mask,p
+
+def attach_roi(r,g,tr,dx):
+    mask,p=rasterize_roi(g,tr,r['shape'],dx)
+    cells=int(mask.sum())
     r['roi']={'geometry':g,'source':'Perímetro seleccionado por el usuario','vector_area_km2':float(p.area/1e6),'raster_area_km2':float(cells*dx*dx/1e6),'cells':cells,'cell_m':dx,'mask_encoding':'uint8_row_major','mask_u8':base64.b64encode(mask.astype('uint8').tobytes()).decode(),'metrics':polygon_metrics(r['frames'],mask,dx),'alternatives':{a['id']:polygon_metrics(a['frames'],mask,dx) for a in (r.get('comparison') or {}).get('alternatives',[])},'warning':'Indicadores de las celdas cuyo centro cae dentro del perímetro. Flujo, conservación de masa, CNN-GRU y validación previa mantienen el dominio hidráulico completo. No es precisión predial.'}
     return r
 

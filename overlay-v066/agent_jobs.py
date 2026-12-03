@@ -27,6 +27,7 @@ class JobInput(BaseModel):
     day:date|None=None
     issued_at:datetime|None=None
     roi_geometry:dict|None=None
+    roi_design:bool=False
     @model_validator(mode='after')
     def contract(self):
         if self.scope=='admin':
@@ -62,11 +63,11 @@ def cleanup(evict=False):
         if not ids:break
         del JOBS[min(ids,key=lambda k:JOBS[k]['updated'])]
 def evidence(r):
-    m=r['metrics'];base=m[-1]
+    roi=r.get('roi');m=roi['metrics'] if roi else r['metrics'];base=m[-1]
     opts=[]
     for a in (r.get('comparison') or {}).get('alternatives',[]):
-        opts.append({'id':a['id'],'title':a['title'],'final':a['metrics'][-1],'assumption':a['assumption']})
-    return {'base':base,'peak_m':max(x['maximum_m'] for x in m),'peak_critical_km2':max(x['critical_km2'] for x in m),'alternatives':opts,'ai_status':r.get('ai',{}).get('status','not_applicable'),'source':r.get('source'),'weather_provider':r.get('weather',{}).get('provider'),'warning':r.get('warning'),'start_utc':r.get('start_utc')}
+        opts.append({'id':a['id'],'title':a['title'],'final':(roi['alternatives'][a['id']] if roi else a['metrics'])[-1],'assumption':a['assumption']})
+    return {'scope':'perímetro seleccionado' if roi else 'dominio hidráulico','base':base,'peak_m':max(x['maximum_m'] for x in m),'peak_critical_km2':max(x['critical_km2'] for x in m),'alternatives':opts,'ai_status':r.get('ai',{}).get('status','not_applicable'),'source':r.get('source'),'weather_provider':r.get('weather',{}).get('provider'),'warning':r.get('warning'),'start_utc':r.get('start_utc')}
 def work(j,s):
     try:
         r=calculate(s);ev=evidence(r);b=json.dumps(r,separators=(',',':'),allow_nan=False).encode()
@@ -152,7 +153,7 @@ def answer(ev,focus):
     if focus=='ai':return 'Estado de CNN-GRU: '+str(ev['ai_status'])+'. La comparación neuronal, cuando existe, es experimental en una ventana seca y cerrada de 6 h; no sustituye la malla abierta ni implica validación empírica.'
     if focus in ('depth','area','volume'):
         key={'depth':'maximum_m','area':'critical_km2','volume':'volume_m3'}[focus];unit={'depth':'m','area':'km²','volume':'m³'}[focus];title={'depth':'Profundidad máxima final','area':'Área final con profundidad ≥ 30 cm','volume':'Volumen final'}[focus]
-        lines=[f'{title}: base {b[key]:.3f} {unit}.']
+        lines=[f"{title} ({ev.get('scope','dominio hidráulico')}): base {b[key]:.3f} {unit}."]
         for a in opts:lines.append(f"{a['title']}: {a['final'][key]:.3f} {unit}.")
         if opts:
             best=min(opts,key=lambda a:a['final'][key]);delta=b[key]-best['final'][key]
@@ -160,7 +161,7 @@ def answer(ev,focus):
         else:lines.append('No se calcularon alternativas a esta escala; seleccione un área de estudio automática.')
         return ' '.join(lines)+' Son escenarios hipotéticos, sujetos a factibilidad y verificación.'
     if focus=='summary':
-        return f"El escenario alcanza {ev['peak_m']:.3f} m de profundidad máxima entre estados horarios y {ev['peak_critical_km2']:.3f} km² con ≥ 30 cm. "+('Compare las medidas con las métricas de área, profundidad y volumen. ' if opts else 'Seleccione un área de estudio automática para comparar intervenciones. ')+('Priorizar inspección de puntos bajos y salidas.' if ev['peak_m']>=.3 else 'Mantener vigilancia; este escenario no demuestra ausencia de riesgo.')+' No emitir una decisión constructiva sin comprobación de campo.'
+        return f"En el {ev.get('scope','dominio hidráulico')}, el escenario alcanza {ev['peak_m']:.3f} m de profundidad máxima entre estados horarios y {ev['peak_critical_km2']:.3f} km² con ≥ 30 cm. "+('Compare las medidas con las métricas de área, profundidad y volumen. ' if opts else 'Seleccione un área de estudio automática para comparar intervenciones. ')+('Priorizar inspección de puntos bajos y salidas.' if ev['peak_m']>=.3 else 'Mantener vigilancia; este escenario no demuestra ausencia de riesgo.')+' No emitir una decisión constructiva sin comprobación de campo.'
     return 'Puedo explicar este análisis, sus fuentes, limitaciones, CNN-GRU y comparar área, profundidad o volumen. No tengo evidencia para responder otras consultas.'
 @router.post('/agent/chat')
 def chat(s:ChatInput):

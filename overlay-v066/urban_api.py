@@ -33,6 +33,7 @@ def metro_mesh():
 class UrbanRequest(BaseModel):
     compare:bool=False
     design:bool=False
+    roi_geometry:dict|None=None
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     lon:float=Field(ge=-80.72,le=-80.57)
     lat:float=Field(ge=-5.26,le=-5.12)
@@ -82,7 +83,11 @@ def urban(s:UrbanRequest):
         if s.compare:
             from interventions import compare
             from forecast_api import ai_comparison
-            comparison=compare(z,30.,grid,capture,frames,metrics,design=s.design)
+            mask=None
+            if s.roi_geometry is not None:
+                from roi import rasterize_roi
+                mask,_=rasterize_roi(s.roi_geometry,tr,z.shape,30.)
+            comparison=compare(z,30.,grid,capture,frames,metrics,design=s.design,roi_mask=mask)
             a=n//2-12;b=a+24
             ai=ai_comparison(z[a:b,a:b],raw[prior:prior+6],grid[a:b,a:b],'archived_dem',6)
             ai['comparison_scope']='Ventana central 720 × 720 m, primeras 6 h; escenario separado, seco y cerrado'

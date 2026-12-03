@@ -12,7 +12,7 @@ from shapely.ops import unary_union,transform as geom_transform
 from shapely import make_valid
 from rasterio.features import shapes
 from rasterio.transform import Affine
-from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,Image as PDFImage,PageBreak
+from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,Image as PDFImage,PageBreak,KeepTogether
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -168,6 +168,8 @@ def pdf_bytes(r,inventory=None):
         t=Table(data,colWidths=widths,repeatRows=1);t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#24496b')),('TEXTCOLOR',(0,0),(-1,0),colors.white),('FONTNAME',(0,0),(-1,0),'Helvetica-Bold'),('FONTSIZE',(0,0),(-1,-1),9),('VALIGN',(0,0),(-1,-1),'TOP'),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,colors.HexColor('#eef3f7')]),('BOTTOMPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),7)]));story.append(t);story.append(Spacer(1,10))
     p('DRAINLAB 3D | Informe de ingeniería preventiva','Title')
     p(f"{r.get('name','Área de estudio')} · {r.get('area_km2','—')} km² · malla {r['shape'][0]} × {r['shape'][1]}, {r['cell_m']} m · inicio UTC {r.get('start_utc')}")
+    anchor=(r.get('selection') or {}).get('anchor')
+    if anchor:p(f"Coordenadas de ejecución: {anchor['lat']:.5f}, {anchor['lon']:.5f}")
     p('Resultados calculados, no profundidades observadas. Decisión profesional requerida.')
     p('Resultados del dominio hidráulico completo al final del horizonte','Heading2')
     def row(name,m):return [name,f"{m['maximum_m']:.3f}",f"{m['critical_km2']:.4f}",f"{m['wet_km2']:.4f}",f"{m['volume_m3']:.0f}"]
@@ -175,15 +177,19 @@ def pdf_bytes(r,inventory=None):
     table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',r['metrics'][-1])]+[row(a['title'],a['metrics'][-1]) for a in opts],[155,65,85,85,80])
     if r.get('roi'):
         roi=r['roi'];p('Resultados dentro del perímetro seleccionado','Heading2');p(f"Área vectorial {roi['vector_area_km2']:.4f} km² · área rasterizada {roi['raster_area_km2']:.4f} km² · {roi['cells']} celdas")
-        table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',roi['metrics'][-1])]+[row(a['title'],roi['alternatives'][a['id']][-1]) for a in opts],[155,65,85,85,80]);p(roi['warning'])
-    p('Mapa de máxima profundidad calculada','Heading2')
+        table([['Escenario','Máx. (m)','≥30 cm km²','≥5 cm km²','Volumen m³'],row('Base',roi['metrics'][-1])]+[row(a['title'],roi['alternatives'][a['id']][-1]) for a in opts],[155,65,85,85,80]);p(roi['warning']);p(f"Máxima profundidad horaria del perímetro: {max(m['maximum_m'] for m in roi['metrics'])*1000:.0f} mm. {'Muestra espacial muy pequeña; no usar como evaluación predial.' if roi['cells']<25 else ''}")
+    map_title=Paragraph('Mapa de máxima profundidad calculada · '+('perímetro' if r.get('roi') else 'dominio'),styles['Heading2'])
     h=peak_depth(r);rgb=np.full((*h.shape,3),[237,241,246],dtype=np.uint8);rgb[h>=50]=[121,194,235];rgb[h>=300]=[30,113,185];rgb[h>=1000]=[15,47,112]
     selected=roi_mask(r)
-    if selected is not None:rgb[~selected]=[255,255,255]
-    im=Image.fromarray(rgb);img=io.BytesIO();im.save(img,format='PNG');img.seek(0)
-    rows,cols=h.shape;scale=235/max(rows,cols)
-    story.append(PDFImage(img,width=cols*scale,height=rows*scale));p('Gris: <5 cm · celeste: 5–30 cm · azul: 30–100 cm · oscuro: ≥1 m. Blanco: fuera del perímetro cuando existe máscara. Norte arriba aproximado; mapa de malla, sin base cartográfica.')
+    if selected is not None:
+        rgb[~selected]=[255,255,255]
+        ys,xs=np.where(selected);rgb=rgb[ys.min():ys.max()+1,xs.min():xs.max()+1]
+    rows,cols=rgb.shape[:2];scale=195/max(rows,cols)
+    im=Image.fromarray(rgb).resize((cols*max(1,400//max(rows,cols)),rows*max(1,400//max(rows,cols))),Image.Resampling.NEAREST);img=io.BytesIO();im.save(img,format='PNG');img.seek(0)
+    caption=Paragraph('Gris: &lt;5 cm · celeste: 5–30 cm · azul: 30–100 cm · oscuro: ≥1 m. Blanco: fuera del perímetro. Vista recortada a las celdas seleccionadas, no se aumenta la resolución del modelo. Norte arriba aproximado; sin base cartográfica.',styles['BodyText'])
+    story.append(KeepTogether([map_title,PDFImage(img,width=cols*scale,height=rows*scale),caption,Spacer(1,8)]))
     p('Alternativas y decisión','Heading2')
+    if r.get('comparison'):p(r['comparison'].get('design_note','Intervenciones del dominio; revisar su ubicación antes de usar como solución local.'))
     for a in opts:p(a['title']+': '+a['assumption'])
     if inventory:
         p('Infraestructura potencialmente expuesta','Heading2')
@@ -195,7 +201,7 @@ def pdf_bytes(r,inventory=None):
     def pct(v):return 'No definida' if v is None else f'{100*v:.2f}%'
     if a:
         p('Comparación neuronal de este caso · ventana física cerrada, 576 celdas, umbral 5 cm, primeras 6 h','Heading2')
-        table([['Métrica','Valor']]+[[k,pct(a[k])] for k in ('precision','recall','f1','accuracy','iou')]+[['MAE',f"{a['mae_mm']:.2f} mm"],['RMSE',f"{a['rmse_mm']:.2f} mm"]],[250,220]);p(f"VP {a['tp']} · FP {a['fp']} · FN {a['fn']} · VN {a['tn']}. No es validación empírica ni se restringe al perímetro.")
+        table([['Métrica','Valor']]+[[k,pct(a[k])] for k in ('precision','recall','f1','accuracy','iou')]+[['MAE',f"{a['mae_mm']:.2f} mm"],['RMSE',f"{a['rmse_mm']:.2f} mm"]],[250,220]);table([['Referencia física / CNN-GRU','Inundado','No inundado'],['Inundado',str(a['tp']),str(a['fn'])],['No inundado',str(a['fp']),str(a['tn'])]],[250,110,110]);p('Matriz de confusión numérica. No es validación empírica ni se restringe al perímetro.')
     else:p('Sin comparación neuronal compatible para este caso.')
     b=r.get('backtest')
     if b:
