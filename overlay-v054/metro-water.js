@@ -82,7 +82,7 @@ function attach(st){
 }
 function render(st,t=performance.now()){
  const d=st.data;if(!d)return;const [rows,cols]=d.shape; if(!st.depth||st.depth.length!==rows*cols)st.depth=new Float32Array(rows*cols);const attached=attach(st);const depth=blend(d,st.hour,st.depth),th=Number(st.ui.threshold.value);
- const pixels={};for(const k of ['water','impact','observed']){if(!st.canvases[k]){st.canvases[k]=document.createElement('canvas');st.canvases[k].width=cols;st.canvases[k].height=rows;}const ctx=st.canvases[k].getContext('2d');pixels[k]={ctx,img:ctx.createImageData(cols,rows)};}
+ const pixels={};for(const k of ['water','impact','observed']){if(!st.canvases[k]||st.canvases[k].width!==cols||st.canvases[k].height!==rows){st.canvases[k]=document.createElement('canvas');st.canvases[k].width=cols;st.canvases[k].height=rows;}const ctx=st.canvases[k].getContext('2d');pixels[k]={ctx,img:ctx.createImageData(cols,rows)};}
  const a=pixels.water.img.data,b=pixels.impact.img.data,c=pixels.observed.img.data;
  for(let i=0;i<depth.length;i++){
   const z=depth[i],x=i%cols,y=Math.floor(i/cols),j=4*i;
@@ -93,7 +93,7 @@ function render(st,t=performance.now()){
  }
  for(const k of Object.keys(pixels)){const p=pixels[k];p.ctx.putImageData(p.img,0,0);if(attached)st.map.getSource(ID+'-'+k)?.play?.();}
  const preview=st.ui.preview,pc=preview.getContext('2d');pc.clearRect(0,0,preview.width,preview.height);pc.fillStyle='#dbe6e8';pc.fillRect(0,0,preview.width,preview.height);pc.imageSmoothingEnabled=true;for(const [k,visible] of [['water',st.ui.water.checked],['impact',st.ui.impact.checked],['observed',st.ui.obs.checked]])if(visible)pc.drawImage(st.canvases[k],0,0,preview.width,preview.height);
- st.ui.previewnote.textContent=attached?'Malla calculada · vista auxiliar':'Malla calculada · mapa pendiente de cargar';
+ st.ui.previewnote.textContent=attached?'Malla calculada · vista auxiliar':'Malla calculada · mapa pendiente de cargar';if(!attached)st.ui.preview.closest('details').open=true;
  clearTimeout(st.sleep);st.sleep=setTimeout(()=>{if(!st.playing)for(const k of Object.keys(pixels))st.map.getSource(ID+'-'+k)?.pause?.();},180);
  if(attached){setLayers(st);st.map.triggerRepaint();}
  const q=measures(depth,d.cell_m,th);st.ui.wet.textContent=fmt(q.wet)+' km²';st.ui.high.textContent=fmt(q.high)+' km²';st.ui.max.textContent=fmt(q.max)+' m';st.ui.seek.value=st.hour;
@@ -114,7 +114,7 @@ function play(st){
  st.raf=requestAnimationFrame(tick);
 }
 function setData(st,d,mode,animate=false){
- stop(st);clearSources(st);st.data=d;st.mode=mode;st.hour=d.kind==='historical'?d.times_h.at(-1):d.times_h[0];
+ stop(st);clearSources(st);st.canvases={};st.depth=null;st.data=d;st.mode=mode;st.hour=d.kind==='historical'?d.times_h.at(-1):d.times_h[0];
  st.ui.seek.min=d.times_h[0];st.ui.seek.max=d.times_h.at(-1);st.ui.seek.step='0.01';st.ui.seek.disabled=d.frames.length<2;st.ui.play.disabled=d.frames.length<2;
  st.ui.obs.disabled=!d.observed;st.ui.obs.checked=false;st.ui.warning.textContent=d.warning;
  st.ui.title.textContent=mode==='metro'?'Piura metropolitana · '+fmt(d.area_km2,1)+' km²':'Recorte local · SWE';
@@ -125,7 +125,7 @@ function setData(st,d,mode,animate=false){
 }
 async function load(st,history){
  stop(st);st.abort?.abort();const ctl=new AbortController();st.abort=ctl;const intensity=Number(st.ui.rain.value),hours=Number(st.ui.duration.value);
- if(!history&&(!Number.isFinite(intensity)||intensity<0||intensity>160||intensity*hours>500)){msg(st,'Ingrese 0–160 mm/h y máximo 500 mm acumulados.',true);return;}
+ if(!history&&(!Number.isFinite(intensity)||intensity<0||intensity>160||intensity*hours>500)){st.abort=null;msg(st,'Ingrese 0–160 mm/h y máximo 500 mm acumulados.',true);return;}
  st.ui.run.disabled=true;st.ui.history.disabled=true;const deadline=setTimeout(()=>ctl.abort('timeout'),115000);msg(st,history?'Cargando reconstrucción archivada…':'Calculando toda la malla metropolitana…');
  try{
   const path='/api/v6/metro/'+(history?'history/'+history:'scenario');
@@ -162,7 +162,7 @@ bridge.paint=function(map,geo,after,hour,is3d,id,fitFlag){
  const st=states.get(map);
  if(!st){previous.paint(map,geo,after,hour,is3d,id,fitFlag);return;}
  if(st.last3d!==is3d){st.last3d=is3d;if(st.mode==='metro')setTerrain(st,is3d);}
- if(id&&(id!==st.localId||st.lastLocalGeo!==(after||geo))){const d=localData(after||geo);if(d){st.localId=id;st.lastLocalGeo=after||geo;st.local=d;st.abort?.abort();st.abort=null;st.ui.run.disabled=false;st.ui.history.disabled=false;if(st.relief)setTerrain(st,false);setData(st,d,'local');st.hour=hour??d.times_h.at(-1);render(st);}}
+ if(id&&(id!==st.localId||st.lastLocalAfter!==Boolean(after))){ const d=localData(after||geo);if(d){st.localId=id;st.lastLocalAfter=Boolean(after);st.local=d;st.abort?.abort();st.abort=null;st.ui.run.disabled=false;st.ui.history.disabled=false;if(st.relief)setTerrain(st,false);setData(st,d,'local');st.hour=hour??d.times_h.at(-1);render(st);}}
  if(st.mode==='local'&&st.data&&hour!==st.lastHour&&!st.playing){st.hour=hour??st.data.times_h.at(-1);render(st);}
  st.lastHour=hour;
  if(!st.data)previous.paint(map,geo,after,hour,is3d,id,fitFlag);
