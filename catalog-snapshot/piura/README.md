@@ -1,0 +1,3 @@
+# Piura geographic snapshot
+
+Immutable snapshot acquired 2026-12-03. OSM database from Geofabrik archive replication timestamp 2026-12-02T21:21:44Z, SHA-256 4ab948d3618a45dc58f9b092ec0ee145923288ef505c24006290efe4ae41b3ad. © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright . Independent administrative reference boundaries from INDECI GeoSINPAD. See manifest.json for source URLs and exact per-file checksums. COFOPRI counts are metadata only; no COFOPRI geometry or private records are included. Run `python3 frontend-clean/scripts/freeze-catalog.py frontend-clean/public/catalog/piura catalog-snapshot/piura` from repository root to verify the dataset and build the selector index. Do not silently replace this archive during normal builds.
