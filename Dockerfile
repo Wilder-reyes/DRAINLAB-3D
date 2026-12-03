@@ -20,6 +20,9 @@ COPY overlay-v066/interventions.py /app/interventions.py
 COPY overlay-v061/qa_interventions.py /app/qa_interventions.py
 COPY overlay-v066/agent_jobs.py /app/agent_jobs.py
 COPY overlay-v067/retro.py /app/retro.py
+COPY overlay-v088/gfs_archive.py /app/gfs_archive.py
+COPY overlay-v088/gfs-20261129.json /app/data/gfs-20261129.json
+COPY overlay-v088/qa_gfs.py /app/qa_gfs.py
 COPY overlay-v068/roi.py /app/roi.py
 COPY overlay-v068/qa_roi.py /app/qa_roi.py
 COPY overlay-v067/qa_retro.py /app/qa_retro.py
@@ -37,5 +40,5 @@ RUN printf '\nfrom forecast_api import router as forecast_router\napp.include_ro
 COPY catalog-snapshot/piura/admin-*.geojson catalog-snapshot/piura/manifest.json /tmp/admin-source/
 COPY overlay-v085/install_admin_snapshot.py /app/install_admin_snapshot.py
 COPY overlay-v085/qa_catalog.py /app/qa_catalog.py
-RUN pip install --no-cache-dir -r requirements.txt shapely==2.1.2 reportlab==4.4.9 && python install_admin_snapshot.py && python qa_catalog.py && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py && python qa_rain.py && python qa_v066.py && python qa_retro.py && python qa_roi.py
+RUN pip install --no-cache-dir -r requirements.txt shapely==2.1.2 reportlab==4.4.9 && python install_admin_snapshot.py && python qa_catalog.py && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py && python qa_rain.py && python qa_v066.py && python qa_retro.py && python qa_gfs.py && python qa_roi.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

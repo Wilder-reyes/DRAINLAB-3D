@@ -24,7 +24,11 @@ def cycle(t):
     return x.replace(hour=(x.hour//6)*6,minute=0,second=0,microsecond=0)
 @lru_cache(maxsize=12)
 def archived_weather(points,start,hours):
-    start=normalize_issue(start,hours);run=cycle(start)
+    start=normalize_issue(start,hours)
+    from gfs_archive import fixed_gfs
+    fixed=fixed_gfs(points,start,hours)
+    if fixed is not None:return fixed
+    run=cycle(start)
     if run<FIRST:raise HTTPException(422,'Sin corrida archivada verificada para esta fecha. El proveedor ECMWF empieza en marzo de 2024; no se sustituye por IMERG observado. Para 2017/2023 se requiere recuperar GFS histórico.')
     params={'latitude':','.join(str(p[1]) for p in points),'longitude':','.join(str(p[0]) for p in points),'models':'ecmwf_ifs','run':run.strftime('%Y-%m-%dT%H:%M'),'hourly':'precipitation,temperature_2m,relative_humidity_2m','timezone':'GMT','forecast_days':4,'precipitation_unit':'mm','cell_selection':'nearest'}
     payload=request_weather(URL,params)
