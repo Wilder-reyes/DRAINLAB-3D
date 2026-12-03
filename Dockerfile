@@ -6,5 +6,7 @@ COPY release-parts/ /tmp/release-parts/
 RUN cat /tmp/release-parts/part-* > /tmp/release.zip && echo '231ba2944b3aa0ccac2446be883be0ac1c35001318bc52eab5d703e23ed7f756  /tmp/release.zip' | sha256sum -c - && python -m zipfile -e /tmp/release.zip /tmp/release && cp -a /tmp/release/backend/. /app/ && python -m zipfile -e /tmp/release/runtime_data.zip /app && rm -rf /tmp/release /tmp/release.zip /tmp/release-parts
 COPY overlay-v052/regional_api.py /app/regional_api.py
 RUN printf '\nfrom regional_api import router as regional_router\napp.include_router(regional_router)\n' >> /app/serve.py && sed -i "s/version='0.5.0'/version='0.5.2'/" /app/serve.py
+COPY overlay-v053/metro_api.py /app/metro_api.py
+RUN printf '\nfrom metro_api import router as metro_router\napp.include_router(metro_router)\n' >> /app/serve.py && sed -i "s/version='0.5.2'/version='0.5.3'/" /app/serve.py
 RUN pip install --no-cache-dir -r requirements.txt && python prewarm_preview.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
