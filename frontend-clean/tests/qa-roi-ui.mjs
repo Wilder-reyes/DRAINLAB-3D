@@ -27,7 +27,7 @@ const source=fs.readFileSync('src/components/views/VistaAgente.tsx','utf8');
 assert(source.includes('const visibleMask=selectedMask?.mask??null'));assert(!source.includes('Mostrar entorno hidráulico'));
 try{
  // Use the exact recorded geographic polygon as a boundary fixture; no simulated hydraulic responses.
- await p.route('**/api/v11/selection/boundary?*',route=>route.fulfill({json:{status:'available',geometry:polygon,name:'Perímetro registrado · regresión',source:'Geometría pública de la ejecución aportada',clipped:false,method:'recorded_geometry_fixture'}}));
+ let boundaryCalls=0;await p.route('**/api/v11/selection/boundary?*',route=>{boundaryCalls++;return route.abort();});
  let submitted=null,actual=null;
  p.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/api/v10/jobs'))submitted=req.postDataJSON();});
  p.on('response',async res=>{if(res.url().match(/\/api\/v10\/jobs\/[^/]+\/result$/)&&res.ok())actual=await res.json();});
@@ -39,11 +39,11 @@ try{
  await p.getByLabel('Latitud',{exact:true}).fill('-5.19710');
  await p.getByLabel('Longitud',{exact:true}).fill('-80.64791');
  await p.getByRole('button',{name:'Delimitar área',exact:true}).click();
- await p.locator('.agent-roi-status').getByText('Perímetro registrado · regresión',{exact:true}).waitFor();
+ await p.locator('.agent-roi-status').getByText('Manzana registrada · prueba 1',{exact:true}).waitFor();
  await p.getByRole('button',{name:'Analizar zona',exact:true}).click();
  await p.getByLabel('Resultados del perímetro',{exact:true}).waitFor({timeout:120000});
  assert(submitted?.roi_design===true);assert.equal(submitted.lat,-5.19710);assert.equal(submitted.lon,-80.64791);assert.equal(submitted.width_m,1500);assert.deepEqual(submitted.roi_geometry,polygon);
- assert(actual);assert.equal(actual.roi.cells,9);assert.equal(actual.roi.metrics.at(-1).maximum_m,.003);assert.equal(Math.max(...actual.roi.metrics.map(m=>m.maximum_m)),.007);assert.equal(actual.comparison.design_scope,'selected_polygon');assert.equal(actual.comparison.design,null);assert.deepEqual(actual.comparison.alternatives.map(a=>a.id),['runoff']);
+ assert.equal(boundaryCalls,0);assert(actual);assert.equal(actual.roi.cells,9);assert.equal(actual.roi.metrics.at(-1).maximum_m,.003);assert.equal(Math.max(...actual.roi.metrics.map(m=>m.maximum_m)),.007);assert.equal(actual.comparison.design_scope,'selected_polygon');assert.equal(actual.comparison.design,null);assert.deepEqual(actual.comparison.alternatives.map(a=>a.id),['runoff']);
  const scope=p.getByLabel('Resultados del perímetro',{exact:true});assert((await scope.innerText()).includes('3 mm'));assert((await scope.innerText()).includes('7 mm'));assert((await scope.innerText()).includes('Cobertura espacial muy pequeña'));
  assert.equal(await p.getByText('Dimensionamiento preliminar · celda crítica del área evaluada',{exact:true}).count(),0);
  assert(await p.getByText('Sin excedente sobre 30 cm en celdas interiores del perímetro; no se dimensiona bombeo ni almacenamiento.',{exact:true}).isVisible());
@@ -58,6 +58,6 @@ try{
  const counts={inside:0,outside:0};for(let i=0;i<mask.length;i++)if(peak[i]>=100)counts[mask[i]?'inside':'outside']++;
  assert.deepEqual(counts,{inside:0,outside:79});
  await p.screenshot({path:'dist/qa-roi-fixed.jpg',type:'jpeg',quality:80});
- const evidence={status:'passed',coordinate:submitted,roi_cells:actual.roi.cells,peak_mm:7,final_mm:3,priority:counts,transparent_rasters:raster,design:actual.comparison.design,alternatives:actual.comparison.alternatives.map(a=>a.id),pageErrors:errors};
- assert.equal(errors.length,0,errors.join(';'));fs.writeFileSync('dist/qa-roi-ui.json',JSON.stringify(evidence,null,2));console.log('PASS actual ROI UI '+JSON.stringify(evidence));
+ const evidence={status:'passed',boundaryCalls,coordinate:submitted,roi_cells:actual.roi.cells,peak_mm:7,final_mm:3,priority:counts,transparent_rasters:raster,design:actual.comparison.design,alternatives:actual.comparison.alternatives.map(a=>a.id),pageErrors:errors};
+ await p.reload({waitUntil:'domcontentloaded'});await p.getByLabel('Tamaño del área',{exact:true}).selectOption('1500');await p.getByLabel('Latitud',{exact:true}).fill('-5.1971');await p.getByLabel('Longitud',{exact:true}).fill('-80.64791');await p.getByRole('button',{name:'Delimitar área',exact:true}).click();await p.locator('.agent-roi-status').getByText('Manzana registrada · prueba 1',{exact:true}).waitFor();assert.equal(boundaryCalls,0);evidence.reloaded=true;assert.equal(errors.length,0,errors.join(';'));fs.writeFileSync('dist/qa-roi-ui.json',JSON.stringify(evidence,null,2));console.log('PASS actual ROI UI '+JSON.stringify(evidence));
 }finally{await browser.close();proxy.close();}

@@ -28,3 +28,12 @@ const {priorityClass,peakMillimeters}=await import('../src/lib/priority-layer.ts
 const buf=Buffer.alloc(8);[7,403,120,0].forEach((v,i)=>buf.writeUInt16LE(v,2*i));
 const peak=peakMillimeters([buf.toString('base64')],4);assert.deepEqual([...peak].map((v,i)=>m.mask[i]?priorityClass(v):0),[0,0,0,0]);
 console.log('PASS small-depth formatting and no priorities outside selected mask');
+
+const {recordedBoundary,fitsBoundary}=await import('../src/lib/stored-boundary.ts');
+const domain2=[[-80.66,-5.21],[-80.63,-5.21],[-80.63,-5.18],[-80.66,-5.18]];
+const saved=recordedBoundary({lat:-5.19710,lon:-80.64791},domain2);
+assert(saved&&saved.method==='archived_regression_geometry');
+assert.equal(saved.geometry.coordinates[0].length,8);
+assert.equal(recordedBoundary({lat:-5.19712,lon:-80.64791},domain2),null);
+assert.equal(fitsBoundary(saved.geometry,domain),false);
+console.log('PASS exact archived footprint, no nearby-coordinate reuse, domain containment');

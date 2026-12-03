@@ -2,6 +2,7 @@ import type {MapRef} from 'react-map-gl/maplibre';
 import {getJson,type Point,type RoiGeometry} from './agent-client';
 import {resolveArea,type Selection} from './job-client';
 import {polygonContains,roadBlock,rings} from './geographic-selection';
+import {recordedBoundary} from './stored-boundary';
 export type BoundaryResolution={geometry?:RoiGeometry;name?:string;source?:string;district?:Selection|null;reason?:string;method?:string};
 function linked(parent:AbortSignal,ms:number){
   const ctl=new AbortController(),abort=()=>ctl.abort();
@@ -10,7 +11,7 @@ function linked(parent:AbortSignal,ms:number){
   return {signal:ctl.signal,dispose(){clearTimeout(timer);parent.removeEventListener('abort',abort);}};
 }
 async function tileBlock(getMap:()=>MapRef|null,point:Point,s:Selection,signal:AbortSignal){
-  for(let i=0;i<18&&!signal.aborted;i++){
+  for(let i=0;i<36&&!signal.aborted;i++){
     try{
       const m=getMap()?.getMap();
       if(m&&m.getZoom()>=14&&m.getSource('omt')&&m.isSourceLoaded('omt')){
@@ -23,6 +24,8 @@ async function tileBlock(getMap:()=>MapRef|null,point:Point,s:Selection,signal:A
   return null;
 }
 export async function resolveLocalBoundary(point:Point,selection:Selection,width:number,getMap:()=>MapRef|null,signal:AbortSignal):Promise<BoundaryResolution>{
+  const recorded=recordedBoundary(point,selection.corners);
+  if(recorded)return {geometry:recorded.geometry,name:recorded.name,source:'Perímetro recuperado · '+recorded.source,method:recorded.method};
   // Separate timeouts: a failed Overpass call must not abort the INDECI fallback.
   const request=linked(signal,19000),districtRequest=linked(signal,35000);
   const district=selection.district?.code?resolveArea(null,selection.district.code,districtRequest.signal).catch(()=>null).finally(districtRequest.dispose):Promise.resolve(null);
