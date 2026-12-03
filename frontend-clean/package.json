@@ -10,7 +10,7 @@
     "typecheck": "tsc -b",
     "test": "node tests/qa-v067.cjs && node tests/qa-priority.cjs && node tests/qa-native.mjs",
     "catalog": "python3 scripts/freeze-catalog.py public/catalog/piura ../catalog-snapshot/piura",
-    "prebuild": "npm run catalog"
+    "prebuild": "npm run catalog && python3 scripts/verify-urban-context.py"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.2",
