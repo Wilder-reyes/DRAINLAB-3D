@@ -18,7 +18,8 @@ function local(t:SceneTerrain,lon:number,lat:number){const a=merc(t.corners[0]),
 function groundAt(t:SceneTerrain,x:number,z:number,min:number){const [r,c]=t.shape;const u=Math.max(0,Math.min(c-1,x/t.cellM-.5)),v=Math.max(0,Math.min(r-1,z/t.cellM-.5)),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,i1=Math.min(c-1,i+1),j1=Math.min(r-1,j+1);return (1-b)*((1-a)*t.z[j*c+i]+a*t.z[j*c+i1])+b*((1-a)*t.z[j1*c+i]+a*t.z[j1*c+i1])-min;}
 type MapLabel={name:string;point:THREE.Vector3;kind:'street'|'place';priority:number;el:HTMLDivElement};
 function textLabel(host:HTMLDivElement,name:string,point:THREE.Vector3,kind:'street'|'place',priority:number):MapLabel{const el=document.createElement('div');el.className='flood-map-label '+kind;el.textContent=name;el.style.display='none';host.appendChild(el);return {name,point,kind,priority,el};}
-function layoutLabels(labels:MapLabel[],camera:THREE.PerspectiveCamera,host:HTMLDivElement,show:boolean){const w=host.clientWidth,h=host.clientHeight,occupied:number[][]=[],seen=new Set<string>();for(const l of labels){const p=l.point.clone().project(camera);const x=(p.x+1)*w/2,y=(1-p.y)*h/2;const width=Math.min(180,Math.max(44,l.name.length*6.5+14)),height=24;const box=[x-width/2,y-height/2,x+width/2,y+height/2];const ok=show&&p.z>=-1&&p.z<=1&&box[0]>5&&box[1]>5&&box[2]<w-5&&box[3]<h-5&&!seen.has(l.name)&&occupied.length<36&&!occupied.some(b=>box[0]<b[2]+5&&box[2]>b[0]-5&&box[1]<b[3]+4&&box[3]>b[1]-4);l.el.style.display=ok?'block':'none';if(ok){l.el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';occupied.push(box);seen.add(l.name);}}return occupied.length;}
+function labelKey(s:string){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');}
+function layoutLabels(labels:MapLabel[],camera:THREE.PerspectiveCamera,host:HTMLDivElement,show:boolean){const w=host.clientWidth,h=host.clientHeight,occupied:number[][]=[],seen=new Set<string>();for(const l of labels){const p=l.point.clone().project(camera);const x=(p.x+1)*w/2,y=(1-p.y)*h/2;const width=Math.min(180,Math.max(44,l.name.length*6.5+14)),height=24;const box=[x-width/2,y-height/2,x+width/2,y+height/2];const ok=show&&p.z>=-1&&p.z<=1&&box[0]>5&&box[1]>5&&box[2]<w-5&&box[3]<h-5&&!seen.has(labelKey(l.name))&&occupied.length<36&&!occupied.some(b=>box[0]<b[2]+5&&box[2]>b[0]-5&&box[1]<b[3]+4&&box[3]>b[1]-4);l.el.style.display=ok?'block':'none';if(ok){l.el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)';occupied.push(box);seen.add(labelKey(l.name));}}return occupied.length;}
 
 function urbanMeshes(t:SceneTerrain,urban:UrbanContext|null|undefined,minZ:number,scale:number,vertical:number,group:THREE.Group,host:HTMLDivElement){
  const [rows,cols]=t.shape,W=cols*t.cellM,D=rows*t.cellM,buildings:THREE.BufferGeometry[]=[],roads:number[]=[],roadColors:number[]=[],labels:MapLabel[]=[];let segments=0;
@@ -43,7 +44,13 @@ function urbanMeshes(t:SceneTerrain,urban:UrbanContext|null|undefined,minZ:numbe
  }
  if(roads.length)group.add(new THREE.Mesh(geometry(roads,roadColors),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1})));
  for(const f of urban?.places.features??[]){const p=f.properties??{},name=typeof p.name==='string'?p.name.trim():'';if(!name||f.geometry.type!=='Point')continue;const a=xy(f.geometry.coordinates);if(!a||!inside(a))continue;anchors.push({name,point:new THREE.Vector3().fromArray(pos(a[0],a[1],8)),kind:'place',priority:200});}
- anchors.sort((a,b)=>b.priority-a.priority);for(const a of anchors.slice(0,500))labels.push(textLabel(host,a.name,a.point,a.kind,a.priority));
+ anchors.sort((a,b)=>b.priority-a.priority);
+ // Allocate anchor slots across distinct names before adding alternate positions.
+ const groups=new Map<string,typeof anchors>();
+ for(const a of anchors){const key=labelKey(a.name);const group=groups.get(key)??[];group.push(a);groups.set(key,group);}
+ const candidates:typeof anchors=[];
+ for(let i=0;i<12&&candidates.length<500;i++)for(const group of groups.values()){if(group[i]&&candidates.length<500)candidates.push(group[i]);}
+ for(const a of candidates)labels.push(textLabel(host,a.name,a.point,a.kind,a.priority));
  return {buildings:buildings.length,roads:segments,labels};
 }
 

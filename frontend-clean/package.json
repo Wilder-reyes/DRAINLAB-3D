@@ -8,9 +8,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "test": "node tests/qa-v067.cjs && node tests/qa-priority.cjs && node tests/qa-native.mjs",
+    "test": "node tests/qa-v067.cjs && node tests/qa-priority.cjs && node tests/qa-native.mjs && node tests/qa-technical-grid-unit.mjs",
     "catalog": "python3 scripts/freeze-catalog.py public/catalog/piura ../catalog-snapshot/piura",
-    "prebuild": "npm run catalog && python3 scripts/verify-urban-context.py"
+    "prebuild": "npm run catalog && node scripts/audit-catalog.mjs && python3 scripts/verify-urban-context.py"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.2",
@@ -43,7 +43,8 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "three": "^0.187.0",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.0",
+    "polygon-clipping": "0.15.7"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",

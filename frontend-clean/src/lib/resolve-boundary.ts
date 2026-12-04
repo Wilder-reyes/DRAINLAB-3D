@@ -3,7 +3,7 @@ import {getJson,type Point,type RoiGeometry} from './agent-client';
 import {resolveArea,resolveCatalogArea,type Selection} from './job-client';
 import {polygonContains,roadBlock,rings} from './geographic-selection';
 import {recordedBoundary} from './stored-boundary';
-import {catalogAt} from './territorial-catalog';
+import {catalogAt,catalogAdmin} from './territorial-catalog';
 import {technicalSector} from './technical-grid';
 export type BoundaryResolution={geometry?:RoiGeometry;name?:string;source?:string;district?:Selection|null;reason?:string;method?:string};
 function linked(parent:AbortSignal,ms:number){
@@ -43,8 +43,16 @@ export async function resolveLocalBoundary(point:Point,selection:Selection,width
   if(signal.aborted)throw new DOMException('Cancelado','AbortError');
   const g=await tile;
   if(g)return {geometry:g,name:'Manzana derivada de vías cartográficas',source:'© OpenStreetMap / OpenFreeMap · centro de vías vectoriales, límite aproximado no catastral',method:'vector_road_face'};
-  const technical=technicalSector(point,selection.corners,selection.cell_m,selection.district);
+  // Frozen district geometry is authoritative for technical sectors. The backend geometry is fallback only.
+  let districtGeometry:RoiGeometry|undefined;
+  if(selection.district?.code){
+    try{const groups=await catalogAdmin();districtGeometry=groups.flatMap(a=>a.features).find(f=>f.properties.code===selection.district?.code)?.geometry;}catch{/* use backend reference */}
+    if(!districtGeometry)districtGeometry=(await district)?.geometry;
+  }
+  if(signal.aborted)throw new DOMException('Cancelado','AbortError');
+  const technical=technicalSector(point,selection.corners,selection.cell_m,selection.district,districtGeometry);
   if(technical){try{const preflight=await resolveCatalogArea(point,width,technical.geometry,signal);if(!signal.aborted&&preflight.roi_cells&&preflight.roi_cells>0)return {geometry:technical.geometry,name:technical.name,source:technical.source+' · '+preflight.roi_cells+' celdas verificadas por el motor',method:'technical_grid'};}catch{if(signal.aborted)throw new DOMException('Cancelado','AbortError');reason='La zona técnica no pudo prevalidarse con el motor.';}}
+  if(!technical)reason='No se pudo obtener una intersección distrital local válida con los datos disponibles.';
   const d=await district;
   if(signal.aborted)throw new DOMException('Cancelado','AbortError');
   return {district:d,reason:reason+' Delimita el sector manualmente o confirma el distrito.'};

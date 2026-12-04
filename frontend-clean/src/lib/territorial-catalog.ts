@@ -2,7 +2,7 @@ import type {Admin,Point,RoiGeometry} from './agent-client';
 import {polygonContains} from './geographic-selection.ts';
 import {fitsBoundary} from './stored-boundary.ts';
 const ROOT='/catalog/piura/';
-export type CatalogEntry={id:string;name:string;named:boolean;district:string|null;file:string;anchor:[number,number];width:number|null;reason:string|null;place:string|null;landuse:string|null;snapshot:string|null};
+export type CatalogEntry={id:string;name:string;named:boolean;district:string|null;file:string;anchor:[number,number];width:number|null;reason:string|null;place:string|null;landuse:string|null;snapshot:string|null;duplicate_of?:string};
 export type CatalogArea={entry:CatalogEntry;geometry:RoiGeometry;source:string};
 export type CatalogSummary={total:number;named:number;local_candidates:number;excluded:number;snapshot:string;manifest_sha256:string;archive_sha256:string};
 type Collection=GeoJSON.FeatureCollection<RoiGeometry,{source:string}>;
@@ -40,6 +40,7 @@ export function normalized(s:string){return s.normalize('NFD').replace(/[\u0300-
 export const catalogAliases:Record<string,string>={'way/1424186116':'way/1424186118'};
 export function groupedCatalog(entries:CatalogEntry[],query=''){
  const exact=/^(way|relation)\/\d+$/.test(query.trim());const groups=new Map<string,CatalogEntry[]>();
- for(const e of entries){if(!exact&&catalogAliases[e.id]&&entries.some(a=>a.id===catalogAliases[e.id]))continue;const key=normalized(e.name);const list=groups.get(key)??[];list.push(e);groups.set(key,list);}
+ const ids=new Set(entries.map(e=>e.id));
+ for(const e of entries){const alias=e.duplicate_of??catalogAliases[e.id];if(!exact&&alias&&ids.has(alias))continue;const key=normalized(e.name);const list=groups.get(key)??[];list.push(e);groups.set(key,list);}
  return [...groups.values()].map(items=>({name:items[0].name,items})).sort((a,b)=>Number(a.items.every(x=>!!x.reason))-Number(b.items.every(x=>!!x.reason))||a.name.localeCompare(b.name,'es'));
 }

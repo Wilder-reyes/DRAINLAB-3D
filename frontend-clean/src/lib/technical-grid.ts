@@ -1,5 +1,13 @@
 import type {Point,RoiGeometry} from './agent-client';
-import {validateDrawnPolygon,type XY} from './geographic-selection.ts';
+import type {XY} from './geographic-selection.ts';
+import clipping from 'polygon-clipping';
+type Multi=Parameters<typeof clipping.intersection>[0];
+const multi=(g:RoiGeometry):Multi=>(g.type==='Polygon'?[g.coordinates]:g.coordinates) as Multi;
+export function intersectTerritory(a:RoiGeometry,b:RoiGeometry):RoiGeometry|null{
+ const result=clipping.intersection(multi(a),multi(b));
+ if(!result.length)return null;
+ return result.length===1?{type:'Polygon',coordinates:result[0]}:{type:'MultiPolygon',coordinates:result};
+}
 // Fixed geographic lattice, independent of click/domain. Half-open cells tile space without gaps.
 // Angular size is 0.003 degrees (~333m in Piura), not a surveyed property or neighbourhood boundary.
 export const GRID_STEP=.003;
@@ -12,10 +20,19 @@ export function gridSector(p:Point){
  const geometry:RoiGeometry={type:'Polygon',coordinates:[[...vertices,vertices[0]]]};
  return {id:'MT-'+Math.abs(row)+'-'+Math.abs(col),row,col,geometry,vertices};
 }
-export function technicalSector(p:Point,domain:number[][],cellM:number,district:{code:string;name:string}|undefined){
- if(!district||!/^20\d{4}$/.test(district.code))return null;
- const tile=gridSector(p);if(validateDrawnPolygon(tile.vertices,domain,cellM))return null;
- return {...tile,name:'Sector técnico '+tile.id+' · '+district.name,source:'Malla técnica DRAINLAB 0,003° · '+tile.id+' · distrito de referencia '+district.name+' ('+district.code+'). Límite generado, no catastral ni urbano oficial; puede cruzar límites administrativos. Cobertura del cálculo sujeta a disponibilidad del terreno.'};
+export function technicalSector(p:Point,domain:number[][],cellM:number,district:{code:string;name:string}|undefined,districtGeometry?:RoiGeometry){
+ if(!district||!/^20\d{4}$/.test(district.code)||!districtGeometry||!Number.isFinite(cellM)||cellM<=0||domain.length<3)return null;
+ const tile=gridSector(p);
+ const closed=[...domain];if(closed[0][0]!==closed.at(-1)![0]||closed[0][1]!==closed.at(-1)![1])closed.push(closed[0]);
+ try{
+  const cut=intersectTerritory(tile.geometry,districtGeometry);
+  const geometry=cut&&intersectTerritory(cut,{type:'Polygon',coordinates:[closed]});
+  if(!geometry)return null;
+  const rr=geometry.type==='Polygon'?geometry.coordinates:geometry.coordinates.flat();
+  if(rr.reduce((n,r)=>n+r.length,0)>4000||JSON.stringify(geometry).length>29000)return null;
+  const id=tile.id+'-'+district.code;
+  return {...tile,id,geometry,name:'Sector técnico '+id+' · '+district.name,source:'Malla técnica DRAINLAB 0,003° · '+id+' · intersección con límite referencial distrital INDECI y dominio de cálculo. Límite generado, no catastral ni urbano oficial. Cobertura sujeta a prevalidación topográfica.'};
+ }catch{return null;}
 }
 export function nearbyGrid(domain:number[][]):GeoJSON.FeatureCollection{
  const w=Math.min(...domain.map(p=>p[0])),e=Math.max(...domain.map(p=>p[0])),s=Math.min(...domain.map(p=>p[1])),n=Math.max(...domain.map(p=>p[1]));
