@@ -43,3 +43,16 @@ try:
 finally:
     f.request_weather=original;f.explicit_reanalysis.cache_clear()
 print('PASS v0.98 historical source contracts and IMERG coverage (synthetic reanalysis fixture)')
+
+# Actual archived forcing, independent mask, same domain and endpoint time.
+import json
+from gfs_archive import ISSUE
+from urban_api import urban
+r=urban(UrbanRequest(lon=-80.632,lat=-5.184,width_m=3000,mode='retro',issued_at=ISSUE,hours=6,compare=False))
+b=r['backtest']
+assert b['status'] in ('compared','no_valid_observation_cells'),b
+assert r['mass_relative_error']<1e-6
+assert 'baseline_dry' in b and 'baseline_wet' in b
+if b['status']=='compared':
+    assert b['n']==b['tp']+b['fp']+b['fn']+b['tn']
+print('EMPIRICAL ARCHIVED REPLAY '+json.dumps({'backtest':b,'mass_relative_error':r['mass_relative_error'],'depth_validation':False}),flush=True)

@@ -80,7 +80,8 @@ def history_catalog():
 @router.get('/history/dates')
 def dates():return {'dates':history_catalog(),'timezone':'America/Lima','required_antecedent_hours':24,'sources':['NASA IMERG 2017/2023 Final','NASA IMERG 2026 Late'],'observed_snapshot_dates':{'2017-04-02':'2017','2023-03-22':'2023','2026-11-29':'2026'},'warning':'Available dates have complete precipitation and antecedent coverage; archived masks have independent acquisition times. Rainfall estimate does not prove flooding.'}
 @router.get('/history/coverage')
-def history_coverage(day:date,hours:int=Query(24,ge=6,le=24),start_hour:int=Query(0,ge=0,le=23)):
+def history_coverage(day:date,hours:int=24,start_hour:int=0):
+    if not 0<=start_hour<=23:raise HTTPException(422,'Hora inicial entre 0 y 23')
     if hours not in (6,12,24):raise HTTPException(422,'Horizonte 6, 12 o 24 h')
     start=local_start(day)+timedelta(hours=start_hour);begin=start-timedelta(hours=24)
     required=24+hours;missing=[];archive_hash=None
