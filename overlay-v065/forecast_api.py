@@ -62,7 +62,9 @@ def archive_slice(start,hours,prior=24,points=POINTS):
     if any(not(-80.8001<=x<=-80.4999 and -5.3001<=y<=-5.0999) for x,y in points):raise HTTPException(422,'El archivo IMERG aportado cubre únicamente el entorno metropolitano, no toda Piura.')
     p=np.array(POINTS);indices=[int(np.argmin(((p-np.array(q))**2).sum(1))) for q in points]
     v=a[lo:hi,indices]
-    if (v==65535).any():raise HTTPException(422,'Hay intervalos IMERG faltantes. No se sustituyen por cero.')
+    if (v==65535).any():
+        missing=[(start-timedelta(hours=prior)+timedelta(hours=k)).astimezone(PERU).isoformat() for k in np.flatnonzero((v==65535).any(axis=1))]
+        raise HTTPException(422,f'IMERG incompleto: {len(missing)}/{prior+hours} horas faltantes. No se sustituyen por cero. Selecciona explícitamente reanálisis ECMWF IFS o recupera los datos NASA.')
     return v.astype(float)/200.,{'kind':'satellite_precipitation_estimate','provider':'NASA GPM IMERG V07B Final' if start.year<2026 else 'NASA GPM IMERG V07C Late','source_archive_sha256':j['source_sha256'],'archive_hash':j['raw_sha256'],'units':'mm/hour accumulation','native_resolution':'0.1 degree','temperature_available':False,'soil_moisture_available':False}
 @lru_cache(maxsize=1)
 def history_catalog():
@@ -77,6 +79,29 @@ def history_catalog():
     return results
 @router.get('/history/dates')
 def dates():return {'dates':history_catalog(),'timezone':'America/Lima','required_antecedent_hours':24,'sources':['NASA IMERG 2017/2023 Final','NASA IMERG 2026 Late'],'observed_snapshot_dates':{'2017-04-02':'2017','2023-03-22':'2023','2026-11-29':'2026'},'warning':'Available dates have complete precipitation and antecedent coverage; archived masks have independent acquisition times. Rainfall estimate does not prove flooding.'}
+@router.get('/history/coverage')
+def history_coverage(day:date,hours:Literal[6,12,24]=24):
+    start=local_start(day);begin=start-timedelta(hours=24)
+    required=24+hours;missing=[];archive_hash=None
+    try:
+        t,a,j=archive_block(start.year);archive_hash=j['raw_sha256']
+        for k in range(required):
+            stamp=begin+timedelta(hours=k);i=int((stamp-t).total_seconds()/3600)
+            if i<0 or i>=len(a) or (a[i]==65535).any():missing.append(stamp.astimezone(PERU).isoformat())
+    except ValueError:
+        missing=[(begin+timedelta(hours=k)).astimezone(PERU).isoformat() for k in range(required)]
+    return {'source':'NASA GPM IMERG local archive','scope':'entorno metropolitano, seis celdas nativas','status':'complete' if not missing else 'incomplete','required_hours':required,'available_hours':required-len(missing),'missing_hours_local':missing,'archive_sha256':archive_hash,'antecedent_hours':24,'start_local':start.astimezone(PERU).isoformat(),'end_local':(start+timedelta(hours=hours)).astimezone(PERU).isoformat()}
+
+@lru_cache(maxsize=12)
+def explicit_reanalysis(points,start,hours):
+    # One declared model, no blending with IMERG or zero-filling; UTC hourly interval ends.
+    prior=24;begin=start-timedelta(hours=prior)
+    params={'latitude':','.join(str(p[1]) for p in points),'longitude':','.join(str(p[0]) for p in points),'timezone':'GMT','precipitation_unit':'mm','cell_selection':'nearest','models':'ecmwf_ifs','hourly':'precipitation','start_date':begin.date().isoformat(),'end_date':(start+timedelta(hours=hours)).date().isoformat()}
+    data=request_weather(ARCHIVE,params);retrieved=now()
+    rain,soil,locations=parse_weather(data,points,start,hours,prior,'reanalysis',retrieved)
+    if rain.shape!=(prior+hours,len(points)) or not np.isfinite(rain).all():raise HTTPException(503,'Reanálisis incompleto; cálculo bloqueado')
+    return rain,[None]*len(points),{'kind':'historical_weather_reanalysis','provider':'ECMWF IFS / Open-Meteo (reanálisis modelado)','model':'ecmwf_ifs','source_url':ARCHIVE,'retrieved_at_utc':iso(retrieved),'attribution':ATTRIBUTION,'locations':locations,'antecedent_hours':prior,'hour_start_utc':[iso(start+timedelta(hours=i)) for i in range(hours)],'forcing_sha256':hashlib.sha256(np.asarray(rain,dtype='<f8').tobytes()).hexdigest(),'warning':'Reconstrucción con lluvia modelada ECMWF IFS, no medición satelital ni de estación. Humedad inicial no disponible. Sin mezcla ni sustitución automática de IMERG.'}
+
 def quota():
     t=time.monotonic()
     with QUOTA_LOCK:

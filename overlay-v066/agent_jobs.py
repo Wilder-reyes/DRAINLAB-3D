@@ -18,6 +18,7 @@ class JobInput(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     scope:Literal['urban','local','admin','auto']
     mode:Literal['forecast','history']
+    history_source:Literal['ecmwf_ifs']|None=None
     hours:Literal[6,12,24]=6
     width_m:Literal[1500,3000,4500]=3000
     design:bool=False
@@ -30,6 +31,7 @@ class JobInput(BaseModel):
     roi_design:bool=False
     @model_validator(mode='after')
     def contract(self):
+        if self.history_source is not None and (self.mode!='history' or self.scope!='auto'):raise ValueError('Reanálisis explícito solo en sector local histórico')
         if self.scope=='admin':
             if not self.ubigeo or self.lon is not None or self.lat is not None:raise ValueError('Seleccione un territorio')
         elif self.lon is None or self.lat is None or self.ubigeo is not None:raise ValueError('Seleccione un área de estudio automática')

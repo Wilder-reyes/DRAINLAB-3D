@@ -96,7 +96,7 @@ def auto_calculate(s):
     tr,n,dx,origin=plan_grid(s.lon,s.lat,width)
     if origin=='archived_dem':
         # Preserve original numerical results and frozen AI; no altered storm data.
-        mode='retro' if getattr(s,'issued_at',None) else 'forecast' if s.mode=='forecast' else 'imerg'
+        mode='retro' if getattr(s,'issued_at',None) else 'forecast' if s.mode=='forecast' else 'reanalysis' if getattr(s,'history_source',None)=='ecmwf_ifs' else 'imerg'
         r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,issued_at=getattr(s,'issued_at',None),compare=True,design=design,roi_geometry=s.roi_geometry if getattr(s,'roi_design',False) else None))
         if not np.allclose(r['corners'],sel['corners'],rtol=0,atol=1e-9):raise RuntimeError('Selección y malla no coinciden')
     else:
@@ -105,6 +105,9 @@ def auto_calculate(s):
         if getattr(s,'issued_at',None):
             from retro import archived_weather
             raw,soil,w=archived_weather(pts,start,s.hours)
+        elif getattr(s,'history_source',None)=='ecmwf_ifs':
+            from forecast_api import explicit_reanalysis
+            raw,soil,w=explicit_reanalysis(pts,start,s.hours)
         else:raw,soil,w=weather(pts,start,s.hours,'forecast' if s.mode=='forecast' else 'reanalysis')
         prior=int(w.get('antecedent_hours',24))
         grid=point_grid(z,tr,CRS,pts);cap={}
