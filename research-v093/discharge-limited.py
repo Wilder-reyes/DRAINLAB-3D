@@ -63,11 +63,11 @@ def sim(z,grid,rain,river,stage,qh,offset,total,dt,coupled,inlet,outlet,gauge):
             if r<nr-1:ea[k]=a;eb[k]=a+nc;sill[k]=max(el[a],el[a+nc]);k+=1
     st=np.empty(n);out=np.empty(n);flow=np.empty(k);delta=np.empty(n);drain=np.empty(n);inf=np.empty(n)
     for step in range(int(total/dt)):
-        h=int(step*dt//3600);out[:]=0.;delta[:]=0.;drain[:]=0.
+        hour_idx=int(step*dt//3600);out[:]=0.;delta[:]=0.;drain[:]=0.
         if coupled:
-            added=qh[h]*dt;v[inlet]+=added;sin+=added
+            added=qh[hour_idx]*dt;v[inlet]+=added;sin+=added
         for a in range(n):
-            q=rain[h,g[a]]/1000/3600*A*dt;v[a]+=q;vin+=q
+            q=rain[hour_idx,g[a]]/1000/3600*A*dt;v[a]+=q;vin+=q
             st[a]=el[a]+v[a]/A
         for i in range(k):
             a,b=ea[i],eb[i];ha=max(0.,st[a]-sill[i]);hb=max(0.,st[b]-sill[i]);fl=22.5*(ha*np.sqrt(ha)-hb*np.sqrt(hb))*dt
@@ -90,7 +90,7 @@ def sim(z,grid,rain,river,stage,qh,offset,total,dt,coupled,inlet,outlet,gauge):
             if coupled and a==outlet:riverout+=d
             if not np.isfinite(v[a]) or v[a]<-1e-7:raise ValueError('Invalid volume')
             v[a]=max(0.,v[a])
-        if coupled:levels[h]+=el[gauge]+v[gauge]/A;level_count[h]+=1
+        if coupled:levels[hour_idx]+=el[gauge]+v[gauge]/A;level_count[hour_idx]+=1
         if (step+1)*dt%3600==0 or step==int(total/dt)-1:mass=max(mass,abs(v0+vin+sin-vo-sout-v.sum()-soil.sum())/max(1.,v0+vin+sin))
     return v.reshape(z.shape)/A,mass,sin,riverout,levels/np.maximum(1,level_count)
 results=[]
