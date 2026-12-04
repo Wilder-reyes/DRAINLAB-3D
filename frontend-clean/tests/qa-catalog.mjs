@@ -62,6 +62,20 @@ try{
  const design=actual.comparison.design;if(design){const [r,c]=design.critical_cell;assert.equal(mask[r*actual.shape[1]+c],1);}
  assert(await p.getByLabel('Parámetros ejecutados').innerText().then(x=>x.includes(picked.id)));await p.screenshot({path:'dist/qa-catalog-result.jpg',type:'jpeg',quality:82});
  const pdf=await fetch(origin+'/api/v13/jobs/'+resultJob+'/pdf',{signal:AbortSignal.timeout(45000)});assert(pdf.ok);const pdfBytes=Buffer.from(await pdf.arrayBuffer());assert.equal(pdfBytes.subarray(0,5).toString(),'%PDF-');fs.writeFileSync('dist/qa-catalog-result.pdf',pdfBytes);
+ await p.getByRole('button',{name:'Presentar simulación 3D',exact:true}).click();
+ const dialog=p.getByRole('dialog',{name:'Presentación de resultados 3D'});await dialog.waitFor();
+ const canvas=dialog.locator('canvas[data-scene3d=true]');await canvas.waitFor({timeout:60000});
+ await dialog.getByRole('button',{name:'Ver final',exact:true}).click();
+ await p.waitForFunction(()=>{const c=document.querySelector('canvas[data-scene3d=true]');return Number(c?.getAttribute('data-wet-cells'))>0&&Number(c?.getAttribute('data-render-tick'))>1;},{},{timeout:60000});
+ assert.equal(Number(await canvas.getAttribute('data-wet-cells')),Math.round(actual.roi.metrics.at(-1).wet_km2*1e6/(actual.cell_m**2)));
+ await dialog.getByRole('slider',{name:'Hora de la animación 3D'}).fill('1');
+ const rainRates=actual.rainfall.hourly_mm[0];assert(rainRates.some(v=>v>0),'Test rainfall must be positive');
+ await p.waitForFunction(()=>Number(document.querySelector('canvas[data-scene3d=true]')?.getAttribute('data-rain-drops'))>0,{},{timeout:60000});
+ const tick=Number(await canvas.getAttribute('data-render-tick'));await p.waitForFunction(n=>Number(document.querySelector('canvas[data-scene3d=true]')?.getAttribute('data-render-tick'))>n+2,tick,{timeout:60000});
+ await dialog.getByRole('button',{name:'Ver final',exact:true}).click();
+ await p.screenshot({path:'dist/qa-presentation-v094.jpg',type:'jpeg',quality:85});
+ await dialog.getByRole('button',{name:'Volver al análisis (Esc)',exact:true}).click();assert.equal(await dialog.count(),0);
+ console.log('PASS FLOOD PRESENTATION '+JSON.stringify({rain:true,water:true,animated:true,roiCells:actual.roi.cells,errors}));
  const hydraulic={shape:actual.shape,cell_m:actual.cell_m,roi_cells:actual.roi.cells,metrics:actual.roi.metrics,source:actual.weather?.provider,design_scope:actual.comparison.design_scope,mass_relative_error:actual.mass_relative_error,pdf_bytes:pdfBytes.length};
  console.log('PASS CATALOG HYDRAULIC '+JSON.stringify(hydraulic));
  const evidence={status:'passed',summary,selected:{id:picked.id,name:picked.name,district:picked.district,width:picked.width,cell_m:sel.cell_m,geometry:g},boundaryCalls,hydraulic,pageErrors:errors};
