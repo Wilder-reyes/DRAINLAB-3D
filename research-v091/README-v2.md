@@ -1,0 +1,3 @@
+# Coupled benchmark v2
+
+Fix: inter-floodplain exchange uses a common sill at the higher bed elevation and only positive water head above it. A dry donor cannot discharge because of a bed elevation difference alone. Original failure retained in result.json. Same gates and candidate 10 s step; reference RK4 at 2/1 s. Development regression on original 32 cases and new deterministic set of 32 cases, seed 793501246+i*7919 selected before its execution. The new synthetic set is a test of numerical generalization, not a field holdout; same constitutive laws. No training. Run `node coupled-benchmark-v2.mjs`. Not integrated into geographic runtime. If any gate fails, do not promote.
