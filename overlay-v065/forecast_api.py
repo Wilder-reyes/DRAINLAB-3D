@@ -63,7 +63,7 @@ def archive_slice(start,hours,prior=24,points=POINTS):
     p=np.array(POINTS);indices=[int(np.argmin(((p-np.array(q))**2).sum(1))) for q in points]
     v=a[lo:hi,indices]
     if (v==65535).any():
-        missing=[(start-timedelta(hours=prior)+timedelta(hours=k)).astimezone(PERU).isoformat() for k in np.flatnonzero((v==65535).any(axis=1))]
+        missing=[(start-timedelta(hours=prior)+timedelta(hours=int(k))).astimezone(PERU).isoformat() for k in np.flatnonzero((v==65535).any(axis=1))]
         raise HTTPException(422,f'IMERG incompleto: {len(missing)}/{prior+hours} horas faltantes. No se sustituyen por cero. Selecciona explícitamente reanálisis ECMWF IFS o recupera los datos NASA.')
     return v.astype(float)/200.,{'kind':'satellite_precipitation_estimate','provider':'NASA GPM IMERG V07B Final' if start.year<2026 else 'NASA GPM IMERG V07C Late','source_archive_sha256':j['source_sha256'],'archive_hash':j['raw_sha256'],'units':'mm/hour accumulation','native_resolution':'0.1 degree','temperature_available':False,'soil_moisture_available':False}
 @lru_cache(maxsize=1)
