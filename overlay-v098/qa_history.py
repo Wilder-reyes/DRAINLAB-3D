@@ -68,3 +68,36 @@ assert r['weather']['smap']['values']==[.1078,.0586,.1154,.1295,.0683,.0852]
 assert r['weather']['smap']['nominal_interval_end_utc']=='2026-11-25T15:00:00+00:00'
 assert r['weather']['smap']['warmup_start_utc']=='2026-11-25T17:00:00+00:00'
 print('PASS NOV26 NASA RECONSTRUCTION '+json.dumps({'start':r['start_utc'],'weather':r['weather'],'peak_m':max(v['maximum_m'] for v in r['metrics']),'final':r['metrics'][-1],'mass':r['mass_relative_error'],'backtest':r.get('backtest'),'ai':{k:v for k,v in r['ai'].items() if k in ('status','comparison_scope','ai_metrics','reference_metrics','comparison_metrics','mass_error')}}),flush=True)
+
+# Evaluation of the 90% gate: dry-only is not evidence, and equality to .90 is insufficient.
+from retro import acceptance_90, scores, observed_comparison
+assert acceptance_90(scores([0,0],[0,0],[1,1]))['status']=='not_evaluable'
+assert acceptance_90({'status':'compared','tp':9,'fn':1,'fp':1,'tn':9,'precision':.9,'recall':.9,'f1':.9})['status']=='below_threshold'
+assert acceptance_90(scores([1,0],[1,0],[1,1]))['status']=='threshold_met_on_this_sample'
+# Historical reconstruction sensitivity: the 26 November storm falls outside a 24h warmup
+# for the 29 November observation. Compare 24h vs 72h, without fitting to the target mask.
+# These four windows are diagnostic, selected from GFM flood clusters; NOT an independent
+# held-out test and NOT an aggregate city-wide accuracy. All outcomes are reported.
+from datetime import timedelta
+from urban_api import urban_terrain
+from forecast_api import POINTS, point_grid, physical, archive_slice
+from smap_archive import initial_soil
+start=ISSUE
+windows=[('west_north',-80.6621866,-5.2135088),('west_south',-80.6565537,-5.2439798),('east_north',-80.6100022,-5.2168512),('east_south',-80.6247503,-5.2438258)]
+for name,lon,lat in windows:
+    try:
+        z,tr,row,col=urban_terrain(UrbanRequest(lon=lon,lat=lat,width_m=1500,mode='imerg',day=date(2026,11,29),hours=6))
+    except HTTPException as e:
+        print('GFM WINDOW UNAVAILABLE '+json.dumps({'name':name,'lon':lon,'lat':lat,'reason':str(e.detail)}),flush=True)
+        continue
+    grid=point_grid(z,tr,'EPSG:32717',POINTS)
+    report={'name':name,'lon':lon,'lat':lat,'runs':[],'selection':'diagnostic GFM positive-cluster locations; not held-out'}
+    for prior in (24,72):
+        raw,w=archive_slice(start,6,prior=prior,points=POINTS)
+        soil,smap=initial_soil(start-timedelta(hours=prior-24),POINTS)
+        frames,metrics,mass,_,_=physical(z,30.,raw,soil,grid,6,prior=prior)
+        assert mass<1e-6 and len(frames)==7
+        r={'start_utc':start.isoformat(),'shape':list(z.shape),'times_h':list(range(7)),'frames':frames,'kind':'historical_reconstruction'}
+        b=observed_comparison(r,row,col)
+        report['runs'].append({'antecedent_hours':prior,'rain_by_sample_mm':raw[:prior].sum(0).tolist(),'smap':smap,'mass':mass,'peak_m':max(m['maximum_m'] for m in metrics),'final':metrics[-1],'backtest':b})
+    print('GFM WARMUP SENSITIVITY '+json.dumps(report),flush=True)

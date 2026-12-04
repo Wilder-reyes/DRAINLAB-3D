@@ -42,6 +42,14 @@ def scores(pred,obs,valid):
     tp=int((p&o).sum());fp=int((p&~o).sum());fn=int((~p&o).sum());tn=n-tp-fp-fn
     div=lambda a,b:a/b if b else None
     return dict(status='compared',n=n,tp=tp,fp=fp,fn=fn,tn=tn,precision=div(tp,tp+fp),recall=div(tp,tp+fn),f1=div(2*tp,2*tp+fp+fn),iou=div(tp,tp+fp+fn),accuracy=div(tp+tn,n))
+def acceptance_90(m):
+    """Per-event evidence gate, not an operational model certification."""
+    threshold=.90
+    metrics=('precision','recall','f1')
+    if m.get('status')!='compared' or m.get('tp',0)+m.get('fn',0)==0 or m.get('tn',0)+m.get('fp',0)==0:
+        return {'status':'not_evaluable','threshold_exclusive':threshold,'reason':'Se requieren celdas observadas inundadas y no inundadas.'}
+    ok=all(m.get(k) is not None and m[k]>threshold for k in metrics)
+    return {'status':'threshold_met_on_this_sample' if ok else 'below_threshold','threshold_exclusive':threshold,'metrics':list(metrics),'operational_certification':False}
 def observed_comparison(result,row,col):
     from data_pipeline import DATA
     start=datetime.fromisoformat(result['start_utc']);end=start+timedelta(hours=result['times_h'][-1])
@@ -56,4 +64,4 @@ def observed_comparison(result,row,col):
         m=scores(pred,obs,valid)
     baseline_dry=scores(np.zeros_like(pred),obs,valid)
     baseline_wet=scores(np.ones_like(pred),obs,valid)
-    return dict(m,observed_at_utc=obs_time.isoformat(),predicted_at_utc=end.isoformat(),time_offset_min=(obs_time-end).total_seconds()/60,threshold_m=.05,event=event,source='Archived independent flood mask; observations.npz / replay_report.json',baseline_dry=baseline_dry,baseline_wet=baseline_wet,evaluation_scope='hydraulic_domain',forecast_skill=result.get('kind')=='retrospective_forecast',warning='Extensión satelital, no profundidad observada. Validación de cribado espacial, no validación hidráulica operacional. No se reentrena automáticamente. Baselines secos e inundados calculados sobre las mismas celdas válidas; no equivalen a modelos hidráulicos.')
+    return dict(m,observed_at_utc=obs_time.isoformat(),predicted_at_utc=end.isoformat(),time_offset_min=(obs_time-end).total_seconds()/60,threshold_m=.05,event=event,source='Archived independent flood mask; observations.npz / replay_report.json',baseline_dry=baseline_dry,baseline_wet=baseline_wet,acceptance_90=acceptance_90(m),evaluation_scope='hydraulic_domain',forecast_skill=result.get('kind')=='retrospective_forecast',warning='Extensión satelital, no profundidad observada. Validación de cribado espacial, no validación hidráulica operacional. No se reentrena automáticamente. Baselines secos e inundados calculados sobre las mismas celdas válidas; no equivalen a modelos hidráulicos.')
