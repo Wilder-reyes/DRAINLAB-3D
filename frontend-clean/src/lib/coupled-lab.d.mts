@@ -1,0 +1,11 @@
+export type Kind='dry'|'rain'|'river'|'compound';
+export type Input={seed:number;type:Kind;peak:number;rain:number;soilFraction:number;antecedent:number};
+export type Scenario={id:number;type:Kind;slope:number;width:number;n:number;za:number[];af:number[];crest:number[];zf:number[];peak:number;rain:number;soilFraction:number;antecedent:number;infiltration:number;capacity:number};
+export type Frame={hour:number;river:number[];floodplain:number[]};
+export type Simulation={depth:number[];peak:number[];min:number;maxMass:number;limited:number;input:number;output:number;rain:number;initialVolume:number;frames:Frame[]};
+export type Metrics={tp:number;fp:number;fn:number;tn:number;precision:number|null;recall:number|null;f1:number|null;iou:number|null;accuracy:number|null;mae_m:number;rmse_m:number};
+export type Trial={mode:'synthetic_conceptual';empirical:false;scenario:Scenario;model:Simulation;reference:Simulation;pluvial:Simulation;comparison:Metrics;baseline:Metrics;referenceDifference:number;numericalOk:boolean};
+export function scenario(seed:number,type:Kind):Scenario;
+export function solve(s:Scenario,dt:number,method:'rk4'|'fv',couple?:boolean):Simulation;
+export function metrics(pred:number[],truth:number[]):Metrics;
+export function runTrial(input:Input):Trial;
