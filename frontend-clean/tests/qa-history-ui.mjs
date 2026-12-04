@@ -1,0 +1,58 @@
+import {chromium as pw} from 'playwright-core';
+import chromium from '@sparticuz/chromium';
+import fs from 'node:fs';import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import http from 'node:http';import path from 'node:path';import {once} from 'node:events';
+const origin='https://drainlab-3d-preview.onrender.com',root=path.resolve('dist');
+const proxy=http.createServer(async(req,res)=>{
+ try{const u=new URL(req.url,'http://localhost');
+ if(u.pathname.startsWith('/api/')){
+   const chunks=[];for await(const chunk of req){chunks.push(chunk);if(chunks.reduce((a,b)=>a+b.length,0)>32768)throw Error('Request too large');}
+   const upstream=await fetch(origin+u.pathname+u.search,{method:req.method,headers:{'content-type':'application/json','accept':'application/json'},...(req.method==='POST'?{body:Buffer.concat(chunks)}:{}),signal:AbortSignal.timeout(45000)});
+   const data=Buffer.from(await upstream.arrayBuffer());res.writeHead(upstream.status,{'content-type':upstream.headers.get('content-type')??'application/json','cache-control':'no-store'});res.end(data);return;
+ }
+ const p=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));if(!p.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
+ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.json':'application/json'};
+ if(!fs.existsSync(p)){res.writeHead(404);res.end();return;}
+ res.writeHead(200,{'content-type':types[path.extname(p)]??'application/octet-stream'});fs.createReadStream(p).on('error',()=>res.destroy()).pipe(res);
+ }catch(e){res.writeHead(502,{'content-type':'application/json'});res.end(JSON.stringify({detail:'QA proxy: '+String(e).slice(0,180)}));}
+});
+proxy.listen(0,'127.0.0.1');await once(proxy,'listening');const url='http://127.0.0.1:'+proxy.address().port;
+const browser=await pw.launch({executablePath:await chromium.executablePath(),args:[...chromium.args.filter(a=>!a.includes('disable-webgl')&&!a.includes('disable-gpu')), '--enable-unsafe-swiftshader'],headless:true});
+
+
+
+const p=await browser.newPage({viewport:{width:1440,height:900}});
+p.setDefaultTimeout(50000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+let submitted=null,actual=null;
+p.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/api/v10/jobs'))submitted=req.postDataJSON();});
+p.on('response',async res=>{if(res.ok()&&/\/api\/v10\/jobs\/[^/]+\/result$/.test(res.url()))actual=await res.json();});
+try{
+ const cov=await fetch(origin+'/api/v7/history/coverage?day=2026-11-26&hours=24',{signal:AbortSignal.timeout(30000)});
+ assert(cov.ok,'v0.98 backend coverage endpoint unavailable: '+cov.status);
+ const coverage=await cov.json();
+ assert.equal(coverage.required_hours,48);
+ assert.equal(coverage.available_hours,38);
+ assert.equal(coverage.missing_hours_local.length,10);
+ console.log('PASS actual IMERG archive coverage '+JSON.stringify(coverage));
+ await p.goto(url,{waitUntil:'domcontentloaded'});
+ await p.getByRole('button',{name:'Sector local',exact:true}).click();
+ await p.getByLabel('Buscar en catálogo',{exact:true}).fill('way/1424186117');
+ await p.locator('.catalog-result').filter({hasText:'way/1424186117'}).click();
+ await p.getByText('Área delimitada',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'Histórico',exact:true}).click();
+ await p.locator('input[type=date]').fill('2026-11-26');
+ await p.getByLabel('Horizonte de simulación',{exact:true}).selectOption('24');
+ await p.getByText('Archivo IMERG metropolitano: 38/48 horas disponibles',{exact:false}).waitFor();
+ await p.getByLabel('Fuente histórica',{exact:true}).selectOption('ecmwf_ifs');
+ await p.getByRole('button',{name:'Analizar zona',exact:true}).click();
+ try{await p.getByLabel('Resultados del perímetro',{exact:true}).waitFor({timeout:210000});}
+ catch(e){console.error('HISTORY REAL SOURCE FAILURE '+(await p.locator('body').innerText()).slice(-5000));throw e;}
+ assert(actual&&submitted);assert.equal(submitted.history_source,'ecmwf_ifs');assert.equal(actual.roi.cells,188);assert.equal(actual.times_h.at(-1),24);assert.equal(actual.frames.length,25);
+ assert.equal(actual.weather.kind,'historical_weather_reanalysis');assert.equal(actual.weather.model,'ecmwf_ifs');assert.match(actual.weather.forcing_sha256,/^[0-9a-f]{64}$/);assert.equal(actual.weather.antecedent_hours,24);
+ assert.equal(actual.rainfall.hourly_mm.length,24);assert(actual.rainfall.hourly_mm.every(h=>h.length>0&&h.every(x=>Number.isFinite(x)&&x>=0)));assert(actual.mass_relative_error<1e-6);assert.equal(errors.length,0,errors.join(';'));
+ await p.getByLabel('Precipitación utilizada',{exact:true}).waitFor();
+ const rain=actual.rainfall.hourly_mm,metrics=actual.roi.metrics;
+ const report={status:'passed',source:actual.weather.provider,forcing_sha256:actual.weather.forcing_sha256,hours:24,roi_cells:actual.roi.cells,rain_mm:rain.reduce((s,h)=>s+h[0],0),max_intensity_mm_h:Math.max(...rain.flat()),peak_m:Math.max(...metrics.map(m=>m.maximum_m)),final:metrics.at(-1),mass_relative_error:actual.mass_relative_error,empirical_validation:false,pageErrors:errors};
+ fs.writeFileSync('dist/qa-history-reanalysis.json',JSON.stringify(report,null,2));console.log('PASS REAL HISTORICAL REANALYSIS '+JSON.stringify(report));
+}finally{await browser.close();proxy.close();}
