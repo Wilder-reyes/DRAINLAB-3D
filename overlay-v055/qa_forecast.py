@@ -9,10 +9,12 @@ for y in (2017,2023,2026):
     assert a.shape==(j['hours'],6)
 days=history_catalog()
 assert '2017-03-27' in days and '2023-03-22' in days and '2026-11-28' in days
-assert len(days)==178,len(days)
-try:archive_slice(local_start(date(2026,11,26)),24)
+assert len(days)==180 and '2026-11-26' in days and '2026-11-27' in days,len(days)
+r26,w26=archive_slice(local_start(date(2026,11,26)),24)
+assert r26.shape==(48,6) and np.isfinite(r26).all()
+try:archive_slice(local_start(date(2026,11,25)),24)
 except HTTPException as e:assert e.status_code==422
-else:raise AssertionError('missing intervals silently accepted')
+else:raise AssertionError('out-of-archive intervals silently accepted')
 start=local_start(date(2023,3,22))
 rain,w=archive_slice(start,24)
 assert rain.shape==(48,6) and (rain>=0).all()
@@ -26,7 +28,7 @@ fixture['hourly']['precipitation'][5]=None
 try:parse_weather(fixture,((-80.632,-5.194),),start,6,24,'forecast',start)
 except HTTPException as e:assert e.status_code==503
 else:raise AssertionError('missing forecast rain accepted')
-print('PASS archive integrity, 178 calendar dates, missing-data rejection, hourly precipitation alignment and units',flush=True)
+print('PASS archive integrity, 180 calendar dates, missing-data rejection, hourly precipitation alignment and units',flush=True)
 a=forecast(Prediction(mode='imerg',scope='local',day=date(2017,3,27),hours=6,lon=-80.632,lat=-5.194))
 assert len(a['frames'])==7 and a['mass_relative_error']<1e-6
 assert a['ai']['status']=='experimental_shadow',a['ai']
