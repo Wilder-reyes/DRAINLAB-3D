@@ -35,6 +35,7 @@ try{
  assert.equal(coverage.available_hours,38);
  assert.equal(coverage.missing_hours_local.length,10);
  console.log('PASS actual IMERG archive coverage '+JSON.stringify(coverage));
+ const mid=await fetch(origin+'/api/v7/history/coverage?day=2026-11-26&hours=24&start_hour=12',{signal:AbortSignal.timeout(30000)});assert(mid.ok);const noon=await mid.json();assert.equal(noon.available_hours,39);assert.equal(noon.missing_hours_local.length,9);assert.equal(noon.start_local,'2026-11-26T12:00:00-05:00');assert.equal(noon.end_local,'2026-11-27T12:00:00-05:00');
  await p.goto(url,{waitUntil:'domcontentloaded'});
  await p.getByRole('button',{name:'Sector local',exact:true}).click();
  await p.getByLabel('Buscar en catálogo',{exact:true}).fill('way/1424186117');
@@ -42,19 +43,20 @@ try{
  await p.getByText('Área delimitada',{exact:true}).waitFor();
  await p.getByRole('button',{name:'Histórico',exact:true}).click();
  await p.locator('input[type=date]').fill('2026-11-26');
+ await p.getByRole('combobox',{name:'Hora de inicio (Perú)',exact:true}).selectOption('12');
  const horizon=p.getByRole('combobox',{name:'Horizonte de simulación',exact:true});
  await horizon.selectOption('24');assert.equal(await horizon.inputValue(),'24');
- await p.getByText('Archivo IMERG metropolitano: 38/48 horas disponibles',{exact:false}).waitFor();
+ await p.getByText('Archivo IMERG metropolitano: 39/48 horas disponibles',{exact:false}).waitFor();
  const source=p.getByRole('combobox',{name:'Fuente histórica',exact:true});
  await source.selectOption('ecmwf_ifs');assert.equal(await source.inputValue(),'ecmwf_ifs');
  await p.getByRole('button',{name:'Analizar zona',exact:true}).click();
  try{await p.getByLabel('Resultados del perímetro',{exact:true}).waitFor({timeout:210000});}
  catch(e){console.error('HISTORY REAL SOURCE FAILURE '+(await p.locator('body').innerText()).slice(-5000));throw e;}
- assert(actual&&submitted);assert.equal(submitted.history_source,'ecmwf_ifs');assert.equal(actual.roi.cells,188);assert.equal(actual.times_h.at(-1),24);assert.equal(actual.frames.length,25);
+ assert(actual&&submitted);assert.equal(submitted.history_source,'ecmwf_ifs');assert.equal(submitted.history_start_hour,12);assert.equal(Date.parse(actual.start_utc),Date.parse('2026-11-26T17:00:00Z'));assert.equal(actual.roi.cells,188);assert.equal(actual.times_h.at(-1),24);assert.equal(actual.frames.length,25);
  assert.equal(actual.weather.kind,'historical_weather_reanalysis');assert.equal(actual.weather.model,'ecmwf_ifs');assert.match(actual.weather.forcing_sha256,/^[0-9a-f]{64}$/);assert.equal(actual.weather.antecedent_hours,24);
  assert.equal(actual.rainfall.hourly_mm.length,24);assert(actual.rainfall.hourly_mm.every(h=>h.length>0&&h.every(x=>Number.isFinite(x)&&x>=0)));assert(actual.mass_relative_error<1e-6);assert.equal(errors.length,0,errors.join(';'));
  await p.getByLabel('Precipitación utilizada',{exact:true}).waitFor();
  const rain=actual.rainfall.hourly_mm,metrics=actual.roi.metrics;
- const report={status:'passed',source:actual.weather.provider,forcing_sha256:actual.weather.forcing_sha256,hours:24,roi_cells:actual.roi.cells,rain_mm:rain.reduce((s,h)=>s+h[0],0),max_intensity_mm_h:Math.max(...rain.flat()),peak_m:Math.max(...metrics.map(m=>m.maximum_m)),final:metrics.at(-1),mass_relative_error:actual.mass_relative_error,empirical_validation:false,pageErrors:errors};
+ const report={status:'passed',source:actual.weather.provider,forcing_sha256:actual.weather.forcing_sha256,hours:24,roi_cells:actual.roi.cells,rain_mm:rain.reduce((s,h)=>s+h[0],0),max_intensity_mm_h:Math.max(...rain.flat()),peak_m:Math.max(...metrics.map(m=>m.maximum_m)),final:metrics.at(-1),mass_relative_error:actual.mass_relative_error,station_reference_comparison:{window_local:'2026-11-26 19:00 to 2026-11-27 05:00',model_mm:rain.slice(7,17).reduce((s,h)=>s+h[0],0),model_max_mm_h:Math.max(...rain.slice(7,17).map(h=>h[0])),reported_station_mm:117.6,reported_station_max_mm_h:44.5,spatial_equivalence_verified:false},empirical_validation:false,pageErrors:errors};
  fs.writeFileSync('dist/qa-history-reanalysis.json',JSON.stringify(report,null,2));console.log('PASS REAL HISTORICAL REANALYSIS '+JSON.stringify(report));
 }catch(e){console.error('QA HISTORY DIAGNOSTIC '+JSON.stringify({url:p.url(),controls:await p.locator('select').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.parentElement?.textContent?.slice(0,180),value:el.value,disabled:el.disabled}))),body:(await p.locator('body').innerText()).slice(-5000),errors}));throw e;}finally{await browser.close();proxy.close();}
