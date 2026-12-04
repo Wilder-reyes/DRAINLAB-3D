@@ -42,9 +42,11 @@ try{
  await p.getByText('Área delimitada',{exact:true}).waitFor();
  await p.getByRole('button',{name:'Histórico',exact:true}).click();
  await p.locator('input[type=date]').fill('2026-11-26');
- await p.getByLabel('Horizonte de simulación',{exact:true}).selectOption('24');
+ const horizon=p.getByRole('combobox',{name:'Horizonte de simulación',exact:true});
+ await horizon.selectOption('24');assert.equal(await horizon.inputValue(),'24');
  await p.getByText('Archivo IMERG metropolitano: 38/48 horas disponibles',{exact:false}).waitFor();
- await p.getByLabel('Fuente histórica',{exact:true}).selectOption('ecmwf_ifs');
+ const source=p.getByRole('combobox',{name:'Fuente histórica',exact:true});
+ await source.selectOption('ecmwf_ifs');assert.equal(await source.inputValue(),'ecmwf_ifs');
  await p.getByRole('button',{name:'Analizar zona',exact:true}).click();
  try{await p.getByLabel('Resultados del perímetro',{exact:true}).waitFor({timeout:210000});}
  catch(e){console.error('HISTORY REAL SOURCE FAILURE '+(await p.locator('body').innerText()).slice(-5000));throw e;}
@@ -55,4 +57,4 @@ try{
  const rain=actual.rainfall.hourly_mm,metrics=actual.roi.metrics;
  const report={status:'passed',source:actual.weather.provider,forcing_sha256:actual.weather.forcing_sha256,hours:24,roi_cells:actual.roi.cells,rain_mm:rain.reduce((s,h)=>s+h[0],0),max_intensity_mm_h:Math.max(...rain.flat()),peak_m:Math.max(...metrics.map(m=>m.maximum_m)),final:metrics.at(-1),mass_relative_error:actual.mass_relative_error,empirical_validation:false,pageErrors:errors};
  fs.writeFileSync('dist/qa-history-reanalysis.json',JSON.stringify(report,null,2));console.log('PASS REAL HISTORICAL REANALYSIS '+JSON.stringify(report));
-}finally{await browser.close();proxy.close();}
+}catch(e){console.error('QA HISTORY DIAGNOSTIC '+JSON.stringify({url:p.url(),controls:await p.locator('select').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.parentElement?.textContent?.slice(0,180),value:el.value,disabled:el.disabled}))),body:(await p.locator('body').innerText()).slice(-5000),errors}));throw e;}finally{await browser.close();proxy.close();}
