@@ -28,9 +28,10 @@ try:
     masks={'calibration':years<=2023,'validation':years==2024,'test':years>=2025};assert all(m.sum()>=100 for m in masks.values())
     rep['coverage']={'upstream_days':len(u),'downstream_days':len(d),'paired_complete_days':len(dates),'conflicts':len(conflicts),'splits':{k:int(v.sum()) for k,v in masks.items()}}
     def metrics(p,y):
-        e=p-y;den=np.sum((y-y.mean())**2);r=np.corrcoef(p,y)[0,1];alpha=p.std()/y.std();beta=p.mean()/y.mean()
-        return {'n':len(y),'rmse_m3s':float(np.sqrt(np.mean(e**2))),'mae_m3s':float(np.mean(abs(e))),'nse':float(1-np.sum(e**2)/den),'kge':float(1-np.sqrt((r-1)**2+(alpha-1)**2+(beta-1)**2)),'volume_bias_pct':float(100*e.sum()/y.sum()),'correlation':float(r)}
+        e=p-y;den=np.sum((y-y.mean())**2);r=np.corrcoef(p,y)[0,1] if p.std()>0 and y.std()>0 else None;alpha=p.std()/y.std() if y.std()>0 else None;beta=p.mean()/y.mean() if y.mean()>0 else None
+        return {'n':len(y),'rmse_m3s':float(np.sqrt(np.mean(e**2))),'mae_m3s':float(np.mean(abs(e))),'nse':float(1-np.sum(e**2)/den) if den>0 else None,'kge':float(1-np.sqrt((r-1)**2+(alpha-1)**2+(beta-1)**2)) if None not in (r,alpha,beta) else None,'volume_bias_pct':float(100*e.sum()/y.sum()) if y.sum()>0 else None,'correlation':float(r) if r is not None else None}
     cal=masks['calibration'];val=masks['validation'];test=masks['test']
+    rep['distribution']={k:{'upstream_min':float(X[m,0].min()),'upstream_max':float(X[m,0].max()),'upstream_zero_days':int((X[m,0]==0).sum()),'downstream_min':float(Y[m].min()),'downstream_max':float(Y[m].max()),'downstream_zero_days':int((Y[m]==0).sum())} for k,m in masks.items()}
     # Discrete causal nonnegative unit-sum routing: mixtures of adjacent travel delays, independent of target flood polygons.
     candidates=[]
     for k in range(3):
@@ -44,7 +45,7 @@ try:
     assert abs(w.sum()-1)<1e-12 and (w>=0).all() and lateral>=0
     rep['selected']={'arm':arm,'weights_lag_days_0_to_3':w.tolist(),'lateral_m3s':lateral,'scores':{k:metrics(p[m],Y[m]) for k,m in masks.items()}}
     rep['baseline_same_day']={k:metrics(X[m,0],Y[m]) for k,m in masks.items()}
-    m=rep['selected']['scores']['test'];rep['gate_passed']=m['nse']>=.7 and m['kge']>=.7 and abs(m['volume_bias_pct'])<=15 and m['rmse_m3s']<rep['baseline_same_day']['test']['rmse_m3s']
+    m=rep['selected']['scores']['test'];rep['gate_passed']=all(m[k] is not None for k in ('nse','kge','volume_bias_pct')) and m['nse']>=.7 and m['kge']>=.7 and abs(m['volume_bias_pct'])<=15 and m['rmse_m3s']<rep['baseline_same_day']['test']['rmse_m3s']
     rep['note']='Daily routing validation is a separate empirical subsystem. A daily unit hydrograph is not an hourly 2D river boundary, measured stage, flood depth or proof of operational inundation skill. The constant lateral arm adds modeled water explicitly; not measured tributary inflow.'
     (out/'routing-test.csv').write_text('date,upstream_m3s,downstream_measured_m3s,downstream_predicted_m3s\n'+'\n'.join(f'{dates[i]},{X[i,0]},{Y[i]},{p[i]}' for i in np.where(test)[0]))
 except Exception as e:rep.update(status='failed',error=type(e).__name__+': '+str(e),gate_passed=False)
