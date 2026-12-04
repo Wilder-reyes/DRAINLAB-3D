@@ -1,5 +1,5 @@
-import type {Point,RoiGeometry} from './agent-client';
-import type {XY} from './geographic-selection.ts';
+import type {Point,RoiGeometry,AdminFeature} from './agent-client';
+import {geometryBounds,type XY} from './geographic-selection.ts';
 import clipping from 'polygon-clipping';
 type Multi=Parameters<typeof clipping.intersection>[0];
 const multi=(g:RoiGeometry):Multi=>(g.type==='Polygon'?[g.coordinates]:g.coordinates) as Multi;
@@ -34,7 +34,20 @@ export function technicalSector(p:Point,domain:number[][],cellM:number,district:
   return {...tile,id,geometry,name:'Sector técnico '+id+' · '+district.name,source:'Malla técnica DRAINLAB 0,003° · '+id+' · intersección con límite referencial distrital INDECI y dominio de cálculo. Límite generado, no catastral ni urbano oficial. Cobertura sujeta a prevalidación topográfica.'};
  }catch{return null;}
 }
-export function nearbyGrid(domain:number[][]):GeoJSON.FeatureCollection{
+export function nearbyGrid(domain:number[][],districts?:AdminFeature[]):GeoJSON.FeatureCollection{
  const w=Math.min(...domain.map(p=>p[0])),e=Math.max(...domain.map(p=>p[0])),s=Math.min(...domain.map(p=>p[1])),n=Math.max(...domain.map(p=>p[1]));
- const features:GeoJSON.Feature[]=[];for(let row=Math.floor(s/GRID_STEP);row<=Math.floor(n/GRID_STEP);row++)for(let col=Math.floor(w/GRID_STEP);col<=Math.floor(e/GRID_STEP);col++){if(features.length>=400)return {type:'FeatureCollection',features};const a=gridSector({lon:(col+.5)*GRID_STEP,lat:(row+.5)*GRID_STEP});features.push({type:'Feature',id:a.id,properties:{name:a.id},geometry:a.geometry});}return {type:'FeatureCollection',features};
+ const closed=[...domain];if(closed[0][0]!==closed.at(-1)![0]||closed[0][1]!==closed.at(-1)![1])closed.push(closed[0]);
+ const window:RoiGeometry={type:'Polygon',coordinates:[closed]};
+ const local: {code:string;geometry:RoiGeometry}[]=[];
+ for(const d of districts??[]){if(!/^20\d{4}$/.test(d.properties.code))continue;const [[dw,ds],[de,dn]]=geometryBounds(d.geometry);if(de<w||dw>e||dn<s||ds>n)continue;
+  try{const g=intersectTerritory(window,d.geometry);if(g)local.push({code:d.properties.code,geometry:g});}catch{/* omit invalid source geometry; no invented boundaries */}
+ }
+ const features:GeoJSON.Feature[]=[];let tiles=0;
+ for(let row=Math.floor(s/GRID_STEP);row<=Math.floor(n/GRID_STEP);row++)for(let col=Math.floor(w/GRID_STEP);col<=Math.floor(e/GRID_STEP);col++){
+  if(++tiles>400)return {type:'FeatureCollection',features};
+  const a=gridSector({lon:(col+.5)*GRID_STEP,lat:(row+.5)*GRID_STEP});
+  if(districts===undefined){features.push({type:'Feature',id:a.id,properties:{name:a.id},geometry:a.geometry});continue;}
+  for(const d of local){try{const g=intersectTerritory(a.geometry,d.geometry);if(!g)continue;const id=a.id+'-'+d.code;features.push({type:'Feature',id,properties:{name:id,district:d.code},geometry:g});}catch{/* no valid intersection */}}
+ }
+ return {type:'FeatureCollection',features};
 }

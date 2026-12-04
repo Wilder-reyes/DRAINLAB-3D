@@ -93,7 +93,7 @@ export default function VistaAgente(){
  const priorityImage=useMemo(()=>field&&priorityVisible?peakPriorityImage(field,visibleMask):null,[field,priorityVisible,visibleMask]);
  const diagnosis=useMemo(()=>base?finalSummary(base):null,[base]);
  const activeSeries=useMemo(()=>base?scopedMetrics(base,option):[],[base,option]);
- const activeBoundary=code?selection?.geometry:roi??catalogSelected?.geometry;const technicalGrid=useMemo(()=>selection&&!code?nearbyGrid(selection.corners):null,[selection,code]);
+ const activeBoundary=code?selection?.geometry:roi??catalogSelected?.geometry;const technicalGrid=useMemo(()=>selection&&!code?nearbyGrid(selection.corners,admin.flatMap(a=>a.features)):null,[selection,code,admin]);
  const roiResult=base?.roi,roiMetric=roiResult?(option==="base"?roiResult.metrics[frame]:roiResult.alternatives[option]?.[frame]):undefined;
  useEffect(()=>{
   if(roiOverride.current)return;
