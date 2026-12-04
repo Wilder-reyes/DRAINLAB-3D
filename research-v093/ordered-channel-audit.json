@@ -1,0 +1,193 @@
+{
+  "method": "Ordered implicit channel storage and conservative lateral coupling; April 1 is development regression, not independent test. Fixed historical curve and mapped alignment with assumed bed and slope. No fitting to target polygons. One upstream inlet, ordered reaches, implicit rating-curve outflow and explicit mass budget. Historical rating curve is a constitutive proxy, not independent contemporary stage validation. Final IMERG, daily 07h discharge held constant until next observation; not issued forecast.",
+  "start": "2023-03-29T12:00:00+00:00",
+  "end": "2023-04-01T15:36:00+00:00",
+  "models": [
+    {
+      "name": "pluvial",
+      "status": "computed",
+      "mass_error": 1.1344189598417348e-10,
+      "convergence_rmse_m": 6.462724761943592e-05,
+      "river_in_m3": 0.0,
+      "river_out_m3": 0.0,
+      "expected_river_in_m3": 0.0,
+      "river_budget_passed": true,
+      "gauge_historical_curve_rmse_m": null,
+      "initial_river_storage_m3": 0.0,
+      "final_river_storage_m3": 0.0,
+      "spill_m3": 0.0,
+      "return_m3": 0.0,
+      "max_channel_depth_m": 0.0,
+      "max_depth_m": 0.8021097327829724,
+      "metrics": {
+        "tp": 362,
+        "fp": 14827,
+        "fn": 1660,
+        "tn": 204332,
+        "precision": 0.02383303706629798,
+        "recall": 0.17903066271018794,
+        "f1": 0.042066120504328626,
+        "iou": 0.021484954596711972,
+        "accuracy": 0.9254592392655788
+      },
+      "diagnostic_gate_passed": false
+    },
+    {
+      "name": "ordered_implicit_channel",
+      "status": "computed",
+      "mass_error": 1.0349287649104596e-11,
+      "convergence_rmse_m": 6.330759284184119e-05,
+      "river_in_m3": 164496960.0,
+      "river_out_m3": 162928440.32481086,
+      "expected_river_in_m3": 164496960.0,
+      "river_budget_passed": true,
+      "gauge_historical_curve_rmse_m": 0.20504744351668314,
+      "initial_river_storage_m3": 7859366.635076455,
+      "final_river_storage_m3": 8901856.806796424,
+      "spill_m3": 1330017.279585213,
+      "return_m3": 712403.2330908412,
+      "max_channel_depth_m": 4.567805420884695,
+      "max_depth_m": 2.49789055459455,
+      "metrics": {
+        "tp": 92,
+        "fp": 14502,
+        "fn": 1930,
+        "tn": 204657,
+        "precision": 0.006303960531725367,
+        "recall": 0.04549950544015826,
+        "f1": 0.011073663938372653,
+        "iou": 0.005567659162430404,
+        "accuracy": 0.9257079043860006
+      },
+      "diagnostic_gate_passed": false
+    }
+  ],
+  "rain": {
+    "sha256": "d968d0e66d8e4716a21c1aa25f6d8f855a636f629c1085403e5c218d272a88f5",
+    "native_points": [
+      [
+        -80.75,
+        -5.25
+      ],
+      [
+        -80.75,
+        -5.15
+      ],
+      [
+        -80.65,
+        -5.25
+      ],
+      [
+        -80.65,
+        -5.15
+      ],
+      [
+        -80.55,
+        -5.25
+      ],
+      [
+        -80.55,
+        -5.15
+      ]
+    ],
+    "total_mm_max": 37.66
+  },
+  "gauges": {
+    "source": "https://www.datosabiertos.gob.pe/sites/default/files/tb_medida_estaciones_act.csv",
+    "sha256": "3b3597fc39b5c6e6d9ebf1309c201356645f354b1b7d719b18b647883cf5a539",
+    "07h_m3s": {
+      "20230401": 426.0,
+      "20230331": 563.0,
+      "20230330": 946.0,
+      "20230329": 331.0
+    },
+    "stage_estimated_m": {
+      "20230401": 24.834310969946877,
+      "20230331": 25.19056491697314,
+      "20230330": 26.186515732382333,
+      "20230329": 24.460580796186477
+    },
+    "curve_source": "https://siar.regionpiura.gob.pe/documentos/normativa/164.pdf table 34"
+  },
+  "topology": {
+    "all_touched": true,
+    "components": 2,
+    "total_cells": 576,
+    "gauge_component_cells": 527,
+    "other_components_excluded": 49
+  },
+  "boundary": {
+    "upstream_cell": [
+      0,
+      121
+    ],
+    "downstream_cell": [
+      171,
+      44
+    ],
+    "gauge_cell": [
+      90,
+      119
+    ],
+    "rule": "northmost/southmost contacts of gauge-connected component, direction consistent with published general NE-SW reach description; not measured bathymetry",
+    "connected_cells": 527
+  },
+  "ordered_route": {
+    "cells": 267,
+    "length_m": 24030,
+    "gauge_distance_m": 96.96295850311071,
+    "gauge_reach": 111,
+    "bank_cells": 388,
+    "nominal_width_m": 116.08,
+    "bed_assumption": "historical datum + arclength slope 0.00022; not contemporary survey",
+    "rating_curve_proxy": {
+      "q": [
+        0,
+        352.43,
+        1160,
+        2357.9,
+        3977.05,
+        4787.83
+      ],
+      "h": [
+        21.643,
+        24.643,
+        26.743,
+        27.643,
+        28.643,
+        29.443
+      ]
+    }
+  },
+  "river": {
+    "source": "https://waterwaymap.org/river/R%C3%ADo%20Piura%20001567054908/geometry.geojson",
+    "sha256": "b22f797a59f11d71239a483a58c5caa191b5ef215fe750f1a56ea93bd8409734",
+    "license": "WaterwayMap CC BY-SA 4.0; OSM contributors ODbL",
+    "channel_cells": 527,
+    "station_distance_m": 97.57835037840965,
+    "width_assumption_m": 110,
+    "warning": "Mapped alignment 2026; historical stage datum not reconciled with DSM; approximate bed 21.643m plus longitudinal slope, not measured bathymetry."
+  },
+  "observation": {
+    "source": "https://unosat.org/static/unosat_filesystem/3555/FL20230321PER_gdb.zip",
+    "hash": "4c56f88627840e50bcbd66ae09462b6e244bb2d25fdb2cce8725e593347f11ec",
+    "acquisition_utc": "2023-04-01T15:36:00+00:00",
+    "valid": 221181,
+    "positive": 2022,
+    "excluded_cloud": 65109,
+    "license": "CC BY-SA, preliminary satellite-derived, not field measurements"
+  },
+  "dry_baseline": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 2022,
+    "tn": 219159,
+    "precision": null,
+    "recall": 0.0,
+    "f1": 0.0,
+    "iou": 0.0,
+    "accuracy": 0.9908581659364954
+  },
+  "operational_empirical_passed": false,
+  "calibration_status": "development only; no contemporary measured stage or bathymetry; historical curve is proxy"
+}

@@ -1,0 +1,92 @@
+{
+  "release": "v0.93",
+  "status": "research_only",
+  "operationalApproved": false,
+  "applicationBase": "2a290c0a2b43a31eeeef18bb376107b0adbf7d3d",
+  "researchCommit": "651f45b02ae93b09fdb5b5174c9227b4ec44a2bb",
+  "numerical": {
+    "passed": true,
+    "river_in_m3": 164496960,
+    "river_out_m3": 162928440.32481086,
+    "convergence_rmse_m": 0.00006330759284184119,
+    "mass_error": 1.0349287649104596e-11,
+    "route_cells": 267,
+    "route_length_m": 24030,
+    "channel_depth_m": 4.567805420884695,
+    "curve_proxy_rmse_m": 0.20504744351668314
+  },
+  "empirical": {
+    "passed": false,
+    "observed": {
+      "source": "https://unosat.org/static/unosat_filesystem/3555/FL20230321PER_gdb.zip",
+      "hash": "4c56f88627840e50bcbd66ae09462b6e244bb2d25fdb2cce8725e593347f11ec",
+      "acquisition_utc": "2023-04-01T15:36:00+00:00",
+      "valid": 221181,
+      "positive": 2022,
+      "excluded_cloud": 65109,
+      "license": "CC BY-SA, preliminary satellite-derived, not field measurements"
+    },
+    "pluvial": {
+      "tp": 362,
+      "fp": 14827,
+      "fn": 1660,
+      "tn": 204332,
+      "precision": 0.02383303706629798,
+      "recall": 0.17903066271018794,
+      "f1": 0.042066120504328626,
+      "iou": 0.021484954596711972,
+      "accuracy": 0.9254592392655788
+    },
+    "coupled": {
+      "tp": 92,
+      "fp": 14502,
+      "fn": 1930,
+      "tn": 204657,
+      "precision": 0.006303960531725367,
+      "recall": 0.04549950544015826,
+      "f1": 0.011073663938372653,
+      "iou": 0.005567659162430404,
+      "accuracy": 0.9257079043860006
+    },
+    "min_precision": 0.6,
+    "min_recall": 0.6,
+    "min_f1": 0.6,
+    "independent_final": false,
+    "scope": "Development hindcast using observed IMERG Final and daily 07h flows; not issued forecast. UNOSAT preliminary flood extent, not measured depth. Historical channel curve and bed assumptions are not contemporary calibration."
+  },
+  "routing": {
+    "tambogrande": {
+      "n": 471,
+      "rmse_m3s": 138.38408119365886,
+      "mae_m3s": 61.004246284501065,
+      "nse": -0.24120849683458667,
+      "kge": null,
+      "volume_bias_pct": -100,
+      "correlation": null
+    },
+    "nacara": {
+      "n": 471,
+      "rmse_m3s": 109.13841306315939,
+      "mae_m3s": 49.00849256900212,
+      "nse": 0.22798144232225703,
+      "kge": 0.35327198106911906,
+      "volume_bias_pct": -33.64076149375283,
+      "correlation": 0.5334046300954824
+    },
+    "passed": false,
+    "scope": "Daily two-gauge comparison; upstream zero records in Tambogrande test; Nacara alternate exploratory; no hourly flood calibration."
+  },
+  "limitations": [
+    "No verified contemporary river bathymetry or common vertical datum for bed and DSM.",
+    "No contemporary measured water levels matched with station discharges.",
+    "No complete independently held-out event with matched meteorological issue time and validated positive/negative flood mask.",
+    "The stable ordered river solver is an offline research diagnostic, not connected to production predictions.",
+    "CNN-GRU numerical accuracy passed, but it did not beat ridge regression in the final comparison."
+  ],
+  "sources": {
+    "ordered-channel-audit.json": "https://drainlab-3d-preview-fwhodie4e-wilderreyeshnasa-8398.vercel.app/ordered-channel-audit.json",
+    "routing-nacara-audit.json": "https://drainlab-3d-preview-mt6a1oehv-wilderreyeshnasa-8398.vercel.app/routing-nacara-audit.json",
+    "routing-tambogrande-audit.json": "https://drainlab-3d-preview-p8hvkcldm-wilderreyeshnasa-8398.vercel.app/routing-audit.json",
+    "discharge-limited-audit.json": "https://drainlab-3d-preview-q7gkfkizf-wilderreyeshnasa-8398.vercel.app/discharge-limited-audit.json"
+  }
+}

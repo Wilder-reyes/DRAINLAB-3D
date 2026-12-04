@@ -1,0 +1,158 @@
+{
+  "source": "https://www.datosabiertos.gob.pe/sites/default/files/tb_medida_estaciones_act.csv",
+  "protocol": "Daily 07:00 measurements, alternate upstream station Puente Nacara, Sanchez Cerro downstream. Alternate selected because Tambogrande test input is identically zero; same period previously audited, exploratory comparison not new untouched test. Calibration 2022\u20132023, selection 2024, final test 2025\u20132026. No future upstream values, no downstream observations used in prediction except calibration. Routing kernel nonnegative and sums to one; optional fitted nonnegative lateral inflow constant reported separately. Not stage or flood extent validation. Gate NSE>=0.7, KGE>=0.7, absolute volume bias<=15%, beat unadjusted same-day upstream on RMSE.",
+  "sha256": "3b3597fc39b5c6e6d9ebf1309c201356645f354b1b7d719b18b647883cf5a539",
+  "raw_station_coverage": {
+    "upstream_by_year": {
+      "2022": {
+        "n": 365,
+        "nonzero": 69
+      },
+      "2023": {
+        "n": 342,
+        "nonzero": 166
+      },
+      "2024": {
+        "n": 358,
+        "nonzero": 128
+      },
+      "2025": {
+        "n": 365,
+        "nonzero": 100
+      },
+      "2026": {
+        "n": 107,
+        "nonzero": 0
+      }
+    },
+    "downstream_by_year": {
+      "2022": {
+        "n": 365,
+        "nonzero": 184
+      },
+      "2023": {
+        "n": 342,
+        "nonzero": 195
+      },
+      "2024": {
+        "n": 358,
+        "nonzero": 101
+      },
+      "2025": {
+        "n": 365,
+        "nonzero": 200
+      },
+      "2026": {
+        "n": 200,
+        "nonzero": 172
+      }
+    }
+  },
+  "coverage": {
+    "upstream_days": 1537,
+    "downstream_days": 1630,
+    "paired_complete_days": 1524,
+    "conflicts": 0,
+    "splits": {
+      "calibration": 701,
+      "validation": 352,
+      "test": 471
+    }
+  },
+  "distribution": {
+    "calibration": {
+      "upstream_min": 0.0,
+      "upstream_max": 927.0,
+      "upstream_zero_days": 466,
+      "downstream_min": 0.0,
+      "downstream_max": 1646.0,
+      "downstream_zero_days": 325
+    },
+    "validation": {
+      "upstream_min": 0.0,
+      "upstream_max": 585.0,
+      "upstream_zero_days": 225,
+      "downstream_min": 0.0,
+      "downstream_max": 763.0,
+      "downstream_zero_days": 257
+    },
+    "test": {
+      "upstream_min": 0.0,
+      "upstream_max": 514.0,
+      "upstream_zero_days": 371,
+      "downstream_min": 0.0,
+      "downstream_max": 965.0,
+      "downstream_zero_days": 193
+    }
+  },
+  "selected": {
+    "arm": "conservative",
+    "weights_lag_days_0_to_3": [
+      0.75,
+      0.25,
+      0.0,
+      0.0
+    ],
+    "lateral_m3s": 0.0,
+    "scores": {
+      "calibration": {
+        "n": 701,
+        "rmse_m3s": 114.86649756580441,
+        "mae_m3s": 28.85763195435093,
+        "nse": 0.702887242494926,
+        "kge": 0.4901813328729373,
+        "volume_bias_pct": -28.02376675926797,
+        "correlation": 0.9000706495958862
+      },
+      "validation": {
+        "n": 352,
+        "rmse_m3s": 42.7345710004646,
+        "mae_m3s": 9.294289772727273,
+        "nse": 0.5187647027769127,
+        "kge": 0.6246024793614895,
+        "volume_bias_pct": 10.072492042304136,
+        "correlation": 0.7221057531034148
+      },
+      "test": {
+        "n": 471,
+        "rmse_m3s": 109.13841306315939,
+        "mae_m3s": 49.00849256900212,
+        "nse": 0.22798144232225703,
+        "kge": 0.35327198106911906,
+        "volume_bias_pct": -33.64076149375283,
+        "correlation": 0.5334046300954824
+      }
+    }
+  },
+  "baseline_same_day": {
+    "calibration": {
+      "n": 701,
+      "rmse_m3s": 121.04894907213911,
+      "mae_m3s": 30.809629101283885,
+      "nse": 0.6700435756690393,
+      "kge": 0.49076413053828827,
+      "volume_bias_pct": -28.02376675926797,
+      "correlation": 0.8673123003205473
+    },
+    "validation": {
+      "n": 352,
+      "rmse_m3s": 43.737947177427685,
+      "mae_m3s": 9.65903409090909,
+      "nse": 0.4959013104530112,
+      "kge": 0.6452324078286991,
+      "volume_bias_pct": 10.082760036964784,
+      "correlation": 0.7124686299633941
+    },
+    "test": {
+      "n": 471,
+      "rmse_m3s": 109.39875735310433,
+      "mae_m3s": 48.92993630573248,
+      "nse": 0.22429382502650042,
+      "kge": 0.3553071236742491,
+      "volume_bias_pct": -33.64076149375283,
+      "correlation": 0.5323308890582693
+    }
+  },
+  "gate_passed": false,
+  "note": "Daily routing validation is a separate empirical subsystem. A daily unit hydrograph is not an hourly 2D river boundary, measured stage, flood depth or proof of operational inundation skill. The constant lateral arm adds modeled water explicitly; not measured tributary inflow."
+}

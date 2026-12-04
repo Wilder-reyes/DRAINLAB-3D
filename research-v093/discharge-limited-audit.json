@@ -1,0 +1,235 @@
+{
+  "method": "Discharge-limited conditional hindcast; April 1 is development regression, not independent test. Fixed historical curve and mapped alignment with assumed bed and slope. No fitting to target polygons. One upstream inlet, open downstream outlet, explicit mass budget. Final IMERG, daily 07h discharge held constant until next observation; not issued forecast.",
+  "start": "2023-03-29T12:00:00+00:00",
+  "end": "2023-04-01T15:36:00+00:00",
+  "models": [
+    {
+      "name": "pluvial",
+      "status": "computed",
+      "mass_error": 5.670650138810061e-10,
+      "convergence_rmse_m": 2.1289201798171444e-05,
+      "river_in_m3": 0.0,
+      "river_out_m3": 0.0,
+      "expected_river_in_m3": 0.0,
+      "river_budget_passed": true,
+      "gauge_historical_curve_rmse_m": null,
+      "gauge_levels_m": null,
+      "max_depth_m": 0.8005938386176241,
+      "metrics": {
+        "tp": 362,
+        "fp": 14818,
+        "fn": 1660,
+        "tn": 204341,
+        "precision": 0.023847167325428194,
+        "recall": 0.17903066271018794,
+        "f1": 0.04208812928729218,
+        "iou": 0.02149643705463183,
+        "accuracy": 0.9254999299216479
+      },
+      "diagnostic_gate_passed": false
+    },
+    {
+      "name": "discharge_limited",
+      "status": "computed",
+      "mass_error": 5.3609185295681427e-11,
+      "convergence_rmse_m": 3.1816002457700754,
+      "river_in_m3": 164496960.0,
+      "river_out_m3": 3831864.0794560583,
+      "expected_river_in_m3": 164496960.0,
+      "river_budget_passed": true,
+      "gauge_historical_curve_rmse_m": 4.333483229043159,
+      "gauge_levels_m": [
+        21.65192394658538,
+        21.65192394658538,
+        21.65192394658538,
+        21.65192394658538,
+        21.65192394658538,
+        21.65192394658538,
+        21.743299437161205,
+        21.95667744406565,
+        22.108697737991367,
+        22.250493619188976,
+        22.29718229282689,
+        22.32026648339374,
+        22.32859948927823,
+        22.319407731464075,
+        22.340401522764115,
+        22.43862625804645,
+        22.542026512440046,
+        22.64830880948853,
+        22.757366759576264,
+        22.868754122573904,
+        22.98162882868102,
+        23.09545939329973,
+        23.210105312541614,
+        23.325519846820075,
+        23.441466113434352,
+        23.557874977009853,
+        23.674504852424672,
+        23.791877196613314,
+        23.912895943126443,
+        24.041723502486605,
+        24.181948269739596,
+        24.336422934345773,
+        24.508103511558616,
+        24.697827285125822,
+        24.904815904341362,
+        25.126123644814914,
+        25.361442979485552,
+        25.607832893824753,
+        25.86012319941436,
+        26.115710108923153,
+        26.375056444015232,
+        26.639189627997837,
+        26.90966894280359,
+        27.171004741260358,
+        27.437408028814087,
+        27.70805908475067,
+        27.978740434282866,
+        28.247561409720678,
+        28.516422274612417,
+        28.785347661472905,
+        29.05315428850252,
+        29.31937209457383,
+        29.582742171360497,
+        29.84162432237489,
+        30.094465409908263,
+        30.342396697503286,
+        30.584008695363092,
+        30.816661148990303,
+        31.039152890591392,
+        31.251206862993516,
+        31.453489699613904,
+        31.647852901117574,
+        31.83562354066978,
+        32.01868915571686,
+        32.2004602174882,
+        32.38232456440569,
+        32.562472188886694,
+        32.740627814379394,
+        32.91781374463017,
+        33.093865904281884,
+        33.26838281185814,
+        33.440855804378586,
+        33.610844735454265,
+        33.77801614916418,
+        33.942114766707455,
+        34.071122460409484
+      ],
+      "max_depth_m": 157.48368272676765,
+      "metrics": {
+        "tp": 784,
+        "fp": 32449,
+        "fn": 1238,
+        "tn": 186710,
+        "precision": 0.023591008936900068,
+        "recall": 0.3877349159248269,
+        "f1": 0.044475960856616086,
+        "iou": 0.022743755620666647,
+        "accuracy": 0.8476948743336905
+      },
+      "diagnostic_gate_passed": false
+    }
+  ],
+  "rain": {
+    "sha256": "d968d0e66d8e4716a21c1aa25f6d8f855a636f629c1085403e5c218d272a88f5",
+    "native_points": [
+      [
+        -80.75,
+        -5.25
+      ],
+      [
+        -80.75,
+        -5.15
+      ],
+      [
+        -80.65,
+        -5.25
+      ],
+      [
+        -80.65,
+        -5.15
+      ],
+      [
+        -80.55,
+        -5.25
+      ],
+      [
+        -80.55,
+        -5.15
+      ]
+    ],
+    "total_mm_max": 37.66
+  },
+  "gauges": {
+    "source": "https://www.datosabiertos.gob.pe/sites/default/files/tb_medida_estaciones_act.csv",
+    "sha256": "3b3597fc39b5c6e6d9ebf1309c201356645f354b1b7d719b18b647883cf5a539",
+    "07h_m3s": {
+      "20230401": 426.0,
+      "20230331": 563.0,
+      "20230330": 946.0,
+      "20230329": 331.0
+    },
+    "stage_estimated_m": {
+      "20230401": 24.834310969946877,
+      "20230331": 25.19056491697314,
+      "20230330": 26.186515732382333,
+      "20230329": 24.460580796186477
+    },
+    "curve_source": "https://siar.regionpiura.gob.pe/documentos/normativa/164.pdf table 34"
+  },
+  "topology": {
+    "all_touched": true,
+    "components": 2,
+    "total_cells": 576,
+    "gauge_component_cells": 527,
+    "other_components_excluded": 49
+  },
+  "boundary": {
+    "upstream_cell": [
+      0,
+      121
+    ],
+    "downstream_cell": [
+      171,
+      44
+    ],
+    "gauge_cell": [
+      90,
+      119
+    ],
+    "rule": "northmost/southmost contacts of gauge-connected component, direction consistent with published general NE-SW reach description; not measured bathymetry",
+    "connected_cells": 527
+  },
+  "river": {
+    "source": "https://waterwaymap.org/river/R%C3%ADo%20Piura%20001567054908/geometry.geojson",
+    "sha256": "b22f797a59f11d71239a483a58c5caa191b5ef215fe750f1a56ea93bd8409734",
+    "license": "WaterwayMap CC BY-SA 4.0; OSM contributors ODbL",
+    "channel_cells": 527,
+    "station_distance_m": 97.57835037840965,
+    "width_assumption_m": 110,
+    "warning": "Mapped alignment 2026; historical stage datum not reconciled with DSM; approximate bed 21.643m plus longitudinal slope, not measured bathymetry."
+  },
+  "observation": {
+    "source": "https://unosat.org/static/unosat_filesystem/3555/FL20230321PER_gdb.zip",
+    "hash": "4c56f88627840e50bcbd66ae09462b6e244bb2d25fdb2cce8725e593347f11ec",
+    "acquisition_utc": "2023-04-01T15:36:00+00:00",
+    "valid": 221181,
+    "positive": 2022,
+    "excluded_cloud": 65109,
+    "license": "CC BY-SA, preliminary satellite-derived, not field measurements"
+  },
+  "dry_baseline": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 2022,
+    "tn": 219159,
+    "precision": null,
+    "recall": 0.0,
+    "f1": 0.0,
+    "iou": 0.0,
+    "accuracy": 0.9908581659364954
+  },
+  "operational_empirical_passed": false,
+  "calibration_status": "development only; no contemporary measured stage or bathymetry; historical curve is proxy"
+}

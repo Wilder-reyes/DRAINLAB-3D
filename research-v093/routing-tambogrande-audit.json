@@ -1,0 +1,112 @@
+{
+  "source": "https://www.datosabiertos.gob.pe/sites/default/files/tb_medida_estaciones_act.csv",
+  "protocol": "Daily 07:00 measurements, Tambogrande upstream, Sanchez Cerro downstream. Calibration 2022\u20132023, selection 2024, final test 2025\u20132026. No future upstream values, no downstream observations used in prediction except calibration. Routing kernel nonnegative and sums to one; optional fitted nonnegative lateral inflow constant reported separately. Not stage or flood extent validation. Gate NSE>=0.7, KGE>=0.7, absolute volume bias<=15%, beat unadjusted same-day upstream on RMSE.",
+  "sha256": "3b3597fc39b5c6e6d9ebf1309c201356645f354b1b7d719b18b647883cf5a539",
+  "coverage": {
+    "upstream_days": 1537,
+    "downstream_days": 1630,
+    "paired_complete_days": 1524,
+    "conflicts": 0,
+    "splits": {
+      "calibration": 701,
+      "validation": 352,
+      "test": 471
+    }
+  },
+  "distribution": {
+    "calibration": {
+      "upstream_min": 0.0,
+      "upstream_max": 1482.0,
+      "upstream_zero_days": 468,
+      "downstream_min": 0.0,
+      "downstream_max": 1646.0,
+      "downstream_zero_days": 325
+    },
+    "validation": {
+      "upstream_min": 0.0,
+      "upstream_max": 437.0,
+      "upstream_zero_days": 247,
+      "downstream_min": 0.0,
+      "downstream_max": 763.0,
+      "downstream_zero_days": 257
+    },
+    "test": {
+      "upstream_min": 0.0,
+      "upstream_max": 0.0,
+      "upstream_zero_days": 471,
+      "downstream_min": 0.0,
+      "downstream_max": 965.0,
+      "downstream_zero_days": 193
+    }
+  },
+  "selected": {
+    "arm": "conservative",
+    "weights_lag_days_0_to_3": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "lateral_m3s": 0.0,
+    "scores": {
+      "calibration": {
+        "n": 701,
+        "rmse_m3s": 105.12064784194594,
+        "mae_m3s": 27.8836661911555,
+        "nse": 0.7511654966536355,
+        "kge": 0.6619748086322461,
+        "volume_bias_pct": -21.51742718387019,
+        "correlation": 0.8759653489573134
+      },
+      "validation": {
+        "n": 352,
+        "rmse_m3s": 48.77882801482627,
+        "mae_m3s": 12.609943181818181,
+        "nse": 0.3730087212169012,
+        "kge": 0.48800388208510426,
+        "volume_bias_pct": 40.08009035835301,
+        "correlation": 0.6825103792671131
+      },
+      "test": {
+        "n": 471,
+        "rmse_m3s": 138.38408119365886,
+        "mae_m3s": 61.004246284501065,
+        "nse": -0.24120849683458667,
+        "kge": null,
+        "volume_bias_pct": -100.0,
+        "correlation": null
+      }
+    }
+  },
+  "baseline_same_day": {
+    "calibration": {
+      "n": 701,
+      "rmse_m3s": 105.12064784194594,
+      "mae_m3s": 27.8836661911555,
+      "nse": 0.7511654966536355,
+      "kge": 0.6619748086322461,
+      "volume_bias_pct": -21.51742718387019,
+      "correlation": 0.8759653489573134
+    },
+    "validation": {
+      "n": 352,
+      "rmse_m3s": 48.77882801482627,
+      "mae_m3s": 12.609943181818181,
+      "nse": 0.3730087212169012,
+      "kge": 0.48800388208510426,
+      "volume_bias_pct": 40.08009035835301,
+      "correlation": 0.6825103792671131
+    },
+    "test": {
+      "n": 471,
+      "rmse_m3s": 138.38408119365886,
+      "mae_m3s": 61.004246284501065,
+      "nse": -0.24120849683458667,
+      "kge": null,
+      "volume_bias_pct": -100.0,
+      "correlation": null
+    }
+  },
+  "gate_passed": false,
+  "note": "Daily routing validation is a separate empirical subsystem. A daily unit hydrograph is not an hourly 2D river boundary, measured stage, flood depth or proof of operational inundation skill. The constant lateral arm adds modeled water explicitly; not measured tributary inflow."
+}
