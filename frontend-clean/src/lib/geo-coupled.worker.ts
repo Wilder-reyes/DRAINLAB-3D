@@ -1,0 +1,1 @@
+import {runGeo,type Params,type Terrain} from './geo-coupled.mjs';self.onmessage=(e:MessageEvent<{terrain:Terrain;parameters:Params}>)=>{try{self.postMessage({ok:true,result:runGeo(e.data.terrain,e.data.parameters)});}catch(err){self.postMessage({ok:false,error:err instanceof Error?err.message:String(err)});}};

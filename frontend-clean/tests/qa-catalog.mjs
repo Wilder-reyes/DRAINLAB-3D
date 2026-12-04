@@ -1,6 +1,6 @@
 import {chromium as pw} from 'playwright-core';
 import chromium from '@sparticuz/chromium';
-import fs from 'node:fs';
+import fs from 'node:fs';import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import http from 'node:http';import path from 'node:path';import {once} from 'node:events';
 const origin='https://drainlab-3d-preview.onrender.com',root=path.resolve('dist');
@@ -25,7 +25,7 @@ const browser=await pw.launch({executablePath:await chromium.executablePath(),ar
 const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(45000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 const index=JSON.parse(fs.readFileSync('dist/catalog/piura/index.json','utf8')),summary=JSON.parse(fs.readFileSync('dist/catalog/piura/summary.json','utf8'));
 assert.equal(index.length,summary.total);assert.equal(new Set(index.map(e=>e.id)).size,summary.total);
-const candidates=index.filter(e=>!e.reason&&e.named&&['200101','200104','200115'].includes(e.district)&&e.width===1500);
+const candidates=index.filter(e=>e.id==='way/397151583'&&!e.reason);
 assert(candidates.length,'No named Piura candidate');
 let picked,sel,g;
 for(const e of candidates.slice(0,20)){
@@ -56,6 +56,7 @@ try{
  await p.getByLabel('Resultados del perímetro',{exact:true}).waitFor({timeout:180000});
  assert(actual&&submitted&&preflight);assert.equal(preflight.roi_cells,actual.roi.cells);assert.deepEqual(submitted.roi_geometry,g);assert.equal(submitted.roi_design,true);assert.deepEqual(actual.roi.geometry,g);assert.equal(actual.comparison.design_scope,'selected_polygon');assert.equal(boundaryCalls,0);
  const mask=Buffer.from(actual.roi.mask_u8,'base64'),n=actual.shape[0]*actual.shape[1];assert.equal(mask.length,n);assert(mask.every(v=>v===0||v===1));assert.equal(mask.reduce((a,b)=>a+b,0),actual.roi.cells);assert(actual.roi.cells>0&&actual.roi.cells<n);
+ const terrain=Buffer.from(actual.terrain_mesh.ground_m_f32,'base64');const sha256=createHash('sha256').update(terrain).digest('hex');assert.equal(sha256,'59b5a4c0028c71380888cdcc0d56e9d0b0c5925e80813b9f4b65e3d29bb35c61');assert.deepEqual(actual.shape,[50,50]);assert.equal(actual.cell_m,30);fs.writeFileSync('dist/geo-terrain.json',JSON.stringify({z:Array.from({length:2500},(_,i)=>terrain.readFloatLE(i*4)),shape:actual.shape,corners:actual.corners,source:actual.source,datum:actual.terrain_mesh.vertical_datum,sha256}));
  const decoded=actual.frames.map(f=>Buffer.from(f,'base64'));
  for(let t=0;t<decoded.length;t++){let max=0,wet=0,critical=0,volume=0;for(let i=0;i<n;i++)if(mask[i]){const v=decoded[t].readUInt16LE(i*2);max=Math.max(max,v);wet+=v>=50;critical+=v>=300;volume+=v*actual.cell_m**2/1000;}const m=actual.roi.metrics[t];assert(Math.abs(max/1000-m.maximum_m)<.000001);assert(Math.abs(wet*actual.cell_m**2/1e6-m.wet_km2)<1e-9);assert(Math.abs(critical*actual.cell_m**2/1e6-m.critical_km2)<1e-9);assert(Math.abs(volume-m.volume_m3)<1e-6);}
  const design=actual.comparison.design;if(design){const [r,c]=design.critical_cell;assert.equal(mask[r*actual.shape[1]+c],1);}
