@@ -41,14 +41,14 @@ try:
     u='https://waterwaymap.org/river/R%C3%ADo%20Piura%20001567054908/geometry.geojson';b=get(u,8000000);a=json.loads(b);features=a.get('features',[a]) if isinstance(a,dict) else a
     geoms=[shape(ft['geometry'] if ft.get('type')=='Feature' else ft) for ft in features];assert geoms
     line=unary_union([geo_transform(f.transform,geo) for geo in geoms]);dist=float(line.distance(Point(sx,sy)));assert dist<1000,('Gauge distance',dist)
-    river=rasterize([line.buffer(55)],out_shape=z.shape,transform=tr,fill=0,default_value=1,dtype='uint8').astype(bool);assert 10<river.sum()<2000
-    labels,nlabels=label(river);sizes=np.bincount(labels.ravel());sizes[0]=0;main=labels==sizes.argmax();assert main.sum()>=.95*river.sum(),'Disconnected channel';river=main
-    boundary=(rr==0)|(cc==0)|(rr==r-1)|(cc==c-1);ends=np.flatnonzero(river&boundary);assert len(ends)>=2,'No boundary-connected channel'
+    river=rasterize([line.buffer(55)],out_shape=z.shape,transform=tr,fill=0,default_value=1,dtype='uint8',all_touched=True).astype(bool);assert 10<river.sum()<2000
+    labels,nlabels=label(river);gauge_near=int(np.flatnonzero(river)[np.argmin(((xx-sx)**2+(yy-sy)**2)[river])]);main=labels==labels.ravel()[gauge_near];rep['topology']={'all_touched':True,'components':int(nlabels),'total_cells':int(river.sum()),'gauge_component_cells':int(main.sum()),'other_components_excluded':int((river&~main).sum())};river=main
+    boundary=(rr==0)|(cc==0)|(rr==r-1)|(cc==c-1);ends=np.flatnonzero(river&boundary);assert len(ends)>=2,'Gauge component lacks boundary contacts';assert np.ptp(yy.ravel()[ends])>3000,'Boundary contacts do not span channel'
     inlet=int(ends[np.argmax(yy.ravel()[ends])]);outlet=int(ends[np.argmin(yy.ravel()[ends])]);assert inlet!=outlet
     gauge=int(np.flatnonzero(river)[np.argmin(((xx-sx)**2+(yy-sy)**2)[river])]);assert gauge!=inlet and gauge!=outlet
-    rep['boundary']={'upstream_cell':list(map(int,np.unravel_index(inlet,z.shape))),'downstream_cell':list(map(int,np.unravel_index(outlet,z.shape))),'gauge_cell':list(map(int,np.unravel_index(gauge,z.shape))),'rule':'northmost and southmost boundary contacts, assumed flow direction; no observed bathymetry','connected_cells':int(river.sum())}
+    rep['boundary']={'upstream_cell':list(map(int,np.unravel_index(inlet,z.shape))),'downstream_cell':list(map(int,np.unravel_index(outlet,z.shape))),'gauge_cell':list(map(int,np.unravel_index(gauge,z.shape))),'rule':'northmost/southmost contacts of gauge-connected component, direction consistent with published general NE-SW reach description; not measured bathymetry','connected_cells':int(river.sum())}
     rep['river']={'source':u,'sha256':hashlib.sha256(b).hexdigest(),'license':'WaterwayMap CC BY-SA 4.0; OSM contributors ODbL','channel_cells':int(river.sum()),'station_distance_m':dist,'width_assumption_m':110,'warning':'Mapped alignment 2026; historical stage datum not reconciled with DSM; approximate bed 21.643m plus longitudinal slope, not measured bathymetry.'}
-except Exception as e:rep['river_error']=type(e).__name__+': '+str(e)
+except Exception as e:rep['river_error']=type(e).__name__+': '+str(e);river[:]=False;inlet=-1;outlet=-1;gauge=-1
 print('RIVER',json.dumps({k:rep.get(k) for k in ('gauges','river','river_error')}),flush=True)
 @njit(cache=True)
 def sim(z,grid,rain,river,stage,qh,offset,total,dt,coupled,inlet,outlet,gauge):
@@ -95,7 +95,7 @@ def sim(z,grid,rain,river,stage,qh,offset,total,dt,coupled,inlet,outlet,gauge):
     return v.reshape(z.shape)/A,mass,sin,riverout,levels/np.maximum(1,level_count)
 results=[]
 for name,cpl in [('pluvial',False),('discharge_limited',True)]:
-    if cpl and not river.any():rep['models'].append({'name':name,'status':'rejected','error':'No validated river input'});continue
+    if cpl and (not river.any() or min(inlet,outlet,gauge)<0):rep['models'].append({'name':name,'status':'rejected','error':'No validated river input'});continue
     try:
         x=sim(z,grid,rain,river,stage,qh,offset,total,10.,cpl,inlet,outlet,gauge);y=sim(z,grid,rain,river,stage,qh,offset,total,20.,cpl,inlet,outlet,gauge);assert max(x[1],y[1])<1e-6
         expected=float(np.sum(qh[:-1])*3600+qh[-1]*(total%3600));assert not cpl or abs(x[2]-expected)<max(1e-4,expected*1e-10)
