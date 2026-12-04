@@ -1,9 +1,10 @@
 import type {MapRef} from 'react-map-gl/maplibre';
 import {getJson,type Point,type RoiGeometry} from './agent-client';
-import {resolveArea,type Selection} from './job-client';
+import {resolveArea,resolveCatalogArea,type Selection} from './job-client';
 import {polygonContains,roadBlock,rings} from './geographic-selection';
 import {recordedBoundary} from './stored-boundary';
 import {catalogAt} from './territorial-catalog';
+import {technicalSector} from './technical-grid';
 export type BoundaryResolution={geometry?:RoiGeometry;name?:string;source?:string;district?:Selection|null;reason?:string;method?:string};
 function linked(parent:AbortSignal,ms:number){
   const ctl=new AbortController(),abort=()=>ctl.abort();
@@ -12,7 +13,7 @@ function linked(parent:AbortSignal,ms:number){
   return {signal:ctl.signal,dispose(){clearTimeout(timer);parent.removeEventListener('abort',abort);}};
 }
 async function tileBlock(getMap:()=>MapRef|null,point:Point,s:Selection,signal:AbortSignal){
-  for(let i=0;i<36&&!signal.aborted;i++){
+  for(let i=0;i<12&&!signal.aborted;i++){
     try{
       const m=getMap()?.getMap();
       if(m&&m.getZoom()>=14&&m.getSource('omt')&&m.isSourceLoaded('omt')){
@@ -29,7 +30,7 @@ export async function resolveLocalBoundary(point:Point,selection:Selection,width
   if(recorded)return {geometry:recorded.geometry,name:recorded.name,source:'Perímetro recuperado · '+recorded.source,method:recorded.method};
   if(selection.district?.code){try{const a=await catalogAt(point,selection.district.code,selection.corners);if(signal.aborted)throw new DOMException('Cancelado','AbortError');if(a)return {geometry:a.geometry,name:a.entry.name,source:a.source+' · catálogo persistente',method:'catalog_polygon'};}catch{if(signal.aborted)throw new DOMException('Cancelado','AbortError');}}
   // Separate timeouts: a failed Overpass call must not abort the INDECI fallback.
-  const request=linked(signal,19000),districtRequest=linked(signal,35000);
+  const request=linked(signal,8000),districtRequest=linked(signal,35000);
   const district=selection.district?.code?resolveArea(null,selection.district.code,districtRequest.signal).catch(()=>null).finally(districtRequest.dispose):Promise.resolve(null);
   const tile=tileBlock(getMap,point,selection,signal);
   let reason='No se encontró un perímetro local cartografiado.';
@@ -42,6 +43,8 @@ export async function resolveLocalBoundary(point:Point,selection:Selection,width
   if(signal.aborted)throw new DOMException('Cancelado','AbortError');
   const g=await tile;
   if(g)return {geometry:g,name:'Manzana derivada de vías cartográficas',source:'© OpenStreetMap / OpenFreeMap · centro de vías vectoriales, límite aproximado no catastral',method:'vector_road_face'};
+  const technical=technicalSector(point,selection.corners,selection.cell_m,selection.district);
+  if(technical){try{const preflight=await resolveCatalogArea(point,width,technical.geometry,signal);if(!signal.aborted&&preflight.roi_cells&&preflight.roi_cells>0)return {geometry:technical.geometry,name:technical.name,source:technical.source+' · '+preflight.roi_cells+' celdas verificadas por el motor',method:'technical_grid'};}catch{if(signal.aborted)throw new DOMException('Cancelado','AbortError');reason='La zona técnica no pudo prevalidarse con el motor.';}}
   const d=await district;
   if(signal.aborted)throw new DOMException('Cancelado','AbortError');
   return {district:d,reason:reason+' Delimita el sector manualmente o confirma el distrito.'};
