@@ -1,0 +1,92 @@
+{
+  "app_commit": "2a290c0a2b43a31eeeef18bb376107b0adbf7d3d",
+  "app_preview": "https://drainlab-3d-preview-9ienicugt-wilderreyeshnasa-8398.vercel.app",
+  "scope": "Numerical verification with real archived DSM and synthetic channel; not empirical forecast skill.",
+  "experiments": [
+    {
+      "seed": 31627121,
+      "dt": 3,
+      "scenario_counts": [
+        96,
+        24,
+        40
+      ],
+      "cnn": {
+        "f1": 0.9980931626259875,
+        "rmse_m": 0.08335783332586288
+      },
+      "stable_physics": {
+        "f1": 1,
+        "rmse_m": 0.00002974313247250393
+      },
+      "ridge": {
+        "f1": 0.9983660130718954,
+        "rmse_m": 0.08332858979701996
+      },
+      "absolute_gate": false,
+      "added_value_gate": false,
+      "checkpoint_sha256": "e148cddbc951b34a1dd9a62f066caedf64d503e285d1121584e23f70cc07b873"
+    },
+    {
+      "seed": 83461171,
+      "dt": 2,
+      "scenario_counts": [
+        96,
+        24,
+        40
+      ],
+      "cnn": {
+        "f1": 1,
+        "rmse_m": 0.00002063224746962078
+      },
+      "stable_physics": {
+        "f1": 1,
+        "rmse_m": 0.000031910025427350774
+      },
+      "ridge": {
+        "f1": 1,
+        "rmse_m": 0.000012374491234368179
+      },
+      "absolute_gate": true,
+      "added_value_gate": false,
+      "checkpoint_sha256": "e90d0d6c77490b5ddba835aaab19d5dacc14859f790423fbee487aa79350697c",
+      "runtime_note": "stable solver timing is invalid because computation reused; excluded from comparison"
+    },
+    {
+      "seed": 58903417,
+      "dt": 2,
+      "architecture": "ridge skip + CNN-GRU correction",
+      "scenario_counts": [
+        96,
+        24,
+        40
+      ],
+      "cnn": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "iou": 1,
+        "accuracy": 1,
+        "rmse_m": 0.000014364973139890935,
+        "tp": 1981,
+        "fp": 0,
+        "fn": 0,
+        "tn": 8259
+      },
+      "stable_physics": {
+        "f1": 0.9997476659096644,
+        "rmse_m": 0.000029976314181112684
+      },
+      "ridge": {
+        "f1": 1,
+        "rmse_m": 0.000012650943972403184
+      },
+      "absolute_gate": true,
+      "added_value_gate": false,
+      "checkpoint_sha256": "2a7978509ccb610c91b9dd1ee0cf4cbe29088a6530bf61ec22adb1bae2f15396"
+    }
+  ],
+  "holdout": "New forcing seeds per experiment, same previously accessed geographical test tiles. No final untouched spatial or field certification.",
+  "selection": "Physical 2s solver retained for synthetic geographic lab; neural models not promoted. Ridge beats CNN on numerical depth accuracy. Differences are micrometric discretization differences, not realistic precision.",
+  "local_reproduction_zip_sha256": "c73dfe89f5f356eb0314f9d1a3e44f285eaa57827f6bc3306e022fdc316b7c56"
+}
