@@ -40,7 +40,7 @@ try:
     Q=[0,352.43,1160,2357.90,3977.05,4787.83];H=[21.643,24.643,26.743,27.643,28.643,29.443]
     qh=np.array([g[(start+timedelta(hours=h)-timedelta(hours=12)).strftime('%Y%m%d')] for h in range(nh)]);stage=np.interp(qh,Q,H)
     rep['gauges']={'source':u,'sha256':hashlib.sha256(b).hexdigest(),'07h_m3s':g,'stage_estimated_m':{d:float(np.interp(q,Q,H)) for d,q in g.items()},'curve_source':'https://siar.regionpiura.gob.pe/documentos/normativa/164.pdf table 34'}
-    u='https://waterwaymap.org/river/R%C3%ADo%20Piura%20001567054908/geometry.geojson';b=get(u,8000000);a=json.loads(b);features=a.get('features',[a]) if isinstance(a,dict) else a
+    u='https://waterwaymap.org/river/R%C3%ADo%20Piura%20001567054908/geometry.geojson';b=get(u,8000000);river_source_hash=hashlib.sha256(b).hexdigest();a=json.loads(b);features=a.get('features',[a]) if isinstance(a,dict) else a
     geoms=[shape(ft['geometry'] if ft.get('type')=='Feature' else ft) for ft in features];assert geoms
     line=unary_union([geo_transform(f.transform,geo) for geo in geoms]);dist=float(line.distance(Point(sx,sy)));assert dist<1000,('Gauge distance',dist)
     river=rasterize([line.buffer(55)],out_shape=z.shape,transform=tr,fill=0,default_value=1,dtype='uint8',all_touched=True).astype(bool);assert 10<river.sum()<2000
@@ -78,15 +78,20 @@ try:
     counts=np.bincount(bankreach,minlength=len(route));bankcoef=1.6*180/np.maximum(1,counts[bankreach])
     rep['ordered_route']={'cells':len(route),'length_m':len(route)*90,'gauge_distance_m':gdist,'gauge_reach':gauge_reach,'bank_cells':len(banks),'nominal_width_m':116.08,'bed_assumption':'historical datum + arclength slope 0.00022; not contemporary survey','rating_curve_proxy':{'q':Q,'h':H}}
 
-    rep['river']={'source':u,'sha256':hashlib.sha256(b).hexdigest(),'license':'WaterwayMap CC BY-SA 4.0; OSM contributors ODbL','channel_cells':int(river.sum()),'station_distance_m':dist,'width_assumption_m':110,'warning':'Mapped alignment 2026; historical stage datum not reconciled with DSM; approximate bed 21.643m plus longitudinal slope, not measured bathymetry.'}
+    rep['river']={'source':u,'sha256':river_source_hash,'license':'WaterwayMap CC BY-SA 4.0; OSM contributors ODbL','channel_cells':int(river.sum()),'station_distance_m':dist,'width_assumption_m':110,'warning':'Mapped alignment 2026; historical stage datum not reconciled with DSM; approximate bed 21.643m plus longitudinal slope, not measured bathymetry.'}
 except Exception as e:rep['river_error']=type(e).__name__+': '+str(e);river[:]=False;inlet=-1;outlet=-1;gauge=-1;route=np.array([],dtype=np.int64);bed=np.array([],float);banks=np.array([],dtype=np.int64);bankreach=np.array([],dtype=np.int64);bankcoef=np.array([],float);gauge_reach=-1
 print('RIVER',json.dumps({k:rep.get(k) for k in ('gauges','river','river_error')}),flush=True)
 @njit(cache=True)
-def rating(h):
-    # Historical table, monotonically interpolated; explicit extrapolation beyond measured range.
-    hs=np.array([0.,3.,5.1,6.,7.,7.8]);qs=np.array([0.,352.43,1160.,2357.90,3977.05,4787.83])
-    if h>=hs[-1]:return qs[-1]+(h-hs[-1])*(qs[-1]-qs[-2])/(hs[-1]-hs[-2])
-    return np.interp(max(0.,h),hs,qs)
+def implicit_storage(available,RA,dt):
+    # Closed-form solution for monotone piecewise linear Q(h); no iterative root or large temporary arrays.
+    hs=(0.,3.,5.1,6.,7.,7.8);qs=(0.,352.43,1160.,2357.90,3977.05,4787.83)
+    i=4
+    for j in range(5):
+        if available<=RA*hs[j+1]+dt*qs[j+1]:
+            i=j;break
+    slope=(qs[i+1]-qs[i])/(hs[i+1]-hs[i]);intercept=qs[i]-slope*hs[i]
+    h=(available-dt*intercept)/(RA+dt*slope)
+    return min(available,max(0.,RA*h))
 @njit(cache=True)
 def sim(z,grid,rain,river,stage,qh,total,dt,coupled,route,bed,banks,bankreach,bankcoef,gauge_reach):
     nr,nc=z.shape;n=nr*nc;el=z.ravel();rv=river.ravel().copy();g=grid.ravel();A=8100.;cap=.06*A;RA=116.08*90.;nriv=len(route) if coupled else 0
@@ -117,12 +122,7 @@ def sim(z,grid,rain,river,stage,qh,total,dt,coupled,route,bed,banks,bankreach,ba
             incoming=qh[hour]*dt;sin+=incoming
             for j in range(nriv):
                 rr=rain[hour,g[route[j]]]/1000/3600*RA*dt;vin+=rr
-                available=river_v[j]+incoming+rr;lo=0.;hi=available
-                for _ in range(28):
-                    mid=(lo+hi)*.5
-                    if mid+dt*rating(mid/RA)>available:hi=mid
-                    else:lo=mid
-                new=(lo+hi)*.5;incoming=available-new;river_v[j]=new
+                available=river_v[j]+incoming+rr;new=implicit_storage(available,RA,dt);incoming=available-new;river_v[j]=new
             riverout+=incoming;vo+=incoming
             # Local bidirectional exchange, limited by donor volume AND equal-stage equilibrium.
             for kbank in range(len(banks)):
