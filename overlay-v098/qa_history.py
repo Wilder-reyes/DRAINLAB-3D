@@ -11,6 +11,11 @@ assert v['required_hours']==48 and v['available_hours']+len(v['missing_hours_loc
 t,a,j=f.archive_block(2026)
 i=int((f.local_start(date(2026,11,26))-t).total_seconds()/3600)
 assert len(v['missing_hours_local'])==int((a[i-24:i+24]==65535).any(axis=1).sum())
+mid=f.history_coverage(date(2026,11,26),24,12)
+assert mid['required_hours']==48 and mid['available_hours']==39 and len(mid['missing_hours_local'])==9
+assert mid['start_local']=='2026-11-26T12:00:00-05:00' and mid['end_local']=='2026-11-27T12:00:00-05:00'
+assert JobInput(scope='auto',mode='history',day=date(2023,4,3),lon=-80.64,lat=-5.18,history_start_hour=12).history_start_hour==12
+assert UrbanRequest(lon=-80.64,lat=-5.18,mode='reanalysis',day=date(2023,4,3),history_start_hour=12).history_start_hour==12
 assert JobInput(scope='auto',mode='history',day=date(2023,4,3),lon=-80.64,lat=-5.18,history_source='ecmwf_ifs').history_source=='ecmwf_ifs'
 try:
     JobInput(scope='auto',mode='forecast',lon=-80.64,lat=-5.18,history_source='ecmwf_ifs')

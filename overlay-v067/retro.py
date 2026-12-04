@@ -54,4 +54,6 @@ def observed_comparison(result,row,col):
         obs=masks['observed_'+event][row:row+rr,col:col+cc]
         valid=masks['valid_'+event][row:row+rr,col:col+cc]
         m=scores(pred,obs,valid)
-    return dict(m,observed_at_utc=obs_time.isoformat(),predicted_at_utc=end.isoformat(),time_offset_min=(obs_time-end).total_seconds()/60,threshold_m=.05,event=event,source='Archived independent flood mask; observations.npz / replay_report.json',warning='Extensión satelital, no profundidad observada. Validación de cribado espacial, no validación hidráulica operacional. No se reentrena automáticamente.')
+    baseline_dry=scores(np.zeros_like(pred),obs,valid)
+    baseline_wet=scores(np.ones_like(pred),obs,valid)
+    return dict(m,observed_at_utc=obs_time.isoformat(),predicted_at_utc=end.isoformat(),time_offset_min=(obs_time-end).total_seconds()/60,threshold_m=.05,event=event,source='Archived independent flood mask; observations.npz / replay_report.json',baseline_dry=baseline_dry,baseline_wet=baseline_wet,evaluation_scope='hydraulic_domain',forecast_skill=result.get('kind')=='retrospective_forecast',warning='Extensión satelital, no profundidad observada. Validación de cribado espacial, no validación hidráulica operacional. No se reentrena automáticamente. Baselines secos e inundados calculados sobre las mismas celdas válidas; no equivalen a modelos hidráulicos.')

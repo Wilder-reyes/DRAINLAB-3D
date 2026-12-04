@@ -1,7 +1,7 @@
 """Georeferenced water surface and historical urban research. No invented water levels."""
 import base64
 import json
-from datetime import date,datetime
+from datetime import date,datetime,timedelta,timezone
 import numpy as np
 import rasterio
 from rasterio.windows import Window
@@ -40,6 +40,7 @@ class UrbanRequest(BaseModel):
     width_m:Literal[1500,3000,4500]=3000
     mode:Literal['imerg','forecast','manual','retro','reanalysis']='imerg'
     day:date|None=None
+    history_start_hour:int=Field(default=0,ge=0,le=23)
     issued_at:datetime|None=None
     hours:Literal[6,12,24]=24
     intensity_mmh:float=Field(default=20,ge=0,le=160)
@@ -47,6 +48,8 @@ class UrbanRequest(BaseModel):
     def validate(self):
         if self.mode in ('imerg','reanalysis') and (self.day is None or self.day>=date.today()):raise ValueError('Fecha histórica requerida')
         if self.mode not in ('imerg','reanalysis') and self.day is not None:raise ValueError('Fecha solo para reconstrucción histórica')
+        if self.history_start_hour and self.mode not in ('imerg','reanalysis'):raise ValueError('Hora inicial solo en modo histórico')
+        if self.mode in ('imerg','reanalysis') and local_start(self.day)+timedelta(hours=self.history_start_hour+self.hours)>datetime.now(timezone.utc):raise ValueError('El horizonte histórico debe haber finalizado')
         if self.mode=='retro':
             from retro import normalize_issue
             self.issued_at=normalize_issue(self.issued_at,self.hours)
@@ -65,7 +68,7 @@ def urban(s:UrbanRequest):
     if not guard.acquire(blocking=False):raise HTTPException(429,'Motor urbano ocupado')
     try:
         z,tr,r,c=urban_terrain(s);crs='EPSG:32717';n=len(z)
-        start=s.issued_at if s.mode=='retro' else local_start(s.day) if s.mode in ('imerg','reanalysis') else next_hour()
+        start=s.issued_at if s.mode=='retro' else local_start(s.day)+timedelta(hours=s.history_start_hour) if s.mode in ('imerg','reanalysis') else next_hour()
         if s.mode=='imerg':
             pts=POINTS;raw,w=archive_slice(start,s.hours,points=pts);soil,smap=initial_soil(start,pts);prior=24
             w['smap']=smap;w['locations']=[{'requested_lon':p[0],'requested_lat':p[1],'initial_soil_m3_m3':soil[i],'antecedent_rain_mm':float(raw[:24,i].sum()),'forecast_or_history_rain_mm':float(raw[24:,i].sum())} for i,p in enumerate(pts)]
@@ -101,7 +104,7 @@ def urban(s:UrbanRequest):
         cor=[tr*(0,0),tr*(n,0),tr*(n,n),tr*(0,n)];x,y=transform(crs,'EPSG:4326',[p[0] for p in cor],[p[1] for p in cor])
         from rain_evidence import rainfall
         result=dict(rainfall=rainfall(raw,grid,prior),comparison=comparison,shape=list(z.shape),cell_m=30,area_km2=z.size*900/1e6,corners=list(map(list,zip(x,y))),frames=frames,times_h=list(range(s.hours+1)),metrics=metrics,mass_relative_error=mass,weather=w,terrain_mesh=mesh_payload(z,tr,crs),kind='historical_reconstruction' if s.mode in ('imerg','reanalysis') else 'retrospective_forecast' if s.mode=='retro' else 'forecast' if s.mode=='forecast' else 'scenario',name='Ventana urbana metropolitana',scope='urban',start_utc=iso(start) if s.mode!='manual' else None,source='Copernicus DSM archivado 30 m',ai=ai,warning='Modelo de cribado pluvial. Profundidad calculada, no observada. DSM no representa cotas de calles exactas, sin bombeo, alcantarillado ni caudal fluvial acoplado. Antecedentes disponibles: '+str(prior)+' h.',encoding='uint16_le_mm')
-        if s.mode=='retro':
+        if s.mode in ('retro','imerg','reanalysis'):
             from retro import observed_comparison
             result['backtest']=observed_comparison(result,r,c)
         return result

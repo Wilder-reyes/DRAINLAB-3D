@@ -2,12 +2,12 @@
 import os,time,secrets,json,re,logging
 from threading import Lock,Thread
 from typing import Literal
-from datetime import date,datetime
+from datetime import date,datetime,timedelta,timezone
 from fastapi import APIRouter,HTTPException
 from fastapi.responses import JSONResponse,Response
 from pydantic import BaseModel,ConfigDict,Field,model_validator
 from request_guard import COMPUTE_GATE
-from forecast_api import Prediction,forecast
+from forecast_api import Prediction,forecast,local_start
 from territory_api import AreaRequest,area
 from urban_api import UrbanRequest,urban,hydrology
 import requests
@@ -19,6 +19,7 @@ class JobInput(BaseModel):
     scope:Literal['urban','local','admin','auto']
     mode:Literal['forecast','history']
     history_source:Literal['ecmwf_ifs']|None=None
+    history_start_hour:int=Field(default=0,ge=0,le=23)
     hours:Literal[6,12,24]=6
     width_m:Literal[1500,3000,4500]=3000
     design:bool=False
@@ -37,6 +38,8 @@ class JobInput(BaseModel):
         elif self.lon is None or self.lat is None or self.ubigeo is not None:raise ValueError('Seleccione un área de estudio automática')
         if self.mode=='history' and (self.day is None or self.day>=date.today()):raise ValueError('Fecha histórica anterior a hoy requerida')
         if self.mode=='forecast' and self.day is not None:raise ValueError('Fecha solo en histórico')
+        if self.history_start_hour and (self.mode!='history' or self.scope!='auto'):raise ValueError('Hora histórica solo en sector local')
+        if self.mode=='history' and local_start(self.day)+timedelta(hours=self.history_start_hour+self.hours)>datetime.now(timezone.utc):raise ValueError('El horizonte histórico debe haber finalizado')
         if self.roi_geometry is not None:
             from roi import validated_geometry
             if self.scope!='auto':raise ValueError('Perímetro personalizado solo en sector local')

@@ -6,7 +6,7 @@ from rasterio.warp import transform,transform_bounds,reproject,Resampling
 from rasterio.windows import Window
 from fastapi import APIRouter,HTTPException,Query
 from pydantic import BaseModel,ConfigDict,Field as PField
-from datetime import date
+from datetime import date,timedelta
 from territory_api import boundaries,feature,adaptive,tile_window,tile,WORLD
 from data_pipeline import DEM
 from urban_api import urban,UrbanRequest,mesh_payload
@@ -97,11 +97,11 @@ def auto_calculate(s):
     if origin=='archived_dem':
         # Preserve original numerical results and frozen AI; no altered storm data.
         mode='retro' if getattr(s,'issued_at',None) else 'forecast' if s.mode=='forecast' else 'reanalysis' if getattr(s,'history_source',None)=='ecmwf_ifs' else 'imerg'
-        r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,issued_at=getattr(s,'issued_at',None),compare=True,design=design,roi_geometry=s.roi_geometry if getattr(s,'roi_design',False) else None))
+        r=urban(UrbanRequest(lon=sel['anchor']['lon'],lat=sel['anchor']['lat'],hours=s.hours,width_m=width,mode=mode,day=s.day,history_start_hour=getattr(s,'history_start_hour',0),issued_at=getattr(s,'issued_at',None),compare=True,design=design,roi_geometry=s.roi_geometry if getattr(s,'roi_design',False) else None))
         if not np.allclose(r['corners'],sel['corners'],rtol=0,atol=1e-9):raise RuntimeError('Selección y malla no coinciden')
     else:
         z=remote_dem(tr,n,dx);p=(round(s.lon,4),round(s.lat,4));pts=(p,)
-        start=getattr(s,'issued_at',None) or (next_hour() if s.mode=='forecast' else local_start(s.day))
+        start=getattr(s,'issued_at',None) or (next_hour() if s.mode=='forecast' else local_start(s.day)+timedelta(hours=getattr(s,'history_start_hour',0)))
         if getattr(s,'issued_at',None):
             from retro import archived_weather
             raw,soil,w=archived_weather(pts,start,s.hours)
