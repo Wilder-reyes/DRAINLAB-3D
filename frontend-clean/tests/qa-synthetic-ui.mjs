@@ -31,6 +31,7 @@ await p.getByLabel('Caudal pico (m³/s)').fill('160');
 await p.getByLabel('Intensidad pico de lluvia (mm/h)').fill('30');
 await p.getByRole('button',{name:'Ejecutar ensayo sintético',exact:true}).click();
 await p.getByLabel('Resultados sintéticos').waitFor({timeout:90000});
+assert(await p.locator('.synthetic-lab').evaluate(el=>el.scrollHeight>el.clientHeight&&['auto','scroll'].includes(getComputedStyle(el).overflowY)));
 assert(await p.getByText('Controles numéricos aprobados',{exact:true}).isVisible());assert(await p.getByRole('img',{name:'Mapa conceptual de profundidades por tramo'}).isVisible());
 await p.getByRole('button',{name:'Solo pluvial',exact:true}).click();assert.equal(await p.getByRole('button',{name:'Solo pluvial',exact:true}).getAttribute('aria-pressed'),'true');
 await p.getByRole('button',{name:'Acoplado',exact:true}).click();
