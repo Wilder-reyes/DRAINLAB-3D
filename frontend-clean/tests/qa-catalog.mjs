@@ -73,7 +73,16 @@ try{
  await p.waitForFunction(()=>Number(document.querySelector('canvas[data-scene3d=true]')?.getAttribute('data-rain-drops'))>0,{},{timeout:60000});
  const tick=Number(await canvas.getAttribute('data-render-tick'));await p.waitForFunction(n=>Number(document.querySelector('canvas[data-scene3d=true]')?.getAttribute('data-render-tick'))>n+2,tick,{timeout:60000});
  await dialog.getByRole('button',{name:'Ver final',exact:true}).click();
- await p.screenshot({path:'dist/qa-presentation-v094.jpg',type:'jpeg',quality:85});
+ await p.waitForFunction(()=>{const c=document.querySelector('canvas[data-scene3d=true]');return Number(c?.getAttribute('data-road-segments'))>0&&Number(c?.getAttribute('data-visible-labels'))>0&&c?.getAttribute('data-smooth-terrain')==='true';},{},{timeout:60000});
+ const streetNames=await dialog.locator('.flood-map-label.street').allTextContents();assert(streetNames.some(n=>n.length>3));assert(Number(await canvas.getAttribute('data-label-count'))>0);
+ const labels=dialog.getByLabel('Nombres de calles y lugares');await labels.uncheck();await p.waitForFunction(()=>Number(document.querySelector('canvas[data-scene3d=true]')?.getAttribute('data-visible-labels'))===0);await labels.check();
+ console.log('PASS URBAN LABELS '+JSON.stringify({streets:streetNames.slice(0,20),roads:await canvas.getAttribute('data-road-segments')}));
+ await p.screenshot({path:'dist/qa-presentation-v095.jpg',type:'jpeg',quality:85});
+ await dialog.getByRole('button',{name:'Condiciones de diseño sintéticas',exact:true}).click();await dialog.getByRole('button',{name:'Simular condiciones de diseño',exact:true}).click();
+ await dialog.getByRole('button',{name:'Exportar escenario de diseño',exact:true}).waitFor({timeout:180000});assert(await dialog.getByText('ESCENARIO DE DISEÑO · FORZAMIENTOS SINTÉTICOS',{exact:true}).isVisible());assert(await dialog.getByText('Controles numéricos aprobados',{exact:true}).isVisible());
+ const dl=p.waitForEvent('download');await dialog.getByRole('button',{name:'Exportar escenario de diseño',exact:true}).click();await(await dl).saveAs('dist/qa-design-v095.json');const ds=JSON.parse(fs.readFileSync('dist/qa-design-v095.json','utf8'));assert(ds.result.pass&&ds.result.empirical===false);assert.equal(ds.result.provenance.sha256,sha256);assert.equal(ds.result.comparison.tp,543);assert.equal(ds.result.comparison.fp,0);assert.equal(ds.result.comparison.fn,0);
+ await dialog.getByRole('button',{name:'Volver al escenario calculado',exact:true}).click();assert(await dialog.getByText('SIMULACIÓN CALCULADA · NO ALERTA OFICIAL',{exact:true}).isVisible());
+ console.log('PASS INTEGRATED DESIGN '+JSON.stringify({comparison:ds.result.comparison,mass:ds.result.model.mass}));
  await dialog.getByRole('button',{name:'Volver al análisis (Esc)',exact:true}).click();assert.equal(await dialog.count(),0);
  console.log('PASS FLOOD PRESENTATION '+JSON.stringify({rain:true,water:true,animated:true,roiCells:actual.roi.cells,errors}));
  const hydraulic={shape:actual.shape,cell_m:actual.cell_m,roi_cells:actual.roi.cells,metrics:actual.roi.metrics,source:actual.weather?.provider,design_scope:actual.comparison.design_scope,mass_relative_error:actual.mass_relative_error,pdf_bytes:pdfBytes.length};
