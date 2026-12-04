@@ -63,4 +63,8 @@ print('EMPIRICAL ARCHIVED REPLAY '+json.dumps({'backtest':b,'mass_relative_error
 r=urban(UrbanRequest(lon=-80.64169,lat=-5.17957,width_m=1500,mode='imerg',day=date(2026,11,26),history_start_hour=12,hours=24,compare=True))
 assert len(r['frames'])==25 and r['mass_relative_error']<1e-6 and r['weather']['provider']=='NASA GPM IMERG V07C Late'
 assert r['start_utc']=='2026-11-26T17:00:00+00:00'
+assert r['weather']['smap']['time_utc']=='2026-11-25T13:30:00+00:00'
+assert r['weather']['smap']['values']==[.1078,.0586,.1154,.1295,.0683,.0852]
+assert r['weather']['smap']['nominal_interval_end_utc']=='2026-11-25T15:00:00+00:00'
+assert r['weather']['smap']['warmup_start_utc']=='2026-11-25T17:00:00+00:00'
 print('PASS NOV26 NASA RECONSTRUCTION '+json.dumps({'start':r['start_utc'],'weather':r['weather'],'peak_m':max(v['maximum_m'] for v in r['metrics']),'final':r['metrics'][-1],'mass':r['mass_relative_error'],'backtest':r.get('backtest'),'ai':{k:v for k,v in r['ai'].items() if k in ('status','comparison_scope','ai_metrics','reference_metrics','comparison_metrics','mass_error')}}),flush=True)
