@@ -10,7 +10,7 @@ async function request<T>(path:string,signal:AbortSignal,body?:unknown,ms=20000)
 }
 export async function analyzeJob(input:Input,signal:AbortSignal,update:(index:number,state:Step['state'],detail?:string)=>void):Promise<JobResult>{
  const target=route(input);const scope=input.ubigeo?'admin':'auto';
- const body={scope,mode:input.mode,hours:input.hours,...(scope==='admin'?{ubigeo:input.ubigeo}:{...input.point,width_m:input.width_m??3000,design:true}),...(input.mode==='history'?{day:input.day}:{}),...(input.issued_at?{issued_at:input.issued_at}:{}),...(input.roi_geometry?{roi_geometry:input.roi_geometry,roi_design:true}:{})};
+ const body={scope,mode:input.mode,hours:input.hours,...(scope==='admin'?{ubigeo:input.ubigeo}:{...input.point,width_m:input.width_m??3000,design:true}),...(input.mode==='history'?{day:input.day,...(input.history_source?{history_source:input.history_source}:{})}:{}),...(input.issued_at?{issued_at:input.issued_at}:{}),...(input.roi_geometry?{roi_geometry:input.roi_geometry,roi_design:true}:{})};
  update(0,'running','Consultando fuentes meteorológicas según la ubicación y fecha.');
  const job=await request<{job_id:string;state:string}>('/api/v10/jobs',signal,body,35000);
  if(!/^[A-Za-z0-9_-]{32}$/.test(job.job_id))throw Error('El servidor no devolvió un identificador de trabajo válido.');
