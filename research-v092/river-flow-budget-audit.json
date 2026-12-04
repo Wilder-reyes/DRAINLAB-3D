@@ -1,0 +1,7 @@
+{
+  "station_volume_m3": 164496960,
+  "stage_net_input_m3": 374827479.49422675,
+  "ratio": 2.278628611095468,
+  "passed": false,
+  "limitation": "Prescribed stage at multiple cells introduces unconstrained flow; no observed initial river storage or lateral tributary accounting. Do not treat as calibrated discharge-driven model. Candidate rejected irrespective of F1."
+}
