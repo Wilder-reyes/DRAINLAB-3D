@@ -6,7 +6,7 @@ import type {UrbanContext} from '@/lib/urban-context';
 import './FloodScene.css';
 
 export type SceneTerrain={shape:readonly number[];z:ArrayLike<number>;corners:readonly (readonly number[])[];cellM:number};
-type Props={terrain:SceneTerrain;depth:ArrayLike<number>;rain:ArrayLike<number>|null;urban?:UrbanContext|null;rainVisible:boolean;waterVisible?:boolean;playing?:boolean;label:string;mask?:Uint8Array|null};
+type Props={terrain:SceneTerrain;depth:ArrayLike<number>;rain:ArrayLike<number>|null;urban?:UrbanContext|null;rainVisible:boolean;waterVisible?:boolean;playing?:boolean;suspended?:boolean;label:string;mask?:Uint8Array|null};
 type Engine={renderer:THREE.WebGLRenderer;scene:THREE.Scene;camera:THREE.PerspectiveCamera;controls:OrbitControls;water:THREE.Mesh;rain:THREE.LineSegments;rainBuffer:Float32Array;dropCells:number[];drops:Float32Array;terrain:SceneTerrain;minZ:number;scale:number;vertical:number;reset:()=>void;stats:{buildings:number;roads:number;labels:number};labels:MapLabel[]};
 const merc=(p:readonly number[])=>[p[0]*Math.PI/180,Math.log(Math.tan(Math.PI/4+p[1]*Math.PI/360))];
 function seed(i:number){return ((Math.imul(i+17,1664525)+1013904223)>>>0)/4294967296;}
@@ -70,8 +70,8 @@ function updateWater(e:Engine,depth:ArrayLike<number>,mask:Uint8Array|null|undef
  e.water.geometry.dispose();e.water.geometry=geometry(v,cl);e.renderer.domElement.dataset.wetCells=String(wet);
 }
 function dispose(o:THREE.Object3D){o.traverse(x=>{if(x instanceof THREE.Mesh||x instanceof THREE.LineSegments){x.geometry.dispose();const m=Array.isArray(x.material)?x.material:[x.material];m.forEach(a=>a.dispose());}});}
-export default function FloodScene({terrain,depth,rain,urban,rainVisible,waterVisible=true,playing=false,label,mask}:Props){
- const host=useRef<HTMLDivElement>(null),engine=useRef<Engine|null>(null),latest=useRef({rain,rainVisible,playing,mask,depth});latest.current={rain,rainVisible,playing,mask,depth};
+export default function FloodScene({terrain,depth,rain,urban,rainVisible,waterVisible=true,playing=false,suspended=false,label,mask}:Props){
+ const host=useRef<HTMLDivElement>(null),engine=useRef<Engine|null>(null),latest=useRef({rain,rainVisible,playing,mask,depth,suspended});latest.current={rain,rainVisible,playing,mask,depth,suspended};
  const [showLabels,setShowLabels]=useState(true);const labelsEnabled=useRef(true);labelsEnabled.current=showLabels;const [error,setError]=useState(''),[stats,setStats]=useState({buildings:0,roads:0,labels:0}),[ready,setReady]=useState(false),[vertical,setVertical]=useState(3);
  const reduced=useMemo(()=>typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches,[]);
  useEffect(()=>{const el=host.current;if(!el)return;let renderer:THREE.WebGLRenderer|undefined,scene:THREE.Scene|undefined,controls:OrbitControls|undefined,resize:ResizeObserver|undefined,raf=0,disposed=false;setError('');setReady(false);
@@ -90,7 +90,7 @@ export default function FloodScene({terrain,depth,rain,urban,rainVisible,waterVi
  const e:Engine={renderer,scene,camera,controls,water,rain:rainLines,rainBuffer,drops,dropCells:[],terrain,minZ,scale,vertical,reset,stats:counts,labels:urbanData.labels};engine.current=e;updateWater(e,latest.current.depth,latest.current.mask,waterVisible);
  const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h){renderer!.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}};resize=new ResizeObserver(size);resize.observe(el);size();
  let previous=0,lastRain:ArrayLike<number>|null=null,lastMask:Uint8Array|null|undefined;let tick=0;
- const loop=(now:number)=>{if(disposed)return;raf=requestAnimationFrame(loop);if(now-previous<33)return;const dt=Math.min(.06,(now-previous)/1000||.033);previous=now;
+ const loop=(now:number)=>{if(disposed)return;raf=requestAnimationFrame(loop);if(latest.current.suspended||now-previous<33)return;const dt=Math.min(.06,(now-previous)/1000||.033);previous=now;
  const l=latest.current;if(l.rain!==lastRain||l.mask!==lastMask){lastRain=l.rain;lastMask=l.mask;e.dropCells=[];if(l.rain)for(let i=0;i<n;i++){const rate=l.rain[i];if(Number.isFinite(rate)&&rate>0){const weight=Math.max(1,Math.min(12,Math.ceil(rate/2)));for(let j=0;j<weight;j++)e.dropCells.push(i);}}
  for(let j=0;j<900;j++){drops[j*3]=seed(j*19+3);drops[j*3+1]=seed(j*41+5);drops[j*3+2]=seed(j*79+8);}}
  const mean=e.dropCells.length?e.dropCells.length/n:0,count=l.rainVisible&&e.dropCells.length?Math.min(900,Math.max(140,Math.round(400*Math.sqrt(mean)))):0;
