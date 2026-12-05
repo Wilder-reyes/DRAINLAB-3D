@@ -17,22 +17,27 @@ SEEDS=(0.,20.)
 GATE=Lock()
 
 def live_weather(start,lon,lat):
-    try:
-        return fetch_open_meteo(start,lon,lat,'forecast')
-    except DataUnavailable:
-        # ECMWF IFS exposes a distinct 0-7cm layer; preserve the real variable name.
-        begin=start-timedelta(hours=24)
-        url='https://api.open-meteo.com/v1/ecmwf'
-        params={'latitude':lat,'longitude':lon,'hourly':'precipitation,soil_moisture_0_to_7cm','timezone':'GMT','precipitation_unit':'mm','start_date':begin.date().isoformat(),'end_date':(start+timedelta(hours=6)).date().isoformat()}
+    errors=[]
+    for path,key,parser,provider in [
+        ('forecast','soil_moisture_0_to_1cm','forecast','Open-Meteo'),
+        ('ecmwf','soil_moisture_0_to_7cm','history','Open-Meteo ECMWF IFS')
+    ]:
+        url='https://api.open-meteo.com/v1/'+path
+        params={'latitude':lat,'longitude':lon,'hourly':'precipitation,'+key,'timezone':'GMT','precipitation_unit':'mm','past_days':2,'forecast_days':2}
         try:
-            with httpx.Client(timeout=12,follow_redirects=False) as c:
+            with httpx.Client(timeout=12,follow_redirects=False,headers={'Accept':'application/json','User-Agent':'DRAINLAB-Research/1.09'}) as c:
                 r=c.get(url,params=params);r.raise_for_status()
-                if len(r.content)>2000000:raise DataUnavailable('Oversized meteorology')
-                w=parse_open_meteo(r.json(),start,lon,lat,'history')
-            w.update(provider='Open-Meteo ECMWF IFS',kind='numerical_weather_forecast',retrieved_utc=datetime.now(UTC).isoformat(),source_url=url)
+                if len(r.content)>2000000:raise DataUnavailable('Respuesta demasiado grande')
+                w=parse_open_meteo(r.json(),start,lon,lat,parser)
+            w.update(provider=provider,kind='numerical_weather_forecast',retrieved_utc=datetime.now(UTC).isoformat(),source_url=url)
             return w
-        except (httpx.HTTPError,ValueError) as e:
-            raise DataUnavailable('No hay fuente meteorológica completa disponible; no se usan valores inventados.') from e
+        except httpx.HTTPStatusError as e:
+            errors.append(path+': HTTP '+str(e.response.status_code))
+        except httpx.HTTPError as e:
+            errors.append(path+': '+type(e).__name__)
+        except (ValueError,TypeError) as e:
+            errors.append(path+': '+str(e)[:200])
+    raise DataUnavailable('Fuente meteorológica incompleta: '+'; '.join(errors)+'. No se usan valores inventados.')
 
 def prepare(zone,mode,start,fetcher=live_weather):
     if zone not in CAT:raise DataUnavailable('Zona sin topografía compatible')
