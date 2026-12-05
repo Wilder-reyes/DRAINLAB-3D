@@ -75,3 +75,7 @@ RUN printf '\nfrom seismic112 import router as seismic_router\napp.include_route
 
 COPY research113/engineering113.py research113/test_engineering113.py /app/
 RUN printf '\nfrom engineering113 import router as engineering_router\napp.include_router(engineering_router)\n' >> /app/serve.py && python -m unittest -v test_engineering113
+
+COPY research114/ground114.py research114/test_ground114.py /app/
+COPY research113/engineering113.py /app/engineering113.py
+RUN printf '\nfrom ground114 import router as ground_router\napp.include_router(ground_router)\n' >> /app/serve.py && python -m unittest -v test_ground114 test_engineering113

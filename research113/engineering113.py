@@ -50,12 +50,17 @@ def loss(curve,pga):
     x,y=curve
     if not math.isfinite(pga) or pga<x[0] or pga>x[-1]:return None
     return float(np.interp(pga,x,y))
-def soil_at(layer,lon,lat):
-    if layer not in LAYERS:return {'status':'not_covered','matches':[],'source':'IGP WFS'}
+@lru_cache(maxsize=10)
+def soil_features(layer):
     q={'service':'WFS','version':'2.0.0','request':'GetFeature','typeNames':'ZonificacionSismica:'+LAYERS[layer],'outputFormat':'application/json','srsName':'EPSG:4326','count':100}
     d=json.loads(fetch(IGP,q,cap=4_000_000));fs=d['features'];total=d.get('totalFeatures',d.get('numberMatched'))
     if not isinstance(total,int) or total!=len(fs) or len(fs)>100:raise ValueError('Capa IGP incompleta')
     if d.get('crs',{}).get('properties',{}).get('name')!='urn:ogc:def:crs:EPSG::4326':raise ValueError('CRS IGP no verificado')
+    return fs
+
+def soil_at(layer,lon,lat):
+    if layer not in LAYERS:return {'status':'not_covered','matches':[],'source':'IGP WFS'}
+    fs=soil_features(layer)
     p=Point(lon,lat);matches=[];invalid=0
     for f in fs:
         g=shape(f['geometry'])
