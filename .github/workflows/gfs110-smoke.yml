@@ -1,0 +1,69 @@
+name: DRAINLAB NOAA GFS production smoke test
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/gfs110-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify public Vercel API and real calculations
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json,time,math
+          root='https://drainlab-3d-preview.vercel.app'
+          def api(path,body=None,timeout=150):
+              r=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),headers={'Content-Type':'application/json','User-Agent':'DRAINLAB-ReleaseQA/1.10'})
+              try:
+                  with urllib.request.urlopen(r,timeout=timeout) as res:return res.status,json.load(res)
+              except urllib.error.HTTPError as e:return e.code,json.loads(e.read())
+          def checkweather(w):
+              assert 'NOAA NCEP GFS' in w['provider'],w.get('provider')
+              assert w['antecedent_hours']==24
+              assert all(isinstance(x['initial_soil_m3_m3'],(int,float)) and 0<=x['initial_soil_m3_m3']<=1 and x['antecedent_rain_mm']>=0 for x in w['locations'])
+              return [{'soil':x['initial_soil_m3_m3'],'rain24':x['antecedent_rain_mm'],'rain6':x['forecast_or_history_rain_mm']} for x in w['locations']]
+          for attempt in range(4):
+              code,data=api('/api/v109/inputs?zone=piura&mode=live')
+              if code==200 and 'NOAA NCEP GFS' in data['weather']['provider']:break
+              print('NOT READY',code,str(data.get('detail',''))[:300]);time.sleep(10)
+          assert code==200,data.get('detail')
+          assert 'NOAA NCEP GFS' in data['weather']['provider']
+          assert len(data['scenarios'])==2
+          print('AUTO_INPUT',json.dumps({k:data[k] for k in ['soil_theta_m3_m3','rain_mm','antecedent_mm','start_utc']}),'cycles',data['weather']['model_run_utc'],data['weather']['forecast_model_run_utc'],flush=True)
+          code,w=api('/api/v7/weather?lon=-80.632&lat=-5.184&hours=6')
+          assert code==200,w.get('detail')
+          print('LEGACY_WEATHER',json.dumps(checkweather(w)),flush=True)
+          def job(tag,body):
+              code,j=api('/api/v10/jobs',body);assert code==202,j
+              jid=j['job_id'];deadline=time.monotonic()+150
+              while time.monotonic()<deadline:
+                  code,j=api('/api/v10/jobs/'+jid)
+                  assert code==200,j
+                  if j['state']=='error':raise AssertionError(tag+' '+str(j.get('detail')))
+                  if j['state']=='done':break
+                  time.sleep(2)
+              else:raise TimeoutError(tag)
+              code,r=api('/api/v10/jobs/'+jid+'/result');assert code==200,r.get('detail')
+              assert len(r['frames'])==7 and r['mass_relative_error']<=1e-6
+              assert r['kind']==('retrospective_forecast' if tag=='RETRO' else 'forecast'),r['kind']
+              w=r['weather'];checkweather(w)
+              if tag=='RETRO':
+                  assert w['model_run_utc']=='2026-11-27T18:00:00+00:00'
+                  assert w['issue_utc']=='2026-11-29T05:00:00+00:00'
+                  assert all(p['last_modified']<='2026-11-28T05:00:00+00:00' for p in w['provenance'])
+              print(tag,json.dumps({'kind':r['kind'],'shape':r['shape'],'weather':checkweather(w),'mass':r['mass_relative_error'],'initial_m3':r['metrics'][0]['volume_m3'],'final':r['metrics'][-1],'cycle':w['model_run_utc'],'future_cycle':w['forecast_model_run_utc']}),flush=True)
+          q=dict(scope='auto',mode='forecast',hours=6,width_m=1500,design=False,lon=-80.632,lat=-5.184)
+          job('FORECAST',q)
+          job('RETRO',dict(q,issued_at='2026-11-29T05:00:00+00:00'))
+          for item in data['scenarios']:
+              code,r=api('/api/v105/predict',item['request'],timeout=180)
+              assert code==200,r.get('detail')
+              assert r['engine']=='hybrid_state_candidate' and len(r['frames'])==13
+              assert r['initial_state']['antecedent_hours']==24
+              assert abs(r['mass']['residual_m3'])<=.05
+              print('HYBRID',json.dumps({'seed_mm':item['seed_mm'],'initial':r['initial_state']['surface_volume_at_prediction_start_m3'],'theta':r['initial_state']['soil_theta_at_prediction_start'],'frames':len(r['frames']),'mass':r['mass']['residual_m3'],'final':r['roi']['metrics'][-1]}),flush=True)
+          print('PASS forecast, retrospective, automatic hybrid through deployed Vercel domain')
+          PY
