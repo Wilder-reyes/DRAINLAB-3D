@@ -1,0 +1,30 @@
+name: Probe open building vector tiles
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/building-tiles-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Decode published satellite-derived building tiles
+        run: |
+          npm install --no-audit --no-fund pmtiles@4.3.0 @mapbox/vector-tile@2.0.4 pbf@4.0.1
+          node --input-type=module <<'JS'
+          import {PMTiles} from 'pmtiles';
+          import {VectorTile} from '@mapbox/vector-tile';
+          import Pbf from 'pbf';
+          import {gunzipSync} from 'node:zlib';
+          const url='https://overturemaps-extras-us-west-2.s3.amazonaws.com/tiles/2026-11-18.0/buildings.pmtiles';
+          const r=await fetch(url,{headers:{Range:'bytes=0-16383',Origin:'https://drainlab-3d-preview.vercel.app'}});
+          console.log('HTTP',r.status,'CORS',r.headers.get('access-control-allow-origin'),'range',r.headers.get('content-range'));await r.arrayBuffer();
+          const p=new PMTiles(url);
+          const h=await p.getHeader(); console.log('HEADER',JSON.stringify(h));
+          const meta=await p.getMetadata();console.log('META',JSON.stringify(meta).slice(0,12000));
+          const z=h.maxZoom;
+          const zones=[['Piura',-80.632,-5.194],['Sullana',-80.685,-4.903],['Paita',-81.106,-5.089],['Talara',-81.272,-4.578],['Sechura',-80.822,-5.556],['Chulucanas',-80.162,-5.093],['Ayabaca',-79.714,-4.640],['Huancabamba',-79.443,-5.238]];
+          for(const [name,lon,lat] of zones){const n=2**z,x=Math.floor((lon+180)/360*n),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n);const tile=await p.getZxy(z,x,y);if(!tile)throw Error(name+' missing');const v=new VectorTile(new Pbf(tile.data));let layers={};for(const [k,l] of Object.entries(v.layers)){let height=0,floors=0,props={};for(let i=0;i<l.length;i++){let a=l.feature(i).properties;if(i===0)props=a;if(+a.height>0||+a.render_height>0)height++;else if(+a.num_floors>0)floors++;}layers[k]={count:l.length,height,floors,props};}console.log('TILE',JSON.stringify({name,z,x,y,layers}));}
+          JS
