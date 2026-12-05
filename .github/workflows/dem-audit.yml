@@ -7,16 +7,16 @@ permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Download and verify public GLO-30 tiles
         shell: bash
         run: |
           set -euo pipefail
-          python -m venv "$RUNNER_TEMP/dem-venv"
+          python3.12 -m venv "$RUNNER_TEMP/dem-venv"
           source "$RUNNER_TEMP/dem-venv/bin/activate"
-          pip install --disable-pip-version-check --quiet rasterio==1.4.3
+          pip install --only-binary=:all: --disable-pip-version-check --quiet rasterio==1.4.3
           python - <<'PY'
           import hashlib, json, os, pathlib, subprocess
           import rasterio
