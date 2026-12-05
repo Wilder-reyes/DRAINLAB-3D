@@ -136,9 +136,28 @@ def weather(points,start,hours,retro=False,reader=message):
     acc={k:(r[0],sample(r[1],points)) for (k,kind),r in zip(keys,rows) if kind=='rain'}
     raw=hourly(acc,first,last)
     soil=sample(rows[-1][1],points)
+    # For live use a newer forecast cycle if its complete fields have been published.
+    # The antecedent period and moisture stay on the earlier, coherent cycle.
+    future_run=run; future_rows=[]; future_note='single fixed cycle'
+    if not retro:
+        t=now-timedelta(hours=8)
+        recent=t.replace(hour=t.hour//6*6,minute=0,second=0,microsecond=0)
+        if recent>run:
+            k0=int((start-recent).total_seconds()//3600)
+            try:
+                with LOCK:
+                    with ThreadPoolExecutor(max_workers=4) as pool:
+                        trial=list(pool.map(lambda k:reader(recent,k,'rain'),range(k0,k0+hours+1)))
+                if any(r[2]>now for r in trial):raise Unavailable('Future cycle not published at retrieval')
+                a={k:(r[0],sample(r[1],points)) for k,r in zip(range(k0,k0+hours+1),trial)}
+                next_rain=hourly(a,k0+1,k0+hours)
+                raw=np.concatenate([raw[:24],next_rain])
+                future_run=recent;future_rows=trial;future_note='antecedent and future use separately published GFS cycles'
+            except Unavailable:
+                future_note='newer run unavailable; earlier complete fixed cycle used'
     if np.any((soil<0)|(soil>1)) or np.any(raw.sum(0)>1000):raise Unavailable('GFS forcing outside valid range')
     locations=[]
     for j,(lon,lat) in enumerate(points):
         locations.append(dict(requested_lon=lon,requested_lat=lat,source_lon=float(LONS[np.argmin(abs(LONS-lon))]),source_lat=float(LATS[np.argmin(abs(LATS-lat))]),initial_soil_m3_m3=float(soil[j]),soil_layer='0–10 cm',antecedent_rain_mm=float(raw[:24,j].sum()),forecast_or_history_rain_mm=float(raw[24:,j].sum()),hourly_rain_mm=raw[24:,j].tolist()))
-    meta=dict(kind='fixed_cycle_retrospective' if retro else 'numerical_weather_forecast',provider=ATTR,source_url=ROOT,model_run_utc=run.isoformat(),issue_utc=start.isoformat(),end_utc=(start+timedelta(hours=hours)).isoformat(),retrieved_at_utc=now.isoformat(),soil_time_utc=begin.isoformat(),antecedent_hours=24,locations=locations,hour_start_utc=[(start+timedelta(hours=k)).isoformat() for k in range(hours)],native_resolution='0.25 degree',provenance=[r[3] for r in rows],warning='Corrida fija anterior al periodo de reconstrucción; pronóstico modelado, no observación. Humedad volumétrica 0–10 cm. Agua superficial al inicio de antecedentes hipotética en el motor anterior. Resolución meteorológica nativa 0,25°. No es alerta oficial.')
+    meta=dict(kind='fixed_cycle_retrospective' if retro else 'numerical_weather_forecast',provider=ATTR,source_url=ROOT,model_run_utc=run.isoformat(),forecast_model_run_utc=future_run.isoformat(),cycle_strategy=future_note,issue_utc=start.isoformat(),end_utc=(start+timedelta(hours=hours)).isoformat(),retrieved_at_utc=now.isoformat(),soil_time_utc=begin.isoformat(),antecedent_hours=24,locations=locations,hour_start_utc=[(start+timedelta(hours=k)).isoformat() for k in range(hours)],native_resolution='0.25 degree',provenance=[dict(r[3],role='warmup_cycle') for r in rows]+[dict(r[3],role='future_cycle') for r in future_rows],warning='Ciclo antecedente anterior a la reconstrucción; ciclo futuro indicado por separado; pronóstico modelado, no observación. Humedad volumétrica 0–10 cm. Agua superficial al inicio de antecedentes hipotética en el motor anterior. Resolución meteorológica nativa 0,25°. No es alerta oficial.')
     return raw,soil.tolist(),meta

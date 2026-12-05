@@ -57,3 +57,9 @@ RUN cd /app && python -c "from research105.state_api import app,tile; from resea
 COPY research105/auto_inputs.py /app/research105/auto_inputs.py
 COPY research105/test_auto_inputs.py /app/research105/test_auto_inputs.py
 RUN python -m unittest -v research105.test_auto_inputs
+
+COPY research110/gfs110.py research110/legacy_gfs110.py research110/test_gfs110.py research110/test_legacy_gfs110.py /app/
+COPY research110/patch_legacy.py /tmp/patch_legacy.py
+COPY research105/auto_inputs.py /app/research105/auto_inputs.py
+RUN pip install --no-cache-dir --only-binary=:all: eccodes==2.50.1 eccodeslib==2.50.0.34 && pip check && python /tmp/patch_legacy.py && python -m unittest -v test_gfs110 test_legacy_gfs110 research105.test_auto_inputs
+RUN python -c "import forecast_api,retro; from research105 import auto_inputs; assert forecast_api.weather.__module__=='forecast_api'; assert any(r.path=='/api/v109/inputs' for r in auto_inputs.app.routes)"

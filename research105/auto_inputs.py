@@ -17,7 +17,15 @@ SEEDS=(0.,20.)
 GATE=Lock()
 
 def live_weather(start,lon,lat):
+    import gfs110
     errors=[]
+    try:
+        raw,soil,meta=gfs110.weather(((lon,lat),),start,6)
+        rain=np.repeat(raw[:,0]/2,2)
+        loc=meta['locations'][0]
+        return dict(provider=meta['provider'],kind=meta['kind'],start_utc=start.isoformat(),warmup_start_utc=meta['soil_time_utc'],antecedent_mm=rain[:48].tolist(),forecast_mm=rain[48:].tolist(),theta_m3_m3=soil[0],soil_time_utc=meta['soil_time_utc'],soil_layer='0–10 cm',source_cell_lon_lat=[loc['source_lon'],loc['source_lat']],temporal_disaggregation='hourly GFS sum split equally; no observed half-hour rain',spatial_assumption='nearest native 0.25 degree cell uniformly applied across local domain',source_url=meta['source_url'],model_run_utc=meta['model_run_utc'],forecast_model_run_utc=meta['forecast_model_run_utc'],cycle_strategy=meta['cycle_strategy'],retrieved_utc=meta['retrieved_at_utc'],provenance=meta['provenance'])
+    except gfs110.Unavailable as e:
+        errors.append('NOAA GFS: '+str(e)[:200])
     for path,key,parser,provider in [
         ('forecast','soil_moisture_0_to_1cm','forecast','Open-Meteo'),
         ('ecmwf','soil_moisture_0_to_7cm','history','Open-Meteo ECMWF IFS')
