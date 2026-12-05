@@ -43,3 +43,9 @@ COPY overlay-v085/install_admin_snapshot.py /app/install_admin_snapshot.py
 COPY overlay-v085/qa_catalog.py /app/qa_catalog.py
 RUN pip install --no-cache-dir -r requirements.txt shapely==2.1.2 reportlab==4.4.9 && python install_admin_snapshot.py && python qa_catalog.py && python prewarm_preview.py && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py && python qa_rain.py && python qa_v066.py && python qa_retro.py && python qa_gfs.py && python qa_roi.py && python qa_history.py
 CMD ["sh","-c","uvicorn serve:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+
+COPY research105/research105.zip /tmp/research105.zip
+COPY research105/install_research.py /tmp/install_research.py
+COPY research105/research_bridge.py /app/research_bridge.py
+RUN python -m zipfile -e /tmp/research105.zip /tmp/research105_test && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.10.0 && pip install --no-cache-dir -r /tmp/research105_test/requirements.txt && pip check && cd /tmp/research105_test && python -m unittest -v test_dem105 test_v105 test_live_guard test_v104 test_state test_state_api test_legacy_guard
+RUN python /tmp/install_research.py && cd /app && python -c "from research105.regional_api import app; assert any(r.path=='/api/v105/status' for r in app.routes)" && printf '\nfrom research_bridge import ResearchBridge\napp.add_middleware(ResearchBridge)\n' >> /app/serve.py
