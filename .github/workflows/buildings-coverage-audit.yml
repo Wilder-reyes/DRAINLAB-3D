@@ -1,0 +1,37 @@
+name: Audit satellite-derived building coverage in Piura
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/buildings-coverage-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Query public Overture building data
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/buildings"
+          . "$RUNNER_TEMP/buildings/bin/activate"
+          pip install --only-binary=:all: duckdb==1.4.3
+          python - <<'PY'
+          import duckdb, json, time
+          db=duckdb.connect()
+          db.execute("SET threads=2; SET memory_limit='2GB'; INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2'")
+          uri='s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/*'
+          # Small central urban sample windows; not census or validation of individual buildings.
+          zones=[('Piura',-80.632,-5.194),('Sullana',-80.685,-4.903),('Paita',-81.106,-5.089),('Talara',-81.272,-4.578),('Sechura',-80.822,-5.556),('Chulucanas',-80.162,-5.093),('Ayabaca',-79.714,-4.640),('Huancabamba',-79.443,-5.238)]
+          predicates=[]
+          for name,x,y in zones:
+              predicates.append(f"(bbox.xmin >= {x-.005} AND bbox.xmax <= {x+.005} AND bbox.ymin >= {y-.005} AND bbox.ymax <= {y+.005})")
+          p=" OR ".join(predicates)
+          t=time.monotonic()
+          db.execute(f"CREATE TEMP TABLE sampled AS SELECT id, bbox, geometry, height, num_floors, sources FROM read_parquet('{uri}',hive_partitioning=1) WHERE {p}")
+          for (name,x,y),q in zip(zones,predicates):
+              row=db.execute(f"""SELECT count(*), count(*) FILTER (WHERE height>0 AND height<=250),count(*) FILTER (WHERE (height IS NULL OR height<=0) AND num_floors>0),count(*) FILTER (WHERE NOT ST_IsValid(geometry)),count(DISTINCT id) FROM sampled WHERE {q}""").fetchone()
+              src=db.execute(f"""SELECT s.dataset, count(*) FROM (SELECT unnest(sources) s FROM sampled WHERE {q}) GROUP BY 1 ORDER BY 2 DESC LIMIT 6""").fetchall()
+              print('COVERAGE',json.dumps(dict(zone=name,bbox=[x-.005,y-.005,x+.005,y+.005],footprints=row[0],height_available=row[1],floors_only=row[2],invalid=row[3],unique_ids=row[4],sources=src)),flush=True)
+              assert row[0]>0, name+' missing'
+          print('PASS eight sampled urban windows; elapsed_seconds',round(time.monotonic()-t,2),flush=True)
+          PY
