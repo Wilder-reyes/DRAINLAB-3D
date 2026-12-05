@@ -1,0 +1,50 @@
+name: Probe Google Open Buildings 2.5D height rasters
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/building-height-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Verify anonymous COG window reads and height band
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/heights"
+          . "$RUNNER_TEMP/heights/bin/activate"
+          pip install --only-binary=:all: rasterio==1.4.3 requests==2.32.5 s2sphere==0.2.5
+          python - <<'PY'
+          import requests,s2sphere as s,json,rasterio,numpy as np
+          from rasterio.warp import transform
+          from rasterio.windows import Window
+          root='https://storage.googleapis.com'
+          b='open-buildings-temporal-data'
+          zones=[('Piura',-80.632,-5.194),('Sullana',-80.685,-4.903),('Paita',-81.106,-5.089),('Talara',-81.272,-4.578),('Sechura',-80.822,-5.556),('Chulucanas',-80.162,-5.093),('Ayabaca',-79.714,-4.640),('Huancabamba',-79.443,-5.238)]
+          cache={}
+          for name,lon,lat in zones:
+              token=s.CellId.from_lat_lng(s.LatLng.from_degrees(lat,lon)).parent(2).to_token()
+              if token not in cache:
+                  q=requests.get(root+'/storage/v1/b/'+b+'/o',params={'prefix':'v1/manifests/'+token+'_','fields':'items(name),nextPageToken','maxResults':1000},timeout=20);q.raise_for_status()
+                  names=[x['name'] for x in q.json().get('items',[]) if '_2023_' in x['name']]
+                  print('MANIFESTS',token,names,flush=True)
+                  cache[token]=[requests.get(root+'/'+b+'/'+n,timeout=30).json() for n in names]
+              found=[]
+              for m in cache[token]:
+                  for t in m['tilesets']:
+                      x,y=transform('EPSG:4326',t['crs'],[lon],[lat]);x,y=x[0],y[0]
+                      for o in t['sources']:
+                          a=o['affineTransform'];d=o['dimensions'];col=(x-a['translateX'])/a['scaleX'];row=(y-a['translateY'])/a['scaleY']
+                          if 0<=col<d['width'] and 0<=row<d['height']:
+                              uri=(m['uriPrefix']+o['uris'][0]).replace('gs://',root+'/')
+                              found.append((uri,t['crs']))
+                              print('FOUND',name,uri,'BANDS',str(m.get('bands'))[:1000],flush=True)
+              assert found,name
+              u,crs=found[0]
+              with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif',GDAL_HTTP_TIMEOUT='20',GDAL_HTTP_MAX_RETRY='0'):
+                  with rasterio.open(u) as ds:
+                      x,y=transform('EPSG:4326',ds.crs,[lon],[lat]);r,c=ds.index(x[0],y[0]);v=ds.read(window=Window(c-32,r-32,64,64),masked=True)
+                      print('HEIGHT',json.dumps(dict(zone=name,bands=ds.descriptions,shape=ds.shape,crs=str(ds.crs),res=ds.res,nodata=ds.nodata,stats=[dict(min=float(a.min()),max=float(a.max()),valid=int(a.count())) for a in v])),flush=True)
+          print('PASS anonymous 2023 2.5D height windows',flush=True)
+          PY
