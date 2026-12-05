@@ -1,0 +1,26 @@
+name: Inspect IGP geotechnical feature contract
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/igp-contract.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,json
+          root='https://ide.igp.gob.pe/geoserver/ZonificacionSismica/wfs'
+          for name in ['zon_piura','zon_sullana','zon_castilla','zon_paita','zon_chulucanas','zon_catacaos','zon_sechura','zon_talara','zon_tambo_grande','zon_union']:
+              q={'service':'WFS','version':'2.0.0','request':'GetFeature','typeNames':'ZonificacionSismica:'+name,'outputFormat':'application/json','srsName':'EPSG:4326','count':100}
+              try:
+                  with urllib.request.urlopen(root+'?'+urllib.parse.urlencode(q),timeout=20) as r:d=json.load(r)
+                  fs=d['features'];print('LAYER',name,'total',d.get('totalFeatures'),len(fs),'crs',d.get('crs'),'properties',[f['properties'] for f in fs[:4]],'first_bounds',str(fs[0]['geometry'])[:180] if fs else None)
+              except Exception as e:print('ERROR',name,repr(e))
+          with urllib.request.urlopen('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=us6000f0qr',timeout=20) as r:d=json.load(r)
+          for k,v in d['properties']['products'].items():
+              if 'ground' in k:print('GROUND',k,list(v[0]['contents']))
+          PY
