@@ -1,0 +1,43 @@
+name: Audit ground failure rasters and regional road data
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/ground-and-road-audit.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/gf"
+          . "$RUNNER_TEMP/gf/bin/activate"
+          pip install --only-binary=:all: rasterio==1.4.3 requests==2.32.5
+          python - <<'PY'
+          import requests,rasterio,numpy as np
+          from rasterio.io import MemoryFile
+          from rasterio.warp import transform
+          d=requests.get('https://earthquake.usgs.gov/fdsnws/event/1/query',params={'format':'geojson','eventid':'us6000f0qr'},timeout=20).json()
+          p=d['properties']['products']['ground-failure'][0]
+          print('PRODUCT',p['properties'])
+          for k in ['info.json','zhu_2017_general_model.tif','jessee_2018_model.tif']:
+              u=p['contents'][k]['url'];r=requests.get(u,timeout=20);r.raise_for_status();print('FILE',k,u,len(r.content))
+              if k.endswith('.json'): print('INFO',r.text[:6000]);continue
+              with MemoryFile(r.content) as m:
+                  with m.open() as ds:
+                      a=ds.read(1,masked=True)
+                      print('RASTER',ds.crs,ds.shape,ds.bounds,ds.nodata,ds.tags(),ds.tags(1),'range',a.min(),a.max(),'valid',a.count())
+                      for name,lon,lat in [('Piura',-80.632,-5.194),('Sullana',-80.685,-4.903)]:
+                          x,y=transform('EPSG:4326',ds.crs,[lon],[lat]);print('POINT',name,list(ds.sample([(x[0],y[0])],masked=True))[0])
+          PY
+      - run: |
+          npm install --no-audit --no-fund pmtiles@4.3.0 @mapbox/vector-tile@2.0.4 pbf@4.0.1
+          node --input-type=module <<'JS'
+          import {PMTiles} from 'pmtiles';
+          import {VectorTile} from '@mapbox/vector-tile';
+          import Pbf from 'pbf';
+          const p=new PMTiles('https://overturemaps-extras-us-west-2.s3.amazonaws.com/tiles/2026-11-18.0/transportation.pmtiles');
+          const h=await p.getHeader();console.log('HEADER',JSON.stringify(h));
+          const t=await p.getZxy(14,4522,8428);const v=new VectorTile(new Pbf(t.data));for(const [k,l] of Object.entries(v.layers)){console.log('LAYER',k,l.length,JSON.stringify(l.feature(0).properties));for(let i=0;i<Math.min(5,l.length);i++)console.log('ROAD',JSON.stringify(l.feature(i).properties))}
+          JS
