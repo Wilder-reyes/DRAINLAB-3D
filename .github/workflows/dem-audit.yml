@@ -1,0 +1,44 @@
+name: Audit public DEM acquisition
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/dem-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download and verify public GLO-30 tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/dem-venv"
+          source "$RUNNER_TEMP/dem-venv/bin/activate"
+          pip install --disable-pip-version-check --quiet rasterio==1.4.3
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          import rasterio
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])/'piura-dem'
+          root.mkdir(exist_ok=True)
+          results=[]
+          for lat in (5,6,7):
+              for lon in (80,81,82):
+                  name=f'Copernicus_DSM_COG_10_S{lat:02d}_00_W{lon:03d}_00_DEM'
+                  url=f'https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif'
+                  dst=root/(name+'.tif')
+                  try:
+                      subprocess.run(['curl','--fail','--location','--retry','1','--connect-timeout','15','--max-time','90','--max-filesize','150000000','--silent','--show-error','--output',str(dst),url],check=True)
+                      with rasterio.open(dst) as ds:
+                          if ds.crs.to_epsg()!=4326 or ds.width not in (3600,3601) or ds.height not in (3600,3601): raise ValueError('Unexpected CRS or dimensions')
+                          b=ds.bounds
+                          if max(abs(b.left+lon),abs(b.bottom+lat),abs(b.right-(-lon+1)),abs(b.top-(-lat+1)))>0.001: raise ValueError('Unexpected bounds')
+                          for _,w in ds.block_windows(1): ds.read(1,window=w)
+                          info=dict(tile=name,bytes=dst.stat().st_size,shape=[ds.height,ds.width],bounds=list(b),crs=str(ds.crs),sha256=hashlib.file_digest(dst.open('rb'),'sha256').hexdigest(),status='verified')
+                      results.append(info)
+                  except Exception as e:
+                      results.append(dict(tile=name,status='failed',reason=str(e)))
+          print(json.dumps(results,indent=2))
+          assert len(results)==9 and all(x['status']=='verified' for x in results), 'Incomplete acquisition'
+          PY
