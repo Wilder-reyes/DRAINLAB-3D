@@ -1,0 +1,36 @@
+name: Verify engineering reference inputs
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/engineering-reference-audit.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,json,xml.etree.ElementTree as ET
+          root='https://ide.igp.gob.pe/geoserver/ZonificacionSismica/'
+          for url in [root+'wfs?service=WFS&version=2.0.0&request=GetCapabilities',root+'wms?service=WMS&version=1.3.0&request=GetCapabilities']:
+              try:
+                  with urllib.request.urlopen(url,timeout=20) as r:
+                      a=r.read(5000000);print('IGP',r.status,len(a));t=ET.fromstring(a)
+                  for x in t.findall('.//{*}FeatureType')+t.findall('.//{*}Layer'):
+                      n=x.find('{*}Name')
+                      if n is not None and any(k in n.text.lower() for k in ['piura','sullana','castilla','sechura','paita','chulucanas','catacaos','zonifica']):print('LAYER',n.text)
+              except Exception as e:print('IGP unavailable',repr(e))
+          u='https://raw.githubusercontent.com/gem/global_vulnerability_model/5974372ac3f4a99f25d0649eb030fbe596f23b36/South_America/Peru/vulnerability_structural.xml'
+          with urllib.request.urlopen(u,timeout=20) as r:
+              a=r.read(1000000);print('GEM',r.status,len(a))
+          t=ET.fromstring(a);fs=t.findall('.//{*}vulnerabilityFunction')
+          ids=[f.attrib['id'] for f in fs if f.find('{*}imls').attrib['imt']=='PGA']
+          print('GEM PGA',len(ids),'residential',sum(x.endswith('/RES') for x in ids))
+          for f in fs:
+              if f.attrib['id'] in ['MUR+ADO/LWAL/CDN+ERL/H:1/RES','MCF/LWAL/CDL+ERL/H:1/RES','MCF/LWAL/CDH+ERH/H:1/RES']:
+                  x=list(map(float,f.find('{*}imls').text.split()));y=list(map(float,f.find('{*}meanLRs').text.split()));p=.2311
+                  i=next(i for i,v in enumerate(x) if v>=p);v=y[i-1]+(p-x[i-1])/(x[i]-x[i-1])*(y[i]-y[i-1])
+                  print('REFERENCE',f.attrib['id'],p,v)
+          PY
