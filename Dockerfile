@@ -69,3 +69,6 @@ RUN python -m unittest -v test_building_heights111
 RUN printf '\nfrom building_heights111 import heights\napp.add_api_route("/api/v111/heights/{x}/{y}",heights,methods=["GET"])\n' >> /app/serve.py
 COPY research111/test_served_route.py /app/
 RUN python /app/test_served_route.py
+
+COPY research112/seismic112.py research112/test_seismic112.py /app/
+RUN printf '\nfrom seismic112 import router as seismic_router\napp.include_router(seismic_router)\n' >> /app/serve.py && python -m unittest -v test_seismic112
