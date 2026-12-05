@@ -1,0 +1,31 @@
+name: Verify Sullana ShakeMap and recent catalog
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/seismic-source-audit.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,json,xml.etree.ElementTree as ET
+          root='https://earthquake.usgs.gov'
+          url=root+'/fdsnws/event/1/query?format=geojson&eventid=us6000f0qr'
+          with urllib.request.urlopen(url,timeout=25) as r:d=json.load(r)
+          p=d['properties']; s=p['products']['shakemap'][0];u=s['contents']['download/grid.xml']['url']
+          print('EVENT',json.dumps(dict(id=d['id'],geometry=d['geometry'],mag=p['mag'],time=p['time'],updated=p['updated'],grid=u,version=s['properties'].get('version'))))
+          with urllib.request.urlopen(u,timeout=25) as r:
+              a=r.read(25000000)
+              print('CORS',r.headers.get('Access-Control-Allow-Origin'),'bytes',len(a))
+          t=ET.fromstring(a);fields=[x.attrib for x in t.findall('{*}grid_field')];print('FIELDS',fields);print('GRID',t.find('{*}grid_specification').attrib)
+          ix={x['name']:int(x['index'])-1 for x in fields};rows=[[float(v) for v in line.split()] for line in t.find('{*}grid_data').text.strip().splitlines()]
+          for name,x,y in [('Piura',-80.632,-5.194),('Sullana',-80.685,-4.903)]:
+              a=min(rows,key=lambda a:(a[ix['LON']]-x)**2+(a[ix['LAT']]-y)**2)
+              print('SAMPLE',name,{k:a[ix[k]] for k in ['LON','LAT','PGA','MMI']})
+          q=root+'/fdsnws/event/1/query?format=geojson&minlatitude=-8&maxlatitude=-2&minlongitude=-84&maxlongitude=-77&minmagnitude=4&limit=30&orderby=time'
+          with urllib.request.urlopen(q,timeout=20) as r:d=json.load(r);print('CATALOG',len(d['features']),'CORS',r.headers.get('Access-Control-Allow-Origin'))
+          PY
