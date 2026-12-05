@@ -1,0 +1,33 @@
+name: Probe public numerical meteorology
+on:
+  push:
+    branches: [research-v106-acquisition]
+    paths: ['.github/workflows/weather-source-audit.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Probe weather endpoints and GFS index
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, json
+          from datetime import datetime,timedelta,timezone
+          now=datetime.now(timezone.utc)
+          for path,key in [('forecast','soil_moisture_0_to_1cm'),('ecmwf','soil_moisture_0_to_7cm')]:
+              url='https://api.open-meteo.com/v1/'+path+'?'+urllib.parse.urlencode({'latitude':-5.18,'longitude':-80.63,'hourly':'precipitation,'+key,'past_days':2,'forecast_days':2,'timezone':'GMT'})
+              try:
+                  with urllib.request.urlopen(url,timeout=15) as r:
+                      d=json.load(r); print(path,r.status,'hours',len(d['hourly']['time']),'soil_nonnull',sum(x is not None for x in d['hourly'][key]),'rain_nonnull',sum(x is not None for x in d['hourly']['precipitation']))
+              except Exception as e:print(path,repr(e))
+          cycle=now.replace(hour=(now.hour//6)*6,minute=0,second=0,microsecond=0)-timedelta(hours=6)
+          for f in [0,3,6,9,12]:
+              u=f'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{cycle:%Y%m%d}/{cycle:%H}/atmos/gfs.t{cycle:%H}z.pgrb2.0p25.f{f:03d}.idx'
+              try:
+                  with urllib.request.urlopen(u,timeout=15) as r:
+                      lines=r.read(1500000).decode().splitlines()
+                      print('GFS',cycle.isoformat(),f,r.status,[line for line in lines if ':APCP:surface:' in line or ':SOILW:0-0.1 m below ground:' in line])
+              except Exception as e:print('GFS',f,repr(e))
+          PY
