@@ -1,0 +1,33 @@
+name: NOAA GFS end-to-end acquisition
+on:
+  push:
+    branches: [research-v110-gfs]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bounded decoder and test
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/gfs"
+          . "$RUNNER_TEMP/gfs/bin/activate"
+          pip install --only-binary=:all: 'numpy==2.3.5' 'requests==2.32.5' 'eccodes==2.50.1' 'eccodeslib==2.50.0.34'
+          cd research110
+          python -m unittest -v test_gfs110
+          python - <<'PY'
+          from gfs110 import *
+          import json
+          pts=[(-80.75,-5.25),(-80.5,-5.25),(-80.75,-5.),(-80.5,-5.)]
+          issue=datetime(2026,11,29,5,tzinfo=UTC)
+          a,s,m=weather(pts,issue,6,True)
+          print('RETRO',json.dumps(dict(rain_prior=a[:24].sum(0).tolist(),rain_next=a[24:].sum(0).tolist(),soil=s,run=m['model_run_utc'],records=len(m['provenance']))))
+          assert np.allclose(a[:24].sum(0),[.1875,1.5625,1.625,6.1875])
+          assert np.allclose(a[24:].sum(0),[.4375,.625,.5,2])
+          start=datetime.now(UTC).replace(minute=0,second=0,microsecond=0)+timedelta(hours=1)
+          a,s,m=weather([(-80.632,-5.184),(-80.685,-4.903),(-79.443,-5.238)],start,6)
+          print('LIVE',json.dumps(dict(rain_prior=a[:24].sum(0).tolist(),rain_next=a[24:].sum(0).tolist(),soil=s,run=m['model_run_utc'],start=m['issue_utc'],records=len(m['provenance']))))
+          print('PASS NOAA GFS actual archived and current-cycle acquisitions')
+          PY
