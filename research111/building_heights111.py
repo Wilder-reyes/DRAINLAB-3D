@@ -13,7 +13,6 @@ from rasterio.transform import from_bounds
 from rasterio.enums import Resampling
 from fastapi import HTTPException
 from starlette.responses import Response
-from research105.state_api import app
 ROOT='https://storage.googleapis.com/open-buildings-temporal-data/'
 MANIFEST=ROOT+'v1/manifests/91_EPSG_32717_2023_06_30.json'
 SIZE=610
@@ -67,7 +66,6 @@ def height_tile(x,y):
             good=np.isfinite(h)&np.isfinite(p)&(h>=1)&(h<=100)&(p>=.5)&(p<=1)&(p>best)
             out[good]=np.rint(h[good]*2).astype(np.uint8);best[good]=p[good]
     return out.tobytes(),len(candidates),int((out!=255).sum())
-@app.get('/api/v111/heights/{x}/{y}')
 def heights(x:int,y:int):
     if not 0<=x<2**Z or not 0<=y<2**Z or not overlap(bounds(x,y),BBOX):raise HTTPException(422,'Tile outside Piura coverage')
     if not GATE.acquire(blocking=False):raise HTTPException(429,'Height service busy')

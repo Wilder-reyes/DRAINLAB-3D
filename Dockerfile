@@ -65,4 +65,7 @@ RUN pip install --no-cache-dir --only-binary=:all: eccodes==2.50.1 eccodeslib==2
 RUN python -c "import forecast_api,retro; from research105 import auto_inputs; assert forecast_api.weather.__module__=='forecast_api'; assert any(r.path=='/api/v109/inputs' for r in auto_inputs.app.routes)"
 
 COPY research111/building_heights111.py research111/test_building_heights111.py /app/
-RUN python -m unittest -v test_building_heights111 && python -c "import building_heights111; assert any(r.path=='/api/v111/heights/{x}/{y}' for r in building_heights111.app.routes)"
+RUN python -m unittest -v test_building_heights111
+RUN printf '\nfrom building_heights111 import heights\napp.add_api_route("/api/v111/heights/{x}/{y}",heights,methods=["GET"])\n' >> /app/serve.py
+COPY research111/test_served_route.py /app/
+RUN python /app/test_served_route.py

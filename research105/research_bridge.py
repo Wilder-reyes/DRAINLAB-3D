@@ -11,7 +11,7 @@ class ResearchBridge:
         self.bounded=RequestGuard(self.dispatch)
     async def __call__(self, scope, receive, send):
         path=scope.get('path','')
-        if scope['type']!='http' or not any(path.startswith('/api/v'+v+'/') for v in ('103','104','105','109','111')):
+        if scope['type']!='http' or not any(path.startswith('/api/v'+v+'/') for v in ('103','104','105','109')):
             return await self.app(scope,receive,send)
         return await self.bounded(scope,receive,send)
     async def dispatch(self,scope,receive,send):
@@ -20,7 +20,6 @@ class ResearchBridge:
                 if self.research is None:
                     from research105.state_api import app as research_app
                     from research105 import regional_api, auto_inputs
-                    import building_heights111
                     self.research=research_app
         expensive=scope.get('method')=='POST'
         if expensive and not COMPUTE_GATE.acquire(blocking=False):
