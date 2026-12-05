@@ -53,3 +53,7 @@ RUN python /tmp/install_research.py && cd /app && python -c "from research105.re
 ENV NUMBA_CPU_NAME=generic
 RUN cd /app && python qa_release.py && python qa_forecast.py && python qa_territory.py && python qa_urban.py && python qa_interventions.py && python qa_agent_jobs.py && python qa_auto_area.py && python qa_history.py
 RUN cd /app && python -c "from research105.state_api import app,tile; from research105 import regional_api; from fastapi.testclient import TestClient; from shapely.geometry import Polygon,mapping; _,_,_,_,c=tile('piura'); q={'geometry':mapping(Polygon([c[12,12],c[12,34],c[34,34],c[34,12]])),'mode':'custom','engine':'hybrid_state_candidate','boundary':'closed_experimental','rain_mm_per_30min':[5.]*12,'initial':{'soil':{'theta_m3_m3':.35,'porosity':.45,'residual_theta':.05,'ksat_mm_h':20,'manning_n':.05,'impervious_fraction':.4,'effective_layer_m':.15,'provenance':'scenario_assumption'},'surface_depth_mm':20.,'surface_provenance':'scenario_assumption','antecedent_rain_mm_per_30min':[],'antecedent_provenance':'not_used_direct_state','initial_flux':'rest_assumption'}}; r=TestClient(app).post('/api/v105/predict',json=q); assert r.status_code==200, r.text[:500]; assert r.json()['engine']=='hybrid_state_candidate'; print('PASS packaged hybrid API and warm cache')"
+
+COPY research105/auto_inputs.py /app/research105/auto_inputs.py
+COPY research105/test_auto_inputs.py /app/research105/test_auto_inputs.py
+RUN python -m unittest -v research105.test_auto_inputs
